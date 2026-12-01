@@ -3,35 +3,90 @@
 ## Projekt
 
 Freelancer-Profilwebsite für Carsten Bansemir (SAP Software Architect).
-Hybrid: Statische Landing Page + SAPUI5-App. JavaScript ES6+. IONOS Hosting.
-Public GitHub Repo als AI-assisted Development Showcase.
+Hybrid: statische Landing Pages (DE/EN) + Case Study + SAPUI5-Profil-App. JavaScript ES6+. IONOS-Webhosting (statische Dateien per SFTP).
+
+**Öffentliches GitHub-Repo** (AI-assisted Development Showcase). In getrackte Dateien gehören deshalb **keine** Zugangsdaten, keine privaten Kontaktdaten und keine lokalen Pfade des Entwicklungsrechners. Echte Inhalte und Kontaktdaten sind gitignored (siehe „Gitignored“). Lokale Besonderheiten (Pfade, Git-Account, Herkunft von Content-Updates) stehen in der Projekt-Memory, nicht hier.
 
 ## Tech Stack
 
-- **SAPUI5 1.136 LTS** (von SAP CDN)
-- **JavaScript ES6+** mit `sap.ui.define` Modulsystem (kein TypeScript)
-- **@ui5/cli** für Build und Dev-Server
-- **ui5-middleware-livereload** für Entwicklung
-- **IONOS Webhosting** (statische Dateien via SFTP)
-- **Plausible** Analytics (DSGVO-konform, kein Cookie-Banner)
-- **Calendly** Embed (Free Tier)
+- **SAPUI5 1.136 LTS** vom SAP CDN (`framework.version` in `app/ui5.yaml`, `minUI5Version` in `manifest.json`)
+- **JavaScript ES6+** mit `sap.ui.define` (kein TypeScript)
+- **@ui5/cli 4** (Build, Dev-Server), **@ui5/linter** (`ui5lint`), **ui5-middleware-livereload**
+- **Theme** `sap_horizon`, Dark Mode über `sap_horizon_dark` (folgt `prefers-color-scheme`, umschaltbar; `App.controller.js`)
+- **Node-Skript** `app/scripts/build-html.js` erzeugt die statischen Seiten aus Templates
+- **IONOS Webhosting**, Upload per lftp/SFTP
+- **Plausible** Analytics (DSGVO-konform, kein Cookie-Banner), **Calendly**-Embed
 
 ## Architektur
 
 ```
 bansemir.net/
-├── index.html              ← Statische Landing Page (SEO, < 50KB)
-├── app/                    ← SAPUI5-Anwendung
+├── index.html                  ← Root-Einstieg (noindex); .htaccess leitet / → /de/ (301)
+├── de/ en/                     ← Landing Pages: index.template.html → index.html (generiert)
+├── case-study/ (+ en/)         ← Case Study:    index.template.html → index.html (generiert)
+├── legal/                      ← Impressum, Datenschutz: *.template.html → *.html (generiert)
+├── content/                    ← Landing-/Case-Study-Texte (gitignored, nur *.example.json getrackt)
+├── assets/                     ← Bilder, Videos, Fonts, Case-Study-Screenshots
+├── app/                        ← SAPUI5-Anwendung (/app/ auf der Live-Site)
+│   ├── scripts/build-html.js   ← Templates + content/ + config.json → statische HTML
+│   ├── scripts/generate-cachebuster-info.js
+│   ├── ui5.yaml, ui5-dist.yaml
 │   └── webapp/
-│       ├── Component.js    ← Root Component
-│       ├── manifest.json   ← App Descriptor + Model-Deklarationen
-│       ├── controller/     ← CONTROLLER: Event-Handler, Navigation
-│       ├── view/           ← VIEW: XML Views + Fragments (deklarativ)
-│       ├── model/          ← MODEL: JSON-Dateien + formatter.js
-│       └── i18n/           ← MODEL: Properties-Dateien (DE/EN)
-├── assets/                 ← Bilder, Fonts
-└── legal/                  ← Impressum, Datenschutz
+│       ├── Component.js, manifest.json, index.html
+│       ├── controller/         ← CONTROLLER: Event-Handler, Navigation (BaseController)
+│       ├── view/ (+ fragment/) ← VIEW: XML Views + Fragments
+│       ├── model/              ← MODEL: JSON-Dateien + formatter.js
+│       └── i18n/               ← MODEL: Properties (DE/EN)
+├── .htaccess                   ← Redirects, Security-Header (CSP), Caching
+├── robots.txt, sitemap.xml
+├── build-deploy.sh             ← Produktions-Bundle nach dist/deploy/
+├── deploy-ionos.sh             ← Upload dist/deploy/ → IONOS + Live-Check
+└── docs/                       ← PRDs, Workpackages, Session-Log (Planung März 2026, historisch)
 ```
+
+## Build & Deploy
+
+```bash
+cd app && npm install              # einmalig
+cd app && npm start                # UI5-Dev-Server, nur die App
+./build-deploy.sh                  # Lint-Gate → statische Seiten → ui5 build → dist/deploy/
+./build-deploy.sh --serve          # dito + Vorschau auf http://localhost:8090/
+./deploy-ionos.sh --dry-run        # zeigt, was hochgeladen würde, ändert nichts
+./deploy-ionos.sh --build --yes    # neu bauen, hochladen (LIVE), danach automatischer Live-Check
+```
+
+- `build-deploy.sh` bricht ab, wenn `ui5lint` nicht 0 Befunde meldet.
+- **Immer mit `--build` deployen** (oder vorher `./build-deploy.sh`): `dist/deploy/` kann älter sein als die Quellen. Das Skript warnt dann nur, es baut nicht selbst.
+- Ohne `--yes` wartet `deploy-ionos.sh` auf eine Eingabe (y/N). Nicht-interaktiv also `--yes`.
+- lftp `mirror` lädt inkrementell. Rechte werden vorher auf 644/755 normalisiert (600er-JSONs führten einmal zu 403). `--delete` entfernt Dateien auf dem Server, die lokal fehlen — nur bewusst einsetzen.
+- Zugangsdaten: `.env` im Repo-Root (gitignored), Vorlage `.env.example`.
+- Live-Check nach dem Upload: `/de/`, `/app/` (Bootstrap `sap_horizon`), Lesbarkeit von `app/model/projects.json`, `/case-study/`, CSP-Header aus `.htaccess`.
+- **Nach jedem Deploy committen und pushen.** Live-Site und `main` sollen übereinstimmen.
+
+## Datenquellen
+
+**SAPUI5-App** (`app/webapp/`, getrackt):
+- `model/projects.json` — Projekthistorie mit DE/EN-Beschreibungen
+- `model/skills.json` — Skill-Matrix nach Kategorie (Jahre, Level, Projektbezug)
+- `model/toolkit.json` — Toolkit-Kennzahlen und die Tools (aktuell 6)
+- `model/casestudy.json` — Case Study der App
+- `model/config.json` — Kontakt/Social (**gitignored**, Vorlage `config.example.json`)
+- `i18n/*.properties` — alle UI-Texte
+- `manifest.json` — App-Config, Model-Deklarationen, Routing
+
+**Landing Pages / Case Study** (`content/`, gitignored):
+- `content/landing-{de,en}.json` — Landing-Texte inkl. Kennzahl-Kacheln
+- `content/casestudy-{de,en}.json` — Case-Study-Seiten
+- Die übrigen Dateien in `content/` (`projects.json`, `skills.json`, `toolkit.json`, `i18n/`, `projects/`, `site-config.json`) sind Altbestand eines früheren Layouts. Der Build liest sie nicht.
+
+**Toolkit an zwei Stellen:** Der Toolkit-Abschnitt der Landing Page liest seine Texte über `build-html.js` aus `i18n_de.properties` / `i18n_en.properties` und `model/toolkit.json` (eine Quelle, keine Kopie). Die Reihenfolge der `tools`-Liste in `toolkit.json` gilt **nur** für die Landing Page. Die Tabs im SAPUI5-Profil sind separat in `view/fragment/ToolkitTab.fragment.xml` verdrahtet. Ein neues Tool braucht also `toolkit.json` **und** das Fragment **und** die i18n-Keys in allen Bundles.
+
+## Gitignored (nur im Hauptverzeichnis, nicht in Worktrees)
+
+- `.env`, `app/webapp/model/config.json`, `content/*` (außer `*.example.json`)
+- generierte HTML: `de/index.html`, `en/index.html`, `legal/*.html`, `case-study/index.html`, `case-study/en/index.html`
+- `dist/`, `/assets/toolkit/` (Staging-Duplikat; die App nutzt `app/webapp/assets/toolkit/`)
+- Ein frischer Klon läuft mit Kopien der `*.example.json` (README „Running from a Clone“). In Git-Worktrees fehlen die echten Dateien → `build-html.js` bricht ab. Dort die Dateien kopieren oder im Hauptverzeichnis bauen.
 
 ## MVC-Regeln
 
@@ -61,10 +116,10 @@ SAPUI5 ist ein MVC-Framework. Diese Regeln verschärfen das:
 2. IMMER `sap/ui/core/ComponentSupport` in `index.html`
 3. IMMER Data Binding in Views — keine DOM-Manipulation
 4. IMMER Built-in Data Types bevorzugen, Formatter nur für Business-Logik
-5. IMMER i18n-Änderungen in ALLEN Locales gleichzeitig
+5. IMMER i18n-Änderungen in ALLEN Bundles gleichzeitig (siehe „i18n“)
 6. NIEMALS Inline-Scripts in HTML (CSP)
 7. IMMER `sap.ui.layout.form.Form` mit `ColumnLayout` (nicht SimpleForm)
-8. IMMER `run_ui5_linter` via MCP Server vor jedem Commit
+8. IMMER vor jedem Commit linten: `cd app && npx ui5lint` (oder `run_ui5_linter` über den UI5-MCP-Server) — 0 Befunde
 
 ## Kein AI Slop
 
@@ -75,13 +130,20 @@ SAPUI5 ist ein MVC-Framework. Diese Regeln verschärfen das:
 - KEINE hartcodierten Strings — alles aus i18n oder Model
 - KEINE programmatische Control-Erzeugung wo XML View/Fragment reicht
 - KEINE unused Dependencies
-- KEINE veralteten APIs (UI5 Linter: 0 Errors, 0 Warnings)
+- KEINE veralteten APIs (UI5 Linter: 0 Befunde)
 - Jeder Controller unter 150 Zeilen, jeder View unter 200 Zeilen
 - Jeder Formatter ist eine reine Funktion
 
+## i18n
+
+- `i18n.properties` ist das Default-Bundle **und deutsch**. Daneben `i18n_de.properties` und `i18n_en.properties`.
+- **Deutsche Texte stehen doppelt:** `i18n.properties` und `i18n_de.properties` immer gemeinsam ändern, dazu `i18n_en.properties`. Die App nutzt das Default-Bundle, die Landing Page liest `i18n_de.properties`.
+- Encoding ISO-8859-1: alles jenseits von ASCII nur als `\uXXXX`-Escape.
+- App: Sprache über `?sap-language=en` oder UI-Control. Landing Page: eigene HTML pro Sprache (`de/`, `en/`).
+
 ## Agenten-Orchestrierung
 
-Alle Agenten aus `~/.claude/agents/`. Der `project-planner` teilt Arbeit in Workpackages auf.
+Alle Agenten aus `~/.claude/agents/`. Der `project-planner` teilt größere Arbeit in Workpackages auf.
 
 **SAPUI5-Implementierung → SAP-Agenten (PFLICHT):**
 - `sap/sap-frontend-developer.md` → Views, Controller, Fragments, Data Binding
@@ -93,54 +155,37 @@ Alle Agenten aus `~/.claude/agents/`. Der `project-planner` teilt Arbeit in Work
 - `testing/testing-accessibility-auditor.md` → WCAG 2.1 AA
 - `testing/testing-performance-benchmarker.md` → Lighthouse
 
-**SAP MCP Server (von SAP-Agenten genutzt):**
+**SAP MCP Server:**
 - `@ui5/mcp-server`: `get_guidelines`, `run_ui5_linter`, `run_manifest_validation`, `get_api_reference`
 - `@sap-ux/fiori-mcp-server`: `search_docs`, `list_functionality`
-- SAPsolve Toolkit (alle Projekte unter `/Library/Vibes/toolkit`, Repos im Git-Account):
-  - Field-Change-Analyse (Port 9001): `/Library/Vibes/toolkit/field-change`
-  - Review Assistant (Port 9002, 201 Regeln): `/Library/Vibes/toolkit/code-review`
-  - Skeleton Generator (Port 9003): `/Library/Vibes/toolkit/rap-generator`
-  - Ticket-Bewertung (Port 9004): `/Library/Vibes/toolkit/ticket-analysis`
-- **Claude Code startet die Toolkit-Server selbständig.** Bei Fehlern nachfragen statt abbrechen.
+
+**SAP Accelerator Toolkit** (die auf der Seite gezeigten Apps) ist ein separates lokales Projekt. Pfade, Ports und Startbefehl stehen in der Projekt-Memory. Claude Code startet die Toolkit-Server selbständig (z. B. für Screenshots oder Demo-Clips); bei Fehlern nachfragen statt abbrechen.
 
 ## Commit-Format
 
+Conventional-Commit-Betreff, Text auf Deutsch in ASCII-Umschrift (ae/oe/ue/ss):
+
 ```
-feat(section): kurze beschreibung
+feat(bereich): kurze Beschreibung
 
-- Was geändert wurde
-- UI5 Linter: 0 errors, 0 warnings
-- Implemented by: sap-frontend-developer
-- Reviewed by: engineering-senior-developer (X findings → fixed)
-- Reviewed by: testing-accessibility-auditor (AA compliant)
+Fliesstext: was sich aendert und warum.
 
-Co-Authored-By: Claude Code <noreply@anthropic.com>
+- Einzelne Aenderungen
+- Im gebauten Bundle geprueft: <was, DE und EN, ggf. Breakpoints>
+- UI5 Linter: 0 findings
+
+Co-Authored-By: <Zeile laut Claude-Code-Vorgabe>
 ```
-
-## i18n
-
-- Default: Deutsch (`i18n.properties`)
-- Englisch: `i18n_en.properties`
-- Sprachumschaltung via `?sap-language=en` oder UI-Control
-- Landing Page: separate HTML-Dateien pro Sprache
-
-## Datenquellen
-
-- `model/projects.json` — 8 Projekte mit DE/EN Beschreibungen
-- `model/skills.json` — Skills nach Kategorie mit Jahren, Level, Projektbezug
-- `model/toolkit.json` — 4 Tools mit Beschreibungen und Zahlen
-- `i18n/i18n.properties` / `i18n_en.properties` — Alle UI-Texte
-- `manifest.json` — App-Config, Model-Deklarationen, Routing
 
 ## Was NICHT zu tun ist
 
-- Kein TypeScript (Phase 1 — bewusste Entscheidung)
+- Kein TypeScript (bewusste Entscheidung)
 - Kein Backend / keine API / keine Datenbank / kein OData
 - Kein SSR — statische Dateien + SAPUI5 SPA
 - Kein Google Analytics — nur Plausible
 - Kein Cookie-Banner
-- Kein Dark Mode (out of scope Phase 1)
 - Kein Blog (Phase 3)
 - Kein Clean Core Check (Phase 2)
 - Keine `SimpleForm` — nur `Form` mit `ColumnLayout`
 - Keine generischen Engineering-Agenten für SAPUI5-Code — nur SAP-Agenten
+- Keine lokalen Pfade, Zugangsdaten oder privaten Kontaktdaten in getrackten Dateien (öffentliches Repo)
