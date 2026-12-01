@@ -8,6 +8,7 @@
 <meta name="description" content="{{L.metaDescription}}">
 <meta name="author" content="{{NAME}}">
 <meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark light">
 <link rel="canonical" href="https://{{DOMAIN}}/de/">
 <link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/de/">
 <link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/en/">
@@ -43,7 +44,7 @@
         "{{LINKEDIN_URL}}",
         "{{GITHUB_URL}}"
     ],
-    "knowsAbout": ["SAP Fiori", "SAPUI5", "ABAP", "SAP BTP", "AI-assisted Development"]
+    "knowsAbout": ["SAP Fiori", "SAPUI5", "ABAP", "SAP BTP", "S/4HANA", "SAP MII", "AI-assisted Development"]
 }
 </script>
 <script type="application/ld+json">
@@ -55,313 +56,306 @@
     "inLanguage": ["de", "en"]
 }
 </script>
+<script src="/assets/theme-init.js"></script>
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
 <script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
-<style>
-:root{--bg:#fafaf9;--bg-card:#fff;--text:#1c1917;--text-muted:#57534e;--text-secondary:#44403c;--primary:#1a365d;--primary-hover:#2d4a7a;--border:#e7e5e4;--footer-text:#78716c}
-[data-theme="dark"]{--bg:#1c1917;--bg-card:#292524;--text:#fafaf9;--text-muted:#a8a29e;--text-secondary:#d6d3d1;--primary:#93c5fd;--primary-hover:#bfdbfe;--border:#44403c;--footer-text:#a8a29e}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased;transition:background 0.3s,color 0.3s}
-a{color:var(--primary);text-decoration:none}
-a:hover{text-decoration:underline}
-a:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:2px}
-img{max-width:100%;height:auto;display:block}
-.container{max-width:64rem;margin:0 auto;padding:0 1.5rem}
-header{padding:1rem 0;border-bottom:1px solid var(--border)}
-.header-inner{display:flex;justify-content:space-between;align-items:center;gap:1rem}
-.site-name{font-size:0.875rem;font-weight:600;color:var(--text)}
-.lang-switch{font-size:0.875rem;font-weight:500;color:var(--text-muted)}
-.lang-switch a{color:var(--text-muted)}
-.lang-switch a:hover{color:var(--primary)}
-.theme-toggle{background:none;border:1px solid var(--border);border-radius:6px;padding:0.25rem 0.5rem;cursor:pointer;font-size:0.875rem;color:var(--text-muted);transition:border-color 0.2s}
-.theme-toggle:hover{border-color:var(--primary)}
-.hero{padding:4rem 0 3rem;text-align:center}
-.portrait{width:10rem;height:10rem;border-radius:50%;object-fit:cover;margin:0 auto 2rem;border:3px solid var(--border)}
-.hero-name{font-size:1.125rem;font-weight:400;color:var(--text-muted);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:0.25rem}
-.hero-role{font-size:1.5rem;font-weight:700;color:var(--primary);margin-bottom:0.5rem}
-.hero-headline{font-size:2rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;line-height:1.2}
-.hero-subline{font-size:1.125rem;color:var(--text-muted);margin-bottom:2.5rem}
-.cta-group{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
-.cta-primary{display:inline-block;padding:0.875rem 2rem;background:var(--primary);color:var(--bg);font-size:1rem;font-weight:600;border-radius:6px;transition:background 0.2s}
-.cta-primary:hover{background:var(--primary-hover);text-decoration:none}
-.cta-primary:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.cta-secondary{display:inline-flex;align-items:center;padding:0.875rem 2rem;border:2px solid var(--primary);color:var(--primary);font-size:1rem;font-weight:600;border-radius:6px;transition:background 0.2s}
-.cta-secondary:hover{background:var(--bg-card);text-decoration:none}
-.cta-secondary:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.stats{padding:3rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg-card)}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;text-align:center}
-.stat-value{font-size:2.25rem;font-weight:700;color:var(--primary);line-height:1}
-.stat-label{font-size:0.875rem;color:var(--text-muted);margin-top:0.25rem}
-.profile{padding:4rem 0}
-.profile h2{font-size:1.5rem;font-weight:700;color:var(--primary);margin-bottom:2rem;text-align:center}
-.profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2rem}
-.profile-card{padding:1.5rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px}
-.profile-card h3{font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:0.75rem}
-.profile-card p{font-size:0.9375rem;color:var(--text-secondary)}
-html{scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.stat-label a{text-decoration:underline}
-.toolkit{scroll-margin-top:1rem;padding:4rem 0;border-top:1px solid var(--border);background:var(--bg-card)}
-.toolkit h2{font-size:1.5rem;font-weight:700;color:var(--primary);margin-bottom:0.5rem;text-align:center}
-.toolkit-subline{text-align:center;color:var(--text-muted);margin-bottom:2rem}
-.toolkit-stats{list-style:none;display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:center;margin-bottom:3rem}
-.toolkit-stats li{padding:0.375rem 0.875rem;border:1px solid var(--border);border-radius:999px;background:var(--bg);font-size:0.875rem;font-weight:600;color:var(--text-secondary)}
-.toolkit-motivation{max-width:46rem;margin:0 auto 3.5rem}
-.toolkit-motivation h3{font-size:1.125rem;font-weight:700;color:var(--primary);margin-bottom:0.875rem}
-.toolkit-motivation p{color:var(--text-secondary);margin-bottom:0.875rem}
-.toolkit-motivation p:last-child{margin-bottom:0}
-.toolkit-essay{display:grid;grid-template-columns:repeat(2,1fr);gap:2.5rem;margin-bottom:3.5rem}
-.toolkit-essay h3{font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:0.75rem}
-.toolkit-essay p{font-size:0.9375rem;color:var(--text-secondary);margin-bottom:0.75rem}
-.toolkit-essay p:last-child{margin-bottom:0}
-.toolkit-apps{display:flex;flex-direction:column;gap:4rem}
-.toolkit-app h3{font-size:1.25rem;font-weight:700;color:var(--primary);margin-bottom:0.375rem}
-.toolkit-app-lead{font-size:1rem;font-weight:600;color:var(--text);margin-bottom:1.25rem}
-.toolkit-demo{position:relative;margin:0 0 1.25rem;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#1a1d23}
-.demo-video{display:block;width:100%;height:auto}
-.demo-toggle{position:absolute;right:0.625rem;bottom:0.625rem;width:2.25rem;height:2.25rem;display:flex;align-items:center;justify-content:center;border:none;border-radius:50%;background:rgba(15,23,42,0.78);color:#fff;font-size:0.875rem;line-height:1;cursor:pointer;opacity:0.85;transition:opacity 0.2s}
-.demo-toggle:hover,.demo-toggle:focus-visible{opacity:1}
-.demo-toggle:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.toolkit-app-text{display:grid;grid-template-columns:repeat(2,1fr);gap:2rem}
-.toolkit-app-text p{font-size:0.875rem;color:var(--text-secondary);margin:0}
-.toolkit-app-label{display:block;font-size:0.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:0.25rem}
-.toolkit-result{text-align:center;font-weight:600;color:var(--text);margin-top:3.5rem}
-.toolkit-cta{text-align:center;margin-top:1.5rem}
-.contact{padding:3rem 0;border-top:1px solid var(--border);text-align:center}
-.contact h2{font-size:1.5rem;font-weight:700;color:var(--primary);margin-bottom:1.5rem}
-.contact-links{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;font-size:0.9375rem}
-footer{padding:2rem 0;border-top:1px solid var(--border);text-align:center;font-size:0.8125rem;color:var(--footer-text)}
-.footer-links{display:flex;gap:1.5rem;justify-content:center;margin-bottom:0.75rem}
-.footer-links a{color:var(--text-muted)}
-.footer-links a:hover{color:var(--primary)}
-.skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:1000;padding:0.75rem 1.5rem;background:var(--primary);color:#fff;font-weight:600;border-radius:0 0 6px 0;text-decoration:none}
-.skip-link:focus{position:fixed;left:0;top:0;width:auto;height:auto;overflow:visible}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:48rem){
-  .hero{padding:3rem 0 2rem}
-  .hero-headline{font-size:1.5rem}
-  .hero-subline{font-size:1rem}
-  .portrait{width:8rem;height:8rem}
-  .stats-grid{grid-template-columns:repeat(2,1fr);gap:1.5rem}
-  .stat-label{min-height:3.2em}
-  .profile-grid{grid-template-columns:1fr}
-  .cta-group{flex-direction:column;align-items:center}
-  .toolkit-essay{grid-template-columns:1fr;gap:1.5rem}
-  .toolkit-app-text{grid-template-columns:1fr;gap:1rem}
-  .toolkit-apps{gap:3rem}
-}
-</style>
 </head>
 <body>
 
+<svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-match" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5-9 4.5Z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+</svg>
+
 <a href="#main-content" class="skip-link">{{L.skipLink}}</a>
 
-<header>
-  <div class="container header-inner">
-    <span class="site-name">{{DOMAIN}}</span>
-    <span class="header-actions">
-      <button class="theme-toggle" id="themeToggle" aria-label="{{L.themeToggleLabel}}">&#9790;</button>
-      <span class="lang-switch"><strong>DE</strong> | <a href="/en/" hreflang="en" lang="en">EN</a></span>
-    </span>
-  </div>
-</header>
-
-<main id="main-content">
-  <section class="hero">
-    <div class="container">
-      <img class="portrait" src="../assets/portrait.jpg" alt="{{NAME}}" width="160" height="160">
-      <p class="hero-name">{{NAME}}</p>
-      <p class="hero-role">{{L.heroRole}}</p>
-      <h1 class="hero-headline">{{L.heroHeadline}}</h1>
-      <p class="hero-subline">{{L.heroSubline}}</p>
-      <div class="cta-group">
-        <a class="cta-primary" href="{{CALENDLY_URL}}" target="_blank" rel="noopener">{{L.ctaPrimary}} <span class="sr-only">{{L.ctaPrimaryHint}}</span></a>
-        <a class="cta-secondary" href="/app/">{{L.ctaSecondary}}</a>
+<div class="shell">
+  <nav class="rail" aria-label="{{L.railLabel}}">
+    <a class="wordmark" href="/de/"><span class="wordmark-mark" aria-hidden="true">CB</span>{{DOMAIN}}</a>
+    <div class="rail-nav" id="railNav">
+      <a href="#steckbrief"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-list"/></svg>{{L.navSteckbrief}}</a>
+      <a href="#abgleich"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-match"/></svg>{{L.navAbgleich}}</a>
+      <a href="#profil"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg>{{L.profileHeading}}</a>
+      <a href="#toolkit"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-box"/></svg>{{L.navToolkit}}</a>
+      <a href="#kontakt"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>{{L.contactHeading}}</a>
+    </div>
+    <div class="rail-group">
+      <p class="rail-title">{{L.railMoreLabel}}</p>
+      <div class="rail-nav">
+        <a href="/app/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-window"/></svg>{{L.navApp}}</a>
+        <a href="/case-study/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>{{L.navCaseStudy}}</a>
       </div>
     </div>
-  </section>
-
-  <section class="stats" aria-label="{{L.statsLabel}}">
-    <div class="container">
-      <div class="stats-grid">
-        <div><p class="stat-value">{{L.stat0Value}}</p><p class="stat-label">{{L.stat0Label}}</p></div>
-        <div><p class="stat-value">{{L.stat1Value}}</p><p class="stat-label">{{L.stat1Label}}</p></div>
-        <div><p class="stat-value">{{L.stat2Value}}</p><p class="stat-label">{{L.stat2Label}}</p></div>
-        <div><p class="stat-value">{{L.stat3Value}}</p><p class="stat-label">{{L.stat3Label}}</p></div>
-      </div>
+    <div class="rail-foot">
+      <span class="lang-switch"><strong>DE</strong><a href="/en/" hreflang="en" lang="en">EN</a></span>
+      <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="{{L.themeToggleLabel}}" title="{{L.themeToggleLabel}}"><svg class="icon i-moon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><svg class="icon i-sun" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg></button>
     </div>
-  </section>
+  </nav>
 
-  <section class="profile" aria-label="{{L.profileLabel}}">
-    <div class="container">
-      <h2>{{L.profileHeading}}</h2>
-      <div class="profile-grid">
-        <article class="profile-card"><h3>{{L.card0Title}}</h3><p>{{L.card0Text}}</p></article>
-        <article class="profile-card"><h3>{{L.card1Title}}</h3><p>{{L.card1Text}}</p></article>
-        <article class="profile-card"><h3>{{L.card2Title}}</h3><p>{{L.card2Text}}</p></article>
-        <article class="profile-card"><h3>{{L.card3Title}}</h3><p>{{L.card3Text}}</p></article>
+  <main class="work" id="main-content">
+    <header class="ident">
+      <img class="ident-portrait" src="/assets/portrait-320.webp" alt="{{NAME}}" width="320" height="320">
+      <h1><span class="ident-name">{{NAME}}</span> <span class="ident-role">{{L.heroRole}} · {{L.heroHeadline}}</span></h1>
+    </header>
+
+    <aside class="status" aria-label="{{L.statusLabel}}">
+      <div class="status-inner">
+        <section class="status-block" id="statusBlock" aria-labelledby="status-title">
+          <h2 class="status-title" id="status-title">{{L.statusTitle}}</h2>
+          <p class="status-state"><span class="lamp" aria-hidden="true"></span>{{L.statusState}}</p>
+          <p class="status-sub">{{L.statusSub}}</p>
+          <dl class="status-facts">
+            <div><dt>{{L.statusWorkLabel}}</dt><dd>{{L.statusWorkValue}}</dd></div>
+            <div><dt>{{L.statusLangLabel}}</dt><dd>{{L.statusLangValue}}</dd></div>
+          </dl>
+          <div class="actions">
+            <a class="btn btn-primary btn-block" href="{{CALENDLY_URL}}" target="_blank" rel="noopener">{{L.ctaPrimary}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.ctaPrimaryHint}}</span></a>
+            <a class="btn btn-block" href="mailto:{{EMAIL}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>{{L.ctaEmail}}</a>
+          </div>
+          <p class="status-hint">{{L.ctaHint}}</p>
+        </section>
+        <section class="status-block" aria-labelledby="evidence-title">
+          <h2 class="status-title" id="evidence-title">{{L.evidenceTitle}}</h2>
+          <ul class="evidence">
+            <li><a href="/app/"><span>{{L.evidenceProjects}}</span><span class="evidence-value">{{L.evidenceProjectsValue}}</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="#toolkit"><span>{{L.evidenceToolkit}}</span><span class="evidence-value">{{T.appCount}}</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-down"/></svg></a></li>
+            <li><a href="/case-study/"><span>{{L.evidenceCaseStudy}}</span><span class="evidence-value">{{L.evidenceCaseStudyValue}}</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="{{L.evidenceCertUrl}}" target="_blank" rel="noopener"><span>{{L.evidenceCert}}</span><span class="evidence-value">{{L.evidenceCertValue}}</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.externalLinkHint}}</span></a></li>
+            <li><a href="{{GITHUB_URL}}" target="_blank" rel="noopener"><span>{{L.evidenceRepo}}</span><span class="evidence-value">GitHub</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.externalLinkHint}}</span></a></li>
+          </ul>
+        </section>
       </div>
+    </aside>
+
+    <div class="body">
+      <section class="panel" id="steckbrief" aria-labelledby="steckbrief-title">
+        <div class="panel-head"><h2 class="panel-title" id="steckbrief-title">{{L.statsLabel}}</h2></div>
+        <dl class="rows">
+          <div class="row"><dt>{{L.stat0Label}}</dt><dd>{{L.stat0Value}}</dd></div>
+          <div class="row"><dt>{{L.stat1Label}}</dt><dd>{{L.stat1Value}}</dd></div>
+          <div class="row"><dt>{{L.stat2Label}}</dt><dd>{{L.stat2Value}}</dd></div>
+          <div class="row"><dt>{{L.stat3Label}}</dt><dd>{{L.stat3Value}}</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel match" id="abgleich" aria-labelledby="abgleich-title">
+        <div class="panel-head"><h2 class="panel-title" id="abgleich-title">{{L.abgleichTitle}}</h2><span class="panel-meta" id="matchMeta"><span class="lamp-off" aria-hidden="true"></span><span>{{L.abgleichMeta}}</span></span></div>
+        <div class="panel-body">
+          <p class="panel-lead">{{L.abgleichLead}}</p>
+          <form class="match-form" id="matchForm" data-lang="de"
+                data-example="{{L.abgleichExample}}"
+                data-t-summary="{{L.abgleichSummary}}"
+                data-t-hit="{{L.abgleichHit}}"
+                data-t-basic="{{L.abgleichBasic}}"
+                data-t-none="{{L.abgleichNone}}"
+                data-t-years="{{L.abgleichYears}}"
+                data-t-year="{{L.abgleichYear}}"
+                data-t-projects="{{L.abgleichProjects}}"
+                data-t-rule="{{L.abgleichRule}}"
+                data-t-loading="{{L.abgleichLoading}}"
+                data-t-armed="{{L.abgleichArmed}}"
+                data-t-sample="{{L.abgleichSample}}"
+                data-t-error="{{L.abgleichError}}"
+                data-t-level-expert="{{L.levelExpert}}"
+                data-t-level-advanced="{{L.levelAdvanced}}"
+                data-t-level-intermediate="{{L.levelIntermediate}}"
+                data-t-level-basics="{{L.levelBasics}}"
+                data-t-fact-lang-en="{{L.factLangEn}}"
+                data-t-fact-lang-de="{{L.factLangDe}}"
+                data-t-fact-remote="{{L.factRemote}}"
+                data-t-fact-onsite="{{L.factOnsite}}"
+                data-t-fact-region="{{L.factRegion}}">
+            <label for="matchInput">{{L.abgleichLabel}}</label>
+            <textarea id="matchInput" class="match-input" rows="6" placeholder="{{L.abgleichPlaceholder}}" spellcheck="false" autocomplete="off"></textarea>
+            <div class="match-tools">
+              <p class="match-hint">{{L.abgleichHint}}</p>
+              <div class="actions">
+                <button type="button" class="btn btn-quiet" id="matchExample">{{L.abgleichExampleBtn}}</button>
+                <button type="submit" class="btn">{{L.abgleichSubmit}}</button>
+              </div>
+            </div>
+          </form>
+          <p class="match-legend"><span><span class="lamp" aria-hidden="true"></span>{{L.abgleichHit}}</span><span><span class="lamp lamp-ring" aria-hidden="true"></span>{{L.abgleichBasic}}</span><span><span class="lamp-off" aria-hidden="true"></span>{{L.abgleichNone}}</span><span class="match-sample" id="matchSample"></span></p>
+          <noscript><p class="match-hint">{{L.abgleichNoJs}}</p></noscript>
+        </div>
+        <div class="match-out" id="matchOut" aria-live="polite"></div>
+        <p class="panel-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>{{L.abgleichNote}}</p>
+      </section>
+
+      <section class="panel profile" id="profil" aria-labelledby="profil-title">
+        <div class="panel-head"><h2 class="panel-title" id="profil-title">{{L.profileHeading}}</h2></div>
+        <div class="rows">
+          <article class="row"><h3>{{L.card0Title}}</h3><p>{{L.card0Text}}</p></article>
+          <article class="row"><h3>{{L.card1Title}}</h3><p>{{L.card1Text}}</p></article>
+          <article class="row"><h3>{{L.card2Title}}</h3><p>{{L.card2Text}}</p></article>
+          <article class="row"><h3>{{L.card3Title}}</h3><p>{{L.card3Text}}</p></article>
+        </div>
+      </section>
+
+      <section class="panel toolkit" id="toolkit" aria-labelledby="toolkit-title">
+        <div class="panel-head"><h2 class="panel-title" id="toolkit-title">{{T.heading}}</h2><span class="panel-meta">{{T.appCount}} {{L.toolkitMetaUnit}}</span></div>
+        <div class="panel-body"><p class="panel-lead">{{T.subline}}</p></div>
+        <dl class="readouts">
+          <div><dt>{{T.stat0Label}}</dt><dd>{{T.stat0Value}}</dd></div>
+          <div><dt>{{T.stat1Label}}</dt><dd>{{T.stat1Value}}</dd></div>
+          <div><dt>{{T.stat2Label}}</dt><dd>{{T.stat2Value}}</dd></div>
+          <div><dt>{{T.stat3Label}}</dt><dd>{{T.stat3Value}}</dd></div>
+        </dl>
+        <div class="kit">
+          <ul class="kit-list" aria-label="{{L.kitListLabel}}">
+            <li><a class="kit-tab" href="#app-{{T.app0Video}}" data-panel="app-{{T.app0Video}}"><img class="kit-thumb" data-clip="{{T.app0Video}}" src="../assets/toolkit-demo/{{T.app0Video}}-dark-640.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><span class="kit-name">{{T.app0Title}}</span></a></li>
+            <li><a class="kit-tab" href="#app-{{T.app1Video}}" data-panel="app-{{T.app1Video}}"><img class="kit-thumb" data-clip="{{T.app1Video}}" src="../assets/toolkit-demo/{{T.app1Video}}-dark-640.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><span class="kit-name">{{T.app1Title}}</span></a></li>
+            <li><a class="kit-tab" href="#app-{{T.app2Video}}" data-panel="app-{{T.app2Video}}"><img class="kit-thumb" data-clip="{{T.app2Video}}" src="../assets/toolkit-demo/{{T.app2Video}}-dark-640.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><span class="kit-name">{{T.app2Title}}</span></a></li>
+            <li><a class="kit-tab" href="#app-{{T.app3Video}}" data-panel="app-{{T.app3Video}}"><img class="kit-thumb" data-clip="{{T.app3Video}}" src="../assets/toolkit-demo/{{T.app3Video}}-dark-640.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><span class="kit-name">{{T.app3Title}}</span></a></li>
+            <li><a class="kit-tab" href="#app-{{T.app4Video}}" data-panel="app-{{T.app4Video}}"><img class="kit-thumb" data-clip="{{T.app4Video}}" src="../assets/toolkit-demo/{{T.app4Video}}-dark-640.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><span class="kit-name">{{T.app4Title}}</span></a></li>
+            <li><a class="kit-tab" href="#app-{{T.app5Video}}" data-panel="app-{{T.app5Video}}"><img class="kit-thumb" data-clip="{{T.app5Video}}" src="../assets/toolkit-demo/{{T.app5Video}}-dark-640.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><span class="kit-name">{{T.app5Title}}</span></a></li>
+            <li><a class="kit-tab" href="#app-{{T.app6Video}}" data-panel="app-{{T.app6Video}}"><img class="kit-thumb" data-clip="{{T.app6Video}}" src="../assets/toolkit-demo/{{T.app6Video}}-dark-640.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><span class="kit-name">{{T.app6Title}}</span></a></li>
+          </ul>
+          <div class="kit-detail">
+            <section class="kit-panel" id="app-{{T.app0Video}}" aria-labelledby="h-app0">
+              <h3 id="h-app0">{{T.app0Title}}</h3>
+              <p class="kit-lead">{{T.app0Description}}</p>
+              <div class="demo"><video class="demo-video" width="1280" height="800" controls muted loop playsinline preload="none" data-clip="{{T.app0Video}}" src="../assets/toolkit-demo/{{T.app0Video}}-dark.mp4" poster="../assets/toolkit-demo/{{T.app0Video}}-dark.webp" aria-label="{{L.toolkitDemoLabel}}: {{T.app0Title}}"></video><button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>{{L.demoPlay}}</button></div>
+              <dl class="kit-facts">
+                <div><dt>{{T.labelFunction}}</dt><dd>{{T.app0Function}}</dd></div>
+                <div><dt>{{T.labelBenefit}}</dt><dd>{{T.app0Benefit}}</dd></div>
+              </dl>
+            </section>
+            <section class="kit-panel" id="app-{{T.app1Video}}" aria-labelledby="h-app1">
+              <h3 id="h-app1">{{T.app1Title}}</h3>
+              <p class="kit-lead">{{T.app1Description}}</p>
+              <div class="demo"><video class="demo-video" width="1280" height="800" controls muted loop playsinline preload="none" data-clip="{{T.app1Video}}" src="../assets/toolkit-demo/{{T.app1Video}}-dark.mp4" data-poster="../assets/toolkit-demo/{{T.app1Video}}-dark.webp" aria-label="{{L.toolkitDemoLabel}}: {{T.app1Title}}"></video><button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>{{L.demoPlay}}</button></div>
+              <dl class="kit-facts">
+                <div><dt>{{T.labelFunction}}</dt><dd>{{T.app1Function}}</dd></div>
+                <div><dt>{{T.labelBenefit}}</dt><dd>{{T.app1Benefit}}</dd></div>
+              </dl>
+            </section>
+            <section class="kit-panel" id="app-{{T.app2Video}}" aria-labelledby="h-app2">
+              <h3 id="h-app2">{{T.app2Title}}</h3>
+              <p class="kit-lead">{{T.app2Description}}</p>
+              <div class="demo"><video class="demo-video" width="1280" height="800" controls muted loop playsinline preload="none" data-clip="{{T.app2Video}}" src="../assets/toolkit-demo/{{T.app2Video}}-dark.mp4" data-poster="../assets/toolkit-demo/{{T.app2Video}}-dark.webp" aria-label="{{L.toolkitDemoLabel}}: {{T.app2Title}}"></video><button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>{{L.demoPlay}}</button></div>
+              <dl class="kit-facts">
+                <div><dt>{{T.labelFunction}}</dt><dd>{{T.app2Function}}</dd></div>
+                <div><dt>{{T.labelBenefit}}</dt><dd>{{T.app2Benefit}}</dd></div>
+              </dl>
+            </section>
+            <section class="kit-panel" id="app-{{T.app3Video}}" aria-labelledby="h-app3">
+              <h3 id="h-app3">{{T.app3Title}}</h3>
+              <p class="kit-lead">{{T.app3Description}}</p>
+              <div class="demo"><video class="demo-video" width="1280" height="800" controls muted loop playsinline preload="none" data-clip="{{T.app3Video}}" src="../assets/toolkit-demo/{{T.app3Video}}-dark.mp4" data-poster="../assets/toolkit-demo/{{T.app3Video}}-dark.webp" aria-label="{{L.toolkitDemoLabel}}: {{T.app3Title}}"></video><button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>{{L.demoPlay}}</button></div>
+              <dl class="kit-facts">
+                <div><dt>{{T.labelFunction}}</dt><dd>{{T.app3Function}}</dd></div>
+                <div><dt>{{T.labelBenefit}}</dt><dd>{{T.app3Benefit}}</dd></div>
+              </dl>
+            </section>
+            <section class="kit-panel" id="app-{{T.app4Video}}" aria-labelledby="h-app4">
+              <h3 id="h-app4">{{T.app4Title}}</h3>
+              <p class="kit-lead">{{T.app4Description}}</p>
+              <div class="demo"><video class="demo-video" width="1280" height="800" controls muted loop playsinline preload="none" data-clip="{{T.app4Video}}" src="../assets/toolkit-demo/{{T.app4Video}}-dark.mp4" data-poster="../assets/toolkit-demo/{{T.app4Video}}-dark.webp" aria-label="{{L.toolkitDemoLabel}}: {{T.app4Title}}"></video><button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>{{L.demoPlay}}</button></div>
+              <dl class="kit-facts">
+                <div><dt>{{T.labelFunction}}</dt><dd>{{T.app4Function}}</dd></div>
+                <div><dt>{{T.labelBenefit}}</dt><dd>{{T.app4Benefit}}</dd></div>
+              </dl>
+            </section>
+            <section class="kit-panel" id="app-{{T.app5Video}}" aria-labelledby="h-app5">
+              <h3 id="h-app5">{{T.app5Title}}</h3>
+              <p class="kit-lead">{{T.app5Description}}</p>
+              <div class="demo"><video class="demo-video" width="1280" height="800" controls muted loop playsinline preload="none" data-clip="{{T.app5Video}}" src="../assets/toolkit-demo/{{T.app5Video}}-dark.mp4" data-poster="../assets/toolkit-demo/{{T.app5Video}}-dark.webp" aria-label="{{L.toolkitDemoLabel}}: {{T.app5Title}}"></video><button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>{{L.demoPlay}}</button></div>
+              <dl class="kit-facts">
+                <div><dt>{{T.labelFunction}}</dt><dd>{{T.app5Function}}</dd></div>
+                <div><dt>{{T.labelBenefit}}</dt><dd>{{T.app5Benefit}}</dd></div>
+              </dl>
+            </section>
+            <section class="kit-panel" id="app-{{T.app6Video}}" aria-labelledby="h-app6">
+              <h3 id="h-app6">{{T.app6Title}}</h3>
+              <p class="kit-lead">{{T.app6Description}}</p>
+              <div class="demo"><video class="demo-video" width="1280" height="800" controls muted loop playsinline preload="none" data-clip="{{T.app6Video}}" src="../assets/toolkit-demo/{{T.app6Video}}-dark.mp4" data-poster="../assets/toolkit-demo/{{T.app6Video}}-dark.webp" aria-label="{{L.toolkitDemoLabel}}: {{T.app6Title}}"></video><button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>{{L.demoPlay}}</button></div>
+              <dl class="kit-facts">
+                <div><dt>{{T.labelFunction}}</dt><dd>{{T.app6Function}}</dd></div>
+                <div><dt>{{T.labelBenefit}}</dt><dd>{{T.app6Benefit}}</dd></div>
+              </dl>
+            </section>
+          </div>
+        </div>
+        <div class="essays">
+          <details class="essay">
+            <summary><h3>{{T.motivationTitle}}</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+            <div class="essay-body">{{T.motivationText}}</div>
+          </details>
+          <details class="essay">
+            <summary><h3>{{T.conceptTitle}}</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+            <div class="essay-body">{{T.conceptText}}</div>
+          </details>
+          <details class="essay">
+            <summary><h3>{{T.architectureTitle}}</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+            <div class="essay-body">{{T.architectureText}}</div>
+          </details>
+        </div>
+        <p class="panel-note">{{T.result}}</p>
+      </section>
+
+      <section class="panel contact" id="kontakt" aria-labelledby="kontakt-title">
+        <div class="panel-head"><h2 class="panel-title" id="kontakt-title">{{L.contactHeading}}</h2></div>
+        <div class="panel-body">
+          <p class="panel-lead">{{L.contactLead}}</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="{{CALENDLY_URL}}" target="_blank" rel="noopener">{{L.ctaPrimary}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.ctaPrimaryHint}}</span></a>
+            <a class="btn" href="mailto:{{EMAIL}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>{{EMAIL}}</a>
+          </div>
+          <p class="contact-note">{{L.contactCvNote}}</p>
+        </div>
+        <div class="link-groups">
+          <div class="link-group">
+            <h3>{{L.contactProfilesLabel}}</h3>
+            <ul>
+              <li><a href="{{LINKEDIN_URL}}" target="_blank" rel="noopener">LinkedIn<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.externalLinkHint}}</span></a></li>
+              <li><a href="{{XING_URL}}" target="_blank" rel="noopener">XING<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.externalLinkHint}}</span></a></li>
+              <li><a href="{{FREELANCERMAP_URL}}" target="_blank" rel="noopener">freelancermap<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.externalLinkHint}}</span></a></li>
+              <li><a href="{{FREELANCE_DE_URL}}" target="_blank" rel="noopener">freelance.de<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.externalLinkHint}}</span></a></li>
+            </ul>
+          </div>
+          <div class="link-group">
+            <h3>{{L.contactProofLabel}}</h3>
+            <ul>
+              <li><a href="/case-study/">{{L.proofCaseStudy}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+              <li><a href="/app/">{{L.proofApp}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+              <li><a href="{{GITHUB_URL}}" target="_blank" rel="noopener">{{L.proofRepo}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.externalLinkHint}}</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
     </div>
-  </section>
+  </main>
 
-  <section class="toolkit" id="toolkit" aria-labelledby="toolkit-heading"
-           data-play-label="{{L.toolkitPlayLabel}}" data-pause-label="{{L.toolkitPauseLabel}}">
-    <div class="container">
-      <h2 id="toolkit-heading">{{T.heading}}</h2>
-      <p class="toolkit-subline">{{T.subline}}</p>
-
-      <ul class="toolkit-stats">
-        <li>{{T.stat0}}</li>
-        <li>{{T.stat1}}</li>
-        <li>{{T.stat2}}</li>
-        <li>{{T.stat3}}</li>
-      </ul>
-
-      <div class="toolkit-motivation">
-        <h3>{{T.motivationTitle}}</h3>
-        {{T.motivationText}}
-      </div>
-
-      <div class="toolkit-essay">
-        <article>
-          <h3>{{T.conceptTitle}}</h3>
-          {{T.conceptText}}
-        </article>
-        <article>
-          <h3>{{T.architectureTitle}}</h3>
-          {{T.architectureText}}
-        </article>
-      </div>
-
-      <div class="toolkit-apps">
-        <article class="toolkit-app">
-          <h3>{{T.app0Title}}</h3>
-          <p class="toolkit-app-lead">{{T.app0Description}}</p>
-          <figure class="toolkit-demo">
-            <video id="demo0" class="demo-video" width="1280" height="800" muted loop playsinline preload="none"
-                   data-clip="{{T.app0Video}}"
-                   src="../assets/toolkit-demo/{{T.app0Video}}-light.mp4"
-                   poster="../assets/toolkit-demo/{{T.app0Video}}-light.webp"
-                   aria-label="{{L.toolkitDemoLabel}}: {{T.app0Title}}"></video>
-            <button type="button" class="demo-toggle" data-demo="demo0" aria-controls="demo0"></button>
-          </figure>
-          <div class="toolkit-app-text">
-            <p><span class="toolkit-app-label">{{T.labelFunction}}</span> {{T.app0Function}}</p>
-            <p><span class="toolkit-app-label">{{T.labelBenefit}}</span> {{T.app0Benefit}}</p>
-          </div>
-        </article>
-        <article class="toolkit-app">
-          <h3>{{T.app1Title}}</h3>
-          <p class="toolkit-app-lead">{{T.app1Description}}</p>
-          <figure class="toolkit-demo">
-            <video id="demo1" class="demo-video" width="1280" height="800" muted loop playsinline preload="none"
-                   data-clip="{{T.app1Video}}"
-                   src="../assets/toolkit-demo/{{T.app1Video}}-light.mp4"
-                   poster="../assets/toolkit-demo/{{T.app1Video}}-light.webp"
-                   aria-label="{{L.toolkitDemoLabel}}: {{T.app1Title}}"></video>
-            <button type="button" class="demo-toggle" data-demo="demo1" aria-controls="demo1"></button>
-          </figure>
-          <div class="toolkit-app-text">
-            <p><span class="toolkit-app-label">{{T.labelFunction}}</span> {{T.app1Function}}</p>
-            <p><span class="toolkit-app-label">{{T.labelBenefit}}</span> {{T.app1Benefit}}</p>
-          </div>
-        </article>
-        <article class="toolkit-app">
-          <h3>{{T.app2Title}}</h3>
-          <p class="toolkit-app-lead">{{T.app2Description}}</p>
-          <figure class="toolkit-demo">
-            <video id="demo2" class="demo-video" width="1280" height="800" muted loop playsinline preload="none"
-                   data-clip="{{T.app2Video}}"
-                   src="../assets/toolkit-demo/{{T.app2Video}}-light.mp4"
-                   poster="../assets/toolkit-demo/{{T.app2Video}}-light.webp"
-                   aria-label="{{L.toolkitDemoLabel}}: {{T.app2Title}}"></video>
-            <button type="button" class="demo-toggle" data-demo="demo2" aria-controls="demo2"></button>
-          </figure>
-          <div class="toolkit-app-text">
-            <p><span class="toolkit-app-label">{{T.labelFunction}}</span> {{T.app2Function}}</p>
-            <p><span class="toolkit-app-label">{{T.labelBenefit}}</span> {{T.app2Benefit}}</p>
-          </div>
-        </article>
-        <article class="toolkit-app">
-          <h3>{{T.app3Title}}</h3>
-          <p class="toolkit-app-lead">{{T.app3Description}}</p>
-          <figure class="toolkit-demo">
-            <video id="demo3" class="demo-video" width="1280" height="800" muted loop playsinline preload="none"
-                   data-clip="{{T.app3Video}}"
-                   src="../assets/toolkit-demo/{{T.app3Video}}-light.mp4"
-                   poster="../assets/toolkit-demo/{{T.app3Video}}-light.webp"
-                   aria-label="{{L.toolkitDemoLabel}}: {{T.app3Title}}"></video>
-            <button type="button" class="demo-toggle" data-demo="demo3" aria-controls="demo3"></button>
-          </figure>
-          <div class="toolkit-app-text">
-            <p><span class="toolkit-app-label">{{T.labelFunction}}</span> {{T.app3Function}}</p>
-            <p><span class="toolkit-app-label">{{T.labelBenefit}}</span> {{T.app3Benefit}}</p>
-          </div>
-        </article>
-        <article class="toolkit-app">
-          <h3>{{T.app4Title}}</h3>
-          <p class="toolkit-app-lead">{{T.app4Description}}</p>
-          <figure class="toolkit-demo">
-            <video id="demo4" class="demo-video" width="1280" height="800" muted loop playsinline preload="none"
-                   data-clip="{{T.app4Video}}"
-                   src="../assets/toolkit-demo/{{T.app4Video}}-light.mp4"
-                   poster="../assets/toolkit-demo/{{T.app4Video}}-light.webp"
-                   aria-label="{{L.toolkitDemoLabel}}: {{T.app4Title}}"></video>
-            <button type="button" class="demo-toggle" data-demo="demo4" aria-controls="demo4"></button>
-          </figure>
-          <div class="toolkit-app-text">
-            <p><span class="toolkit-app-label">{{T.labelFunction}}</span> {{T.app4Function}}</p>
-            <p><span class="toolkit-app-label">{{T.labelBenefit}}</span> {{T.app4Benefit}}</p>
-          </div>
-        </article>
-        <article class="toolkit-app">
-          <h3>{{T.app5Title}}</h3>
-          <p class="toolkit-app-lead">{{T.app5Description}}</p>
-          <figure class="toolkit-demo">
-            <video id="demo5" class="demo-video" width="1280" height="800" muted loop playsinline preload="none"
-                   data-clip="{{T.app5Video}}"
-                   src="../assets/toolkit-demo/{{T.app5Video}}-light.mp4"
-                   poster="../assets/toolkit-demo/{{T.app5Video}}-light.webp"
-                   aria-label="{{L.toolkitDemoLabel}}: {{T.app5Title}}"></video>
-            <button type="button" class="demo-toggle" data-demo="demo5" aria-controls="demo5"></button>
-          </figure>
-          <div class="toolkit-app-text">
-            <p><span class="toolkit-app-label">{{T.labelFunction}}</span> {{T.app5Function}}</p>
-            <p><span class="toolkit-app-label">{{T.labelBenefit}}</span> {{T.app5Benefit}}</p>
-          </div>
-        </article>
-      </div>
-
-      <p class="toolkit-result">{{T.result}}</p>
-      <p class="toolkit-cta"><a class="cta-primary" href="{{CALENDLY_URL}}" target="_blank" rel="noopener">{{T.cta}} <span class="sr-only">{{L.externalLinkHint}}</span></a></p>
-    </div>
-  </section>
-
-  <section class="contact" aria-label="{{L.contactLabel}}">
-    <div class="container">
-      <h2>{{L.contactHeading}}</h2>
-      <div class="contact-links">
-        <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
-        <a href="{{LINKEDIN_URL}}" target="_blank" rel="noopener">LinkedIn <span class="sr-only">{{L.externalLinkHint}}</span></a>
-        <a href="{{XING_URL}}" target="_blank" rel="noopener">XING <span class="sr-only">{{L.externalLinkHint}}</span></a>
-        <a href="{{FREELANCERMAP_URL}}" target="_blank" rel="noopener">freelancermap <span class="sr-only">{{L.externalLinkHint}}</span></a>
-        <a href="{{FREELANCE_DE_URL}}" target="_blank" rel="noopener">freelance.de <span class="sr-only">{{L.externalLinkHint}}</span></a>
-        <a href="{{GITHUB_URL}}" target="_blank" rel="noopener">GitHub <span class="sr-only">{{L.externalLinkHint}}</span></a>
-        <a href="/case-study/">Case Study</a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="container">
-    <nav class="footer-links" aria-label="Rechtliches">
+  <footer class="site-foot">
+    <p>{{L.footerCopyright}} {{NAME}}</p>
+    <nav class="foot-links" aria-label="{{L.footerNavLabel}}">
       <a href="/legal/impressum.html">{{L.footerImprintLabel}}</a>
       <a href="/legal/datenschutz.html">{{L.footerPrivacyLabel}}</a>
     </nav>
-    <p>{{L.footerCopyright}} {{NAME}}</p>
-  </div>
-</footer>
+  </footer>
+</div>
 
-<script src="../assets/landing.js"></script>
+<div class="action-bar">
+  <span class="bar-state"><span class="lamp" aria-hidden="true"></span>{{L.barState}}</span>
+  <a class="btn btn-primary" href="{{CALENDLY_URL}}" target="_blank" rel="noopener">{{L.ctaPrimary}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.ctaPrimaryHint}}</span></a>
+</div>
+
+<script src="/assets/abgleich.js"></script>
+<script src="/assets/landing.js"></script>
 </body>
 </html>

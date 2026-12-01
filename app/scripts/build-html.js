@@ -68,6 +68,35 @@ function escapeText(value) {
         .split(">").join("&gt;");
 }
 
+// Breite und Hoehe einer WebP-Datei aus dem Dateikopf (VP8, VP8L, VP8X).
+// Damit bekommen Screenshots width/height und verschieben beim Laden nichts.
+function webpSize(file) {
+    var buf = fs.readFileSync(file);
+    if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WEBP") {
+        return null;
+    }
+    var chunk = buf.toString("ascii", 12, 16);
+    if (chunk === "VP8X") {
+        return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+    }
+    if (chunk === "VP8L") {
+        var bits = buf.readUInt32LE(21);
+        return { w: 1 + (bits & 0x3FFF), h: 1 + ((bits >> 14) & 0x3FFF) };
+    }
+    if (chunk === "VP8 ") {
+        return { w: buf.readUInt16LE(26) & 0x3FFF, h: buf.readUInt16LE(28) & 0x3FFF };
+    }
+    return null;
+}
+
+function addImageSizes(html) {
+    return html.replace(/<img src="\/(assets\/[^"]+\.webp)"(?![^>]*\bwidth=)/g, function (tag, rel) {
+        var file = path.join(root, rel);
+        var size = fs.existsSync(file) ? webpSize(file) : null;
+        return size ? tag + ' width="' + size.w + '" height="' + size.h + '"' : tag;
+    });
+}
+
 function toCamelCase(id) {
     return id.replace(/-([a-z])/g, function (_, letter) {
         return letter.toUpperCase();
@@ -78,9 +107,9 @@ var toolkitModel = JSON.parse(
     fs.readFileSync(path.join(root, "app", "webapp", "model", "toolkit.json"), "utf8")
 );
 
-// Die Landing Page hat sechs fest ausgeschriebene App-Bloecke. Kommt im Modell
+// Die Landing Page hat sieben fest ausgeschriebene App-Bloecke. Kommt im Modell
 // eine siebte Anwendung dazu, fiele sie sonst stillschweigend unter den Tisch.
-var TOOLKIT_APP_BLOCKS = 6;
+var TOOLKIT_APP_BLOCKS = 7;
 
 function toolkitReplacements(lang) {
     if (toolkitModel.tools.length !== TOOLKIT_APP_BLOCKS) {
@@ -108,6 +137,7 @@ function toolkitReplacements(lang) {
     put("labelFunction", "toolkit.labelFunction");
     put("labelBenefit", "toolkit.labelBenefit");
     put("result", "toolkit.result");
+    out["{{T.appCount}}"] = String(toolkitModel.tools.length);
     put("cta", "toolkit.cta");
 
     // Diese Bloecke tragen bewusst HTML und werden nicht escaped.
@@ -117,6 +147,12 @@ function toolkitReplacements(lang) {
 
     ["lines", "rules", "tests", "domains"].forEach(function (name, i) {
         put("stat" + i, "toolkit.stats." + name);
+        // Zahl und Bezeichnung getrennt, damit die Landing Page die Zahl
+        // hervorheben kann ("100.000+" | "Zeilen Code").
+        var stat = i18n["toolkit.stats." + name];
+        var cut = stat.indexOf(" ");
+        out["{{T.stat" + i + "Value}}"] = escapeText(cut > 0 ? stat.slice(0, cut) : stat);
+        out["{{T.stat" + i + "Label}}"] = escapeText(cut > 0 ? stat.slice(cut + 1) : "");
     });
 
     toolkitModel.tools.forEach(function (tool, i) {
@@ -210,6 +246,6 @@ templates.forEach(function (entry) {
         }
     }
 
-    fs.writeFileSync(dest, content);
+    fs.writeFileSync(dest, addImageSizes(content));
     console.log(entry.tpl, "->", path.basename(dest));
 });

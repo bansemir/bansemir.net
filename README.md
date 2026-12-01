@@ -42,7 +42,7 @@ The medium is the message. Instead of listing SAP skills on a generic template, 
 | Framework | SAPUI5 1.136 LTS (from SAP CDN) |
 | Language | JavaScript ES6+ (`sap.ui.define` modules) |
 | Tooling | @ui5/cli 4.x, ui5-middleware-livereload |
-| Theme | sap_horizon (light/dark) |
+| Theme | sap_horizon (light/dark) for the SAPUI5 app; own design system for the static pages (`DESIGN.md`) |
 | Hosting | IONOS (static files) |
 | Analytics | Plausible (GDPR-compliant, no cookie banner) |
 | Booking | Calendly (embedded) |
@@ -67,7 +67,7 @@ bansemir.net/
 │   ├── model/              ← JSON Data + Formatter
 │   └── i18n/               ← DE + EN
 ├── content/                ← Source data for static page generation
-├── assets/                 ← Images, Case Study screenshots
+├── assets/                 ← site.css, scripts (incl. the profile match), fonts, images, demo clips
 ├── legal/                  ← Impressum, Datenschutz
 ├── docs/                   ← PRD, Session Log, Workpackages
 ├── sitemap.xml

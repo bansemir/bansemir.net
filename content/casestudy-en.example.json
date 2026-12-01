@@ -11,7 +11,7 @@
   "footerPrivacyLabel": "Privacy Policy",
   "footerCopyright": "&copy; 2026",
   "title": "How This Site Was Built",
-  "subtitle": "AI-assisted Development -- a documented session",
+  "subtitle": "AI-assisted Development — a documented session",
   "stat0Value": "60min",
   "stat0Label": "Implementation",
   "stat1Value": "20",
@@ -20,16 +20,13 @@
   "stat2Label": "AI Agents",
   "stat3Value": "4k",
   "stat3Label": "Lines of Code",
-
   "chapter1Title": "Example Chapter 1",
   "chapter1Text": "Placeholder text for the first chapter.",
-
   "chapter2Title": "Example Chapter 2",
   "chapter2Text": "Placeholder text for the second chapter.",
   "chapter2Img1Src": "assets/case-study/01-cowork-content.webp",
   "chapter2Img1Alt": "Example image description",
   "chapter2Img1Caption": "Example image caption.",
-
   "chapter3Title": "Example Chapter 3",
   "chapter3Text": "Placeholder text for the third chapter.",
   "chapter3Img1Src": "assets/case-study/02-decisions.webp",
@@ -38,7 +35,6 @@
   "chapter3Img2Src": "assets/case-study/03-workpackages.webp",
   "chapter3Img2Alt": "Example image description",
   "chapter3Img2Caption": "Example image caption.",
-
   "chapter4Title": "Example Chapter 4",
   "chapter4Text": "Placeholder text for the fourth chapter.",
   "chapter4Img1Src": "assets/case-study/04-wave-plan.webp",
@@ -47,7 +43,6 @@
   "chapter4Img2Src": "assets/case-study/05-parallel-agents.webp",
   "chapter4Img2Alt": "Example image description",
   "chapter4Img2Caption": "Example image caption.",
-
   "chapter5Title": "Example Chapter 5",
   "chapter5Text": "Placeholder text for the fifth chapter.",
   "chapter5Img1Src": "assets/case-study/06-e2e-testplan.webp",
@@ -56,7 +51,6 @@
   "chapter5Img2Src": "assets/case-study/10-app-live.webp",
   "chapter5Img2Alt": "Example image description",
   "chapter5Img2Caption": "Example image caption.",
-
   "chapter6Title": "Problem Solving",
   "chapter6Text": "Placeholder text for the problem-solving chapter.",
   "chapter6Img1Src": "assets/case-study/08-shellbar-debug.webp",
@@ -65,13 +59,11 @@
   "chapter6Img2Src": "assets/case-study/09-language-bugfix.webp",
   "chapter6Img2Alt": "Example image description",
   "chapter6Img2Caption": "Example image caption.",
-
   "chapter7Title": "Go-Live",
   "chapter7Text": "Placeholder text for the go-live chapter.",
   "chapter7Img1Src": "assets/case-study/12-deployment.webp",
   "chapter7Img1Alt": "Example image description",
   "chapter7Img1Caption": "Example image caption.",
-
   "chapter8Title": "Result",
   "chapter8Text": "Placeholder text for the result chapter.",
   "chapter8Img1Src": "assets/case-study/11-timeline.webp",
@@ -79,5 +71,12 @@
   "chapter8Img1Caption": "Example image caption.",
   "chapter8Img2Src": "assets/case-study/13-goodnight.webp",
   "chapter8Img2Alt": "Example image description",
-  "chapter8Img2Caption": "Example image caption."
+  "chapter8Img2Caption": "Example image caption.",
+  "railLabel": "Page navigation",
+  "chaptersLabel": "Chapters",
+  "railMoreLabel": "More",
+  "navHome": "Home",
+  "navApp": "SAPUI5 profile",
+  "footerNavLabel": "Legal",
+  "barState": "Available"
 }

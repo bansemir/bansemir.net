@@ -1,0 +1,653 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T14:53:25+00:00",
+  "title": "Design System: bansemir.net",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Graphite Ground",
+        "canonical": "#0e1114",
+        "oklch": "oklch(17.6% 0.008 248)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232527",
+          "#404245",
+          "#5e6265",
+          "#7f8386",
+          "#a2a5a8",
+          "#c7c9cc",
+          "#edeff0"
+        ],
+        "theme": "graphite (default)"
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel Graphite",
+        "canonical": "#151a1f",
+        "oklch": "oklch(21.5% 0.012 248)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222528",
+          "#3e4247",
+          "#5c6268",
+          "#7d8389",
+          "#a1a6ab",
+          "#c6cacd",
+          "#eceff1"
+        ],
+        "theme": "graphite (default)"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Graphite",
+        "canonical": "#1b2127",
+        "oklch": "oklch(24.4% 0.014 248)",
+        "tonalRamp": [
+          "#090b0d",
+          "#222529",
+          "#3e4347",
+          "#5c6269",
+          "#7c838a",
+          "#a0a6ab",
+          "#c5cace",
+          "#eceff2"
+        ],
+        "theme": "graphite (default)"
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Sunken Graphite",
+        "canonical": "#0b0d10",
+        "oklch": "oklch(15.8% 0.007 258)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5f6165",
+          "#808286",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#edeef0"
+        ],
+        "theme": "graphite (default)"
+      },
+      "seam": {
+        "role": "neutral",
+        "displayName": "Seam",
+        "canonical": "#252c34",
+        "oklch": "oklch(29.0% 0.018 252)",
+        "tonalRamp": [
+          "#090b0e",
+          "#22252a",
+          "#3d4349",
+          "#5b626a",
+          "#7c838c",
+          "#9fa6ad",
+          "#c5cacf",
+          "#ebeff3"
+        ],
+        "theme": "graphite (default)"
+      },
+      "seam-strong": {
+        "role": "neutral",
+        "displayName": "Strong Seam",
+        "canonical": "#353e48",
+        "oklch": "oklch(36.0% 0.021 251)",
+        "tonalRamp": [
+          "#090b0e",
+          "#21262b",
+          "#3c434a",
+          "#59626c",
+          "#7a838e",
+          "#9ea6af",
+          "#c4cad1",
+          "#ebeff4"
+        ],
+        "theme": "graphite (default)"
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Instrument Text",
+        "canonical": "#e6eaee",
+        "oklch": "oklch(93.5% 0.007 248)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5e6265",
+          "#7f8386",
+          "#a3a5a8",
+          "#c7c9cb",
+          "#edeff0"
+        ],
+        "theme": "graphite (default)"
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Muted Readout",
+        "canonical": "#97a2ad",
+        "oklch": "oklch(70.7% 0.020 248)",
+        "tonalRamp": [
+          "#090b0e",
+          "#21262a",
+          "#3c434a",
+          "#59626c",
+          "#7a848d",
+          "#9ea6ae",
+          "#c4cad0",
+          "#ebeff3"
+        ],
+        "theme": "graphite (default)"
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Signal Green",
+        "canonical": "#4fc98a",
+        "oklch": "oklch(75.1% 0.143 157)",
+        "tonalRamp": [
+          "#001103",
+          "#003015",
+          "#00522b",
+          "#007642",
+          "#269963",
+          "#68b98b",
+          "#9ed9b5",
+          "#d2fae1"
+        ],
+        "theme": "graphite (default)"
+      },
+      "signal-hover": {
+        "role": "primary",
+        "displayName": "Signal Green, hover",
+        "canonical": "#6ad8a0",
+        "oklch": "oklch(80.2% 0.130 159)",
+        "tonalRamp": [
+          "#001104",
+          "#002f18",
+          "#00512f",
+          "#007548",
+          "#319868",
+          "#6db88f",
+          "#a1d8b8",
+          "#d4f9e3"
+        ],
+        "theme": "graphite (default)"
+      },
+      "signal-ink": {
+        "role": "primary",
+        "displayName": "Signal Ink",
+        "canonical": "#06130c",
+        "oklch": "oklch(17.2% 0.024 160)",
+        "tonalRamp": [
+          "#080c0a",
+          "#202723",
+          "#3a453f",
+          "#57655d",
+          "#77877e",
+          "#9ca9a1",
+          "#c2ccc6",
+          "#e9f0ec"
+        ],
+        "theme": "graphite (default)"
+      },
+      "signal-soft": {
+        "role": "primary",
+        "displayName": "Signal Wash",
+        "canonical": "rgba(79,201,138,.1)",
+        "theme": "graphite (default)"
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Selection Grey",
+        "canonical": "rgba(151,162,173,.32)",
+        "theme": "graphite (default)"
+      },
+      "day-ground": {
+        "role": "neutral",
+        "displayName": "Day Shift Graphite Ground",
+        "canonical": "#e8ebee",
+        "oklch": "oklch(93.9% 0.005 248)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242526",
+          "#404244",
+          "#5f6164",
+          "#808385",
+          "#a3a5a7",
+          "#c8c9cb",
+          "#edeef0"
+        ],
+        "theme": "day-shift"
+      },
+      "day-panel": {
+        "role": "neutral",
+        "displayName": "Day Shift Panel Graphite",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ],
+        "theme": "day-shift"
+      },
+      "day-raised": {
+        "role": "neutral",
+        "displayName": "Day Shift Raised Graphite",
+        "canonical": "#f4f6f8",
+        "oklch": "oklch(97.2% 0.003 248)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a6",
+          "#c8c9ca",
+          "#eeeeef"
+        ],
+        "theme": "day-shift"
+      },
+      "day-sunken": {
+        "role": "neutral",
+        "displayName": "Day Shift Sunken Graphite",
+        "canonical": "#dfe3e7",
+        "oklch": "oklch(91.4% 0.007 248)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5e6265",
+          "#7f8386",
+          "#a3a5a8",
+          "#c7c9cb",
+          "#edeff0"
+        ],
+        "theme": "day-shift"
+      },
+      "day-seam": {
+        "role": "neutral",
+        "displayName": "Day Shift Seam",
+        "canonical": "#d4d9de",
+        "oklch": "oklch(88.3% 0.009 248)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232527",
+          "#3f4245",
+          "#5e6266",
+          "#7f8387",
+          "#a2a5a9",
+          "#c7c9cc",
+          "#edeff1"
+        ],
+        "theme": "day-shift"
+      },
+      "day-seam-strong": {
+        "role": "neutral",
+        "displayName": "Day Shift Strong Seam",
+        "canonical": "#bdc4cb",
+        "oklch": "oklch(81.7% 0.013 248)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222528",
+          "#3e4247",
+          "#5c6268",
+          "#7d8389",
+          "#a1a6ab",
+          "#c6cacd",
+          "#eceff1"
+        ],
+        "theme": "day-shift"
+      },
+      "day-text": {
+        "role": "neutral",
+        "displayName": "Day Shift Instrument Text",
+        "canonical": "#12161a",
+        "oklch": "oklch(19.8% 0.010 248)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#3f4246",
+          "#5d6266",
+          "#7e8388",
+          "#a1a5aa",
+          "#c6c9cd",
+          "#eceff1"
+        ],
+        "theme": "day-shift"
+      },
+      "day-text-muted": {
+        "role": "neutral",
+        "displayName": "Day Shift Muted Readout",
+        "canonical": "#56616c",
+        "oklch": "oklch(48.7% 0.022 248)",
+        "tonalRamp": [
+          "#080c0f",
+          "#20262b",
+          "#3b434a",
+          "#58626d",
+          "#79848e",
+          "#9da6af",
+          "#c3cad1",
+          "#eaeff4"
+        ],
+        "theme": "day-shift"
+      },
+      "day-signal": {
+        "role": "primary",
+        "displayName": "Day Shift Signal Green",
+        "canonical": "#14804a",
+        "oklch": "oklch(53.0% 0.125 155)",
+        "tonalRamp": [
+          "#001003",
+          "#002e15",
+          "#04502b",
+          "#167343",
+          "#419663",
+          "#75b68c",
+          "#a6d7b6",
+          "#d7f8e1"
+        ],
+        "theme": "day-shift"
+      },
+      "day-signal-hover": {
+        "role": "primary",
+        "displayName": "Day Shift Signal Green, hover",
+        "canonical": "#0f6b3d",
+        "oklch": "oklch(46.6% 0.110 155)",
+        "tonalRamp": [
+          "#001004",
+          "#042d17",
+          "#154e2e",
+          "#277247",
+          "#4c9467",
+          "#7cb48f",
+          "#abd5b8",
+          "#daf7e2"
+        ],
+        "theme": "day-shift"
+      },
+      "day-signal-ink": {
+        "role": "primary",
+        "displayName": "Day Shift Signal Ink",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ],
+        "theme": "day-shift"
+      },
+      "day-signal-soft": {
+        "role": "primary",
+        "displayName": "Day Shift Signal Wash",
+        "canonical": "rgba(20,128,74,.08)",
+        "theme": "day-shift"
+      },
+      "day-selection": {
+        "role": "neutral",
+        "displayName": "Day Shift Selection Grey",
+        "canonical": "rgba(86,97,108,.22)",
+        "theme": "day-shift"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The consultant's name on the landing page only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page title of reading pages (case study); legal pages use a smaller clamp of the same treatment."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Chapter headings, toolkit app names, the status state."
+      },
+      "role": {
+        "displayName": "Role",
+        "purpose": "Muted role line under the name."
+      },
+      "value": {
+        "displayName": "Value",
+        "purpose": "Readout values in label/value rows; profile row headings."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Opening paragraph of a panel, max 62ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text, tabular figures."
+      },
+      "body-read": {
+        "displayName": "Body Read",
+        "purpose": "Case-study chapter text, max 44rem."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Labels in rows, hints, captions, rail navigation, footer."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase panel, status, rail-group and link-group headings only; never a kicker."
+      }
+    },
+    "shadows": [
+      {
+        "name": "seam-ring",
+        "value": "0 0 0 .0625rem var(--seam-strong)",
+        "purpose": "Hairline outline around screenshots, videos, thumbnails, portrait."
+      },
+      {
+        "name": "inset-seam",
+        "value": "inset 0 0 0 .0625rem var(--seam-strong)",
+        "purpose": "Active rail item."
+      },
+      {
+        "name": "selection-ring",
+        "value": "0 0 0 .125rem var(--text-muted)",
+        "purpose": "Thumbnail of the selected toolkit tab."
+      },
+      {
+        "name": "focus-field-ring",
+        "value": "0 0 0 .0625rem var(--text)",
+        "purpose": "Doubles the text-coloured border of the focused match input."
+      },
+      {
+        "name": "lamp-ring",
+        "value": "inset 0 0 0 .125rem var(--signal)",
+        "purpose": "Partial-match lamp."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-instrument",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "purpose": "Row and tab-panel reveal (320ms clip-path wipe), essay height (300ms), phone action bar slide (250ms)."
+      },
+      {
+        "name": "state-change",
+        "value": "150ms ease-out",
+        "purpose": "Button background and border colour."
+      },
+      {
+        "name": "chevron",
+        "value": "200ms ease-out",
+        "purpose": "Essay disclosure chevron rotation."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation:none; transition:none",
+        "purpose": "prefers-reduced-motion switches off all animation and smooth scrolling."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "desktop-narrow",
+        "value": "80rem"
+      },
+      {
+        "name": "tablet",
+        "value": "68rem"
+      },
+      {
+        "name": "phone",
+        "value": "56rem"
+      }
+    ],
+    "themes": {
+      "default": "graphite (dark) via :root",
+      "dayShift": ":root[data-theme=\"light\"], set only by the toggle; stored per browser"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The booking action; the only green button.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">Verfügbarkeit prüfen<svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 4h6v6\"/><path d=\"M20 4l-9 9\"/><path d=\"M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/></svg></a>",
+      "css": ".ds-btn{font-family:\"Archivo\",\"Archivo Fallback\",Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:.625rem 1.125rem;border:.0625rem solid var(--seam-strong,#353e48);border-radius:.375rem;background:var(--raised,#1b2127);color:var(--text,#e6eaee);font-size:1rem;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-color .15s ease-out,border-color .15s ease-out}.ds-btn-primary{background:var(--signal,#4fc98a);border-color:var(--signal,#4fc98a);color:var(--signal-ink,#06130c)}.ds-btn-primary:hover{background:var(--signal-hover,#6ad8a0);border-color:var(--signal-hover,#6ad8a0)}.ds-btn:focus-visible{outline:.125rem solid var(--text,#e6eaee);outline-offset:.1875rem}.ds-icon{width:1.125em;height:1.125em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Email, running the match and every non-booking action.",
+      "html": "<button class=\"ds-btn2\" type=\"button\">Abgleichen</button>",
+      "css": ".ds-btn2{font-family:\"Archivo\",\"Archivo Fallback\",Arial,sans-serif;display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:.625rem 1.125rem;border:.0625rem solid var(--seam-strong,#353e48);border-radius:.375rem;background:var(--raised,#1b2127);color:var(--text,#e6eaee);font-size:1rem;font-weight:600;cursor:pointer;transition:border-color .15s ease-out}.ds-btn2:hover{border-color:var(--text-muted,#97a2ad)}.ds-btn2:focus-visible{outline:.125rem solid var(--text,#e6eaee);outline-offset:.1875rem}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Tertiary tool action, border only on hover.",
+      "html": "<button class=\"ds-btn-quiet\" type=\"button\">Beispiel laden</button>",
+      "css": ".ds-btn-quiet{font-family:\"Archivo\",\"Archivo Fallback\",Arial,sans-serif;min-height:2.5rem;padding:.375rem .75rem;border:.0625rem solid transparent;border-radius:.375rem;background:transparent;color:var(--text-muted,#97a2ad);font-size:.9375rem;font-weight:600;cursor:pointer}.ds-btn-quiet:hover{color:var(--text,#e6eaee);border-color:var(--seam-strong,#353e48)}.ds-btn-quiet:focus-visible{outline:.125rem solid var(--text,#e6eaee);outline-offset:.1875rem}"
+    },
+    {
+      "name": "Panel with Readout Rows",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Panel with its own Label-style heading and label/value rows divided by seams.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-head\"><h2 class=\"ds-panel-title\">Steckbrief</h2></div><dl><div class=\"ds-row\"><dt>Rolle</dt><dd>SAP Software Architect</dd></div><div class=\"ds-row\"><dt>Erfahrung</dt><dd>20+ Jahre</dd></div></dl></section>",
+      "css": ".ds-panel{font-family:\"Archivo\",\"Archivo Fallback\",Arial,sans-serif;background:var(--panel,#151a1f);border:.0625rem solid var(--seam,#252c34);border-radius:.625rem;color:var(--text,#e6eaee);font-variant-numeric:tabular-nums;max-width:36rem}.ds-panel-head{display:flex;align-items:center;min-height:3rem;padding:.75rem 1.5rem;border-bottom:.0625rem solid var(--seam,#252c34)}.ds-panel-title{margin:0;font-size:.8125rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted,#97a2ad)}.ds-panel dl{margin:0}.ds-row{display:grid;grid-template-columns:11rem 1fr;gap:.25rem 1.5rem;align-items:baseline;padding:1rem 1.5rem;border-bottom:.0625rem solid var(--seam,#252c34)}.ds-row:last-child{border-bottom:0}.ds-row dt{font-size:.9375rem;color:var(--text-muted,#97a2ad)}.ds-row dd{margin:0;font-size:1.1875rem;font-weight:600;line-height:1.4}"
+    },
+    {
+      "name": "Match Input",
+      "kind": "input",
+      "refersTo": "input-match",
+      "description": "Textarea of the matching instrument; neutral focus.",
+      "html": "<label class=\"ds-field\"><span>Anforderungen</span><textarea class=\"ds-input\" placeholder=\"z. B. SAPUI5, ABAP RAP, S/4HANA\"></textarea></label>",
+      "css": ".ds-field{font-family:\"Archivo\",\"Archivo Fallback\",Arial,sans-serif;display:grid;gap:.5rem;color:var(--text,#e6eaee);font-size:.9375rem;font-weight:600}.ds-input{width:100%;min-height:9.5rem;padding:.875rem 1rem;border:.0625rem solid var(--seam-strong,#353e48);border-radius:.375rem;background:var(--field,#0b0d10);color:var(--text,#e6eaee);font:inherit;font-weight:400;font-size:1rem;line-height:1.55;resize:vertical}.ds-input::placeholder{color:var(--text-muted,#97a2ad);opacity:1}.ds-input:focus{outline:none;border-color:var(--text,#e6eaee);box-shadow:0 0 0 .0625rem var(--text,#e6eaee)}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "rail-item",
+      "description": "Section links in the left rail; active item raised with an inset seam, never green.",
+      "html": "<nav class=\"ds-rail\"><a href=\"#\">Steckbrief</a><a href=\"#\" aria-current=\"true\">Profil-Abgleich</a><a href=\"#\">Toolkit</a></nav>",
+      "css": ".ds-rail{font-family:\"Archivo\",\"Archivo Fallback\",Arial,sans-serif;display:flex;flex-direction:column;gap:.125rem;width:15.5rem;padding:1rem;background:var(--panel,#151a1f);border-right:.0625rem solid var(--seam,#252c34)}.ds-rail a{display:flex;align-items:center;min-height:2.5rem;padding:.375rem .625rem;border-radius:.375rem;color:var(--text-muted,#97a2ad);font-size:.9375rem;font-weight:500;text-decoration:none}.ds-rail a:hover{color:var(--text,#e6eaee);background:var(--raised,#1b2127)}.ds-rail a[aria-current]{color:var(--text,#e6eaee);background:var(--raised,#1b2127);box-shadow:inset 0 0 0 .0625rem var(--seam-strong,#353e48)}.ds-rail a:focus-visible{outline:.125rem solid var(--text,#e6eaee);outline-offset:.1875rem}"
+    },
+    {
+      "name": "Status Lamps",
+      "kind": "chip",
+      "refersTo": "lamp",
+      "description": "Flat lamp set: dot = on/hit, ring = partial, dash = off.",
+      "html": "<div class=\"ds-lamps\"><span><i class=\"ds-lamp\"></i>Verfügbar ab sofort</span><span><i class=\"ds-lamp ds-lamp-ring\"></i>Grundkenntnisse</span><span><i class=\"ds-lamp-off\"></i>Kein Treffer</span></div>",
+      "css": ".ds-lamps{font-family:\"Archivo\",\"Archivo Fallback\",Arial,sans-serif;display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;font-size:.9375rem;color:var(--text,#e6eaee)}.ds-lamps span{display:inline-flex;align-items:center;gap:.5rem}.ds-lamp{display:inline-block;width:.625rem;height:.625rem;border-radius:50%;background:var(--signal,#4fc98a)}.ds-lamp-ring{background:transparent;box-shadow:inset 0 0 0 .125rem var(--signal,#4fc98a)}.ds-lamp-off{display:inline-block;width:.625rem;height:.125rem;background:var(--text-muted,#97a2ad)}"
+    },
+    {
+      "name": "Status Block",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Signature: persistent availability block with lamp, facts and stacked actions.",
+      "html": "<section class=\"ds-status\"><h2>Status</h2><p class=\"ds-state\"><i></i>Verfügbar ab sofort</p><dl><div><dt>Einsatz</dt><dd>Remote / vor Ort</dd></div><div><dt>Sprachen</dt><dd>DE, EN</dd></div></dl><a class=\"ds-go\" href=\"#\">Verfügbarkeit prüfen</a><a class=\"ds-mail\" href=\"#\">E-Mail schreiben</a></section>",
+      "css": ".ds-status{font-family:\"Archivo\",\"Archivo Fallback\",Arial,sans-serif;display:flex;flex-direction:column;gap:.625rem;width:21rem;padding:1.5rem;background:var(--panel,#151a1f);border-left:.0625rem solid var(--seam,#252c34);color:var(--text,#e6eaee);font-variant-numeric:tabular-nums}.ds-status h2{margin:0 0 .375rem;font-size:.8125rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted,#97a2ad)}.ds-state{display:flex;align-items:center;gap:.75rem;margin:0;font-size:1.4375rem;font-weight:700;line-height:1.2}.ds-state i{width:.625rem;height:.625rem;border-radius:50%;background:var(--signal,#4fc98a)}.ds-status dl{margin:.75rem 0;border-top:.0625rem solid var(--seam,#252c34)}.ds-status dl div{display:flex;justify-content:space-between;padding:.625rem 0;border-bottom:.0625rem solid var(--seam,#252c34);font-size:.9375rem}.ds-status dt{color:var(--text-muted,#97a2ad)}.ds-status dd{margin:0;font-weight:600}.ds-go,.ds-mail{display:flex;align-items:center;justify-content:center;min-height:2.75rem;border-radius:.375rem;font-weight:600;text-decoration:none;border:.0625rem solid var(--seam-strong,#353e48)}.ds-go{background:var(--signal,#4fc98a);border-color:var(--signal,#4fc98a);color:var(--signal-ink,#06130c)}.ds-go:hover{background:var(--signal-hover,#6ad8a0)}.ds-mail{background:var(--raised,#1b2127);color:var(--text,#e6eaee)}.ds-mail:hover{border-color:var(--text-muted,#97a2ad)}.ds-go:focus-visible,.ds-mail:focus-visible{outline:.125rem solid var(--text,#e6eaee);outline-offset:.1875rem}"
+    },
+    {
+      "name": "Match Result Row",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Signature: one requirement, its lamp and the evidence with rule badge; hits get the signal wash.",
+      "html": "<div class=\"ds-mrow ds-hit\"><span class=\"ds-req\">SAPUI5</span><i class=\"ds-l\"></i><span class=\"ds-ev\"><b>Fiori/SAPUI5</b>, 12 Jahre, Experte<span class=\"ds-rule\">Regel R07</span></span></div>",
+      "css": ".ds-mrow{font-family:\"Archivo\",\"Archivo Fallback\",Arial,sans-serif;display:grid;grid-template-columns:minmax(0,15rem) 1.25rem minmax(0,1fr);gap:.375rem 1rem;align-items:start;padding:.875rem 1.5rem;border-bottom:.0625rem solid var(--seam,#252c34);background:var(--panel,#151a1f);color:var(--text,#e6eaee);animation:ds-in .32s cubic-bezier(.22,1,.36,1) both}.ds-hit{background:var(--signal-soft,rgba(79,201,138,.1))}.ds-req{font-weight:600}.ds-l{width:.625rem;height:.625rem;margin-top:.5rem;border-radius:50%;background:var(--signal,#4fc98a)}.ds-ev{font-size:.9375rem;color:var(--text-muted,#97a2ad)}.ds-ev b{color:var(--text,#e6eaee);font-weight:600}.ds-rule{display:inline-block;margin-left:.375rem;padding:0 .375rem;border:.0625rem solid var(--seam-strong,#353e48);border-radius:.25rem;font-size:.75rem;font-weight:600;letter-spacing:.02em}@keyframes ds-in{from{opacity:.35;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}@media (prefers-reduced-motion:reduce){.ds-mrow{animation:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Leitstand",
+    "overview": "**Creative North Star: \"The Leitstand\"**\n\nThe static site (landing pages, case study, legal pages) is a calm production control room for one consultant. Persistent panels report status, fit and evidence the way a high-performance HMI reports a plant: a graphite ground, panels one tonal step up, hairline seams between them, and a single signal colour that lights only when something is ready, matched or the primary action. Nothing decorates; every surface is an instrument or a readout.\n\nDensity is that of an operator console, not a brochure: a fixed left rail for navigation, a working column of stacked panels, and a sticky status column on the right that keeps availability and the next step in view. Lists are rows with label and value, not cards. The light \"day shift\" theme mirrors every role on a pale ground and changes nothing structural. Dark (\"graphite\") is the default; light applies only when the visitor chooses it with the toggle.\n\nThe world is translated from a dark-first developer-console canon by materials only. It rejects the developer costume (monospace, terminal chrome, syntax colours), the corporate SAP look, startup or agency marketing, and the CV template with portrait hero, stat band and card rows. The SAPUI5 profile app under `/app/` deliberately keeps SAP's `sap_horizon` theme and sits outside this system.",
+    "keyCharacteristics": [
+      "Graphite ground, panels one step lighter, 1px seams instead of shadows.",
+      "Grayscale everywhere; one signal green for ready / matched / primary action only.",
+      "Archivo for everything, tabular figures for every number, no monospace.",
+      "Small uppercase tracked headings name each panel; they are the headings, not kickers.",
+      "Flat status lamps (dot, ring, dash) as the only status iconography.",
+      "Three-column shell (rail, work, status) that collapses to one column with a sticky phone action bar."
+    ],
+    "rules": [
+      {
+        "name": "The Signal Only Rule",
+        "body": "Green means \"ready\", \"matched\" or \"the primary action\", nothing else. Links, focus rings, selection, hover, active navigation and selected tabs are all neutral grey. If an element is green and is not one of those three states, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Day Shift Mirror Rule",
+        "body": "The light theme redefines the same custom properties and adds no new role, colour or component. Every new token needs both a graphite and a day-shift value.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Everything Rule",
+        "body": "`font-variant-numeric: tabular-nums` is set on the body, so every figure (years, counts, rule numbers, lines of code) aligns like a readout. Never switch to a monospace face to get alignment.",
+        "section": "typography"
+      },
+      {
+        "name": "The Heading Is the Label Rule",
+        "body": "The uppercase tracked Label style is reserved for elements that are themselves the heading of a panel, column block or group. It never sits as a kicker or eyebrow above another heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Seam Not Shadow Rule",
+        "body": "No blurred, offset or glowing shadow anywhere. If something needs to stand apart, give it the next tonal step and a 1px seam.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Flat Lamp Rule",
+        "body": "Status is shown by a 10px flat lamp: filled green dot for on / hit, green ring for partial (basic level), short grey dash for off / no hit. No glow, no pulse, no other status icon.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** keep the signal green to ready / matched / primary action, and reserve the green button for the one booking action (the match button itself stays secondary).",
+      "**Do** separate surfaces with a 1px seam and one tonal step (ground, panel, raised).",
+      "**Do** use Archivo for every role and rely on the body-wide tabular figures for numbers.",
+      "**Do** name each panel with its own uppercase Label-style heading in the panel header.",
+      "**Do** show state with the flat lamp set (dot, ring, dash) and keep it beside readable text.",
+      "**Do** give every new colour token a graphite and a day-shift value under the same name.",
+      "**Do** keep all motion on the cubic-bezier(.22,1,.36,1) curve or 150ms ease-out, and let reduced-motion switch it all off.",
+      "**Do** keep touch targets at least 40px high (44px for buttons and the language switch)."
+    ],
+    "donts": [
+      "**Don't** use green for links, focus, selection, hover or active navigation.",
+      "**Don't** use blurred, offset or glowing shadows, gradients or glass effects.",
+      "**Don't** introduce monospace, terminal chrome or syntax-highlight colours.",
+      "**Don't** build portrait heroes, stat bands or rows of cards; use panels with readout rows.",
+      "**Don't** place an uppercase eyebrow or kicker above a heading.",
+      "**Don't** add radii beyond 6px for controls and 10px for panels.",
+      "**Don't** apply this system to the SAPUI5 app under `/app/`; it stays on `sap_horizon`."
+    ]
+  }
+}

@@ -64,6 +64,16 @@
                         <Text text="{i18n>toolkit.codeReview.benefit}" />
                     </VBox>
                 </IconTabFilter>
+                <IconTabFilter text="{i18n>toolkit.driftAuditor.title}" key="drift-auditor">
+                    <VBox class="sapUiSmallMargin">
+                        <core:HTML content="&lt;video class='toolkitDemo' data-clip='drift-auditor' controls muted loop playsinline preload='none'&gt;&lt;/video&gt;" />
+                        <Text text="{i18n>toolkit.driftAuditor.description}" class="sapUiSmallMarginBottom" />
+                        <Title text="{i18n>toolkit.labelFunction}" level="H4" titleStyle="H5" class="sapUiTinyMarginTop" />
+                        <Text text="{i18n>toolkit.driftAuditor.function}" class="sapUiSmallMarginBottom" />
+                        <Title text="{i18n>toolkit.labelBenefit}" level="H4" titleStyle="H5" class="sapUiTinyMarginTop" />
+                        <Text text="{i18n>toolkit.driftAuditor.benefit}" />
+                    </VBox>
+                </IconTabFilter>
                 <IconTabFilter text="{i18n>toolkit.rapGenerator.title}" key="rap-generator">
                     <VBox class="sapUiSmallMargin">
                         <core:HTML content="&lt;video class='toolkitDemo' data-clip='rap-generator' controls muted loop playsinline preload='none'&gt;&lt;/video&gt;" />

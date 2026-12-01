@@ -96,6 +96,22 @@
       }
     },
     {
+      "id": "drift-auditor",
+      "port": 9008,
+      "title": {
+        "de": "ABAP Drift-Audit",
+        "en": "ABAP drift audit"
+      },
+      "description": {
+        "de": "Vergleicht zwei abapGit-Exporte vor und nach einer KI-Änderungswelle und liefert ein Abnahme-Urteil je Objekt: bestanden, prüfen oder fehlgeschlagen.",
+        "en": "Compares two abapGit exports from before and after an AI change wave and returns an acceptance verdict per object: pass, review or fail."
+      },
+      "stats": {
+        "rules": 27,
+        "tests": 513
+      }
+    },
+    {
       "id": "rap-generator",
       "port": 9003,
       "title": {

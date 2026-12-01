@@ -95,7 +95,7 @@
         {
           "name": "SAP Yard Logistics",
           "years": 4,
-          "level": "expert",
+          "level": "advanced",
           "projects": [
             "ewm",
             "schwarz-yard-logistics",
@@ -237,7 +237,7 @@
         {
           "name": "SAP Joule",
           "years": 1,
-          "level": "intermediate",
+          "level": "basics",
           "projects": [
             "sabbatical"
           ]
@@ -309,7 +309,7 @@
         {
           "name": "FastAPI",
           "years": 1,
-          "level": "intermediate",
+          "level": "basics",
           "projects": [
             "sabbatical"
           ]
@@ -361,7 +361,7 @@
         {
           "name": "DevOps",
           "years": 3,
-          "level": "intermediate",
+          "level": "expert",
           "projects": [
             "sabbatical"
           ]

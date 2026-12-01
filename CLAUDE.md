@@ -12,7 +12,8 @@ Hybrid: statische Landing Pages (DE/EN) + Case Study + SAPUI5-Profil-App. JavaSc
 - **SAPUI5 1.136 LTS** vom SAP CDN (`framework.version` in `app/ui5.yaml`, `minUI5Version` in `manifest.json`)
 - **JavaScript ES6+** mit `sap.ui.define` (kein TypeScript)
 - **@ui5/cli 4** (Build, Dev-Server), **@ui5/linter** (`ui5lint`), **ui5-middleware-livereload**
-- **Theme** `sap_horizon`, Dark Mode über `sap_horizon_dark` (folgt `prefers-color-scheme`, umschaltbar; `App.controller.js`)
+- **Theme (App)** `sap_horizon`, Dark Mode über `sap_horizon_dark` (folgt `prefers-color-scheme`, umschaltbar; `App.controller.js`)
+- **Statische Seiten** (Landing, Case Study, Rechtliches): eigenes Designsystem „Leitstand“ in `DESIGN.md`, gemeinsames Stylesheet `assets/site.css`, Schrift Archivo self-hosted (`assets/fonts/`), dunkel zuerst mit heller Variante. Produktwahrheit in `PRODUCT.md`.
 - **Node-Skript** `app/scripts/build-html.js` erzeugt die statischen Seiten aus Templates
 - **IONOS Webhosting**, Upload per lftp/SFTP
 - **Plausible** Analytics (DSGVO-konform, kein Cookie-Banner), **Calendly**-Embed
@@ -26,7 +27,7 @@ bansemir.net/
 ├── case-study/ (+ en/)         ← Case Study:    index.template.html → index.html (generiert)
 ├── legal/                      ← Impressum, Datenschutz: *.template.html → *.html (generiert)
 ├── content/                    ← Landing-/Case-Study-Texte (gitignored, nur *.example.json getrackt)
-├── assets/                     ← Bilder, Videos, Fonts, Case-Study-Screenshots
+├── assets/                     ← site.css, landing.js, abgleich.js, theme-init.js, Fonts, Bilder, Demo-Clips
 ├── app/                        ← SAPUI5-Anwendung (/app/ auf der Live-Site)
 │   ├── scripts/build-html.js   ← Templates + content/ + config.json → statische HTML
 │   ├── scripts/generate-cachebuster-info.js
@@ -68,7 +69,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 **SAPUI5-App** (`app/webapp/`, getrackt):
 - `model/projects.json` — Projekthistorie mit DE/EN-Beschreibungen
 - `model/skills.json` — Skill-Matrix nach Kategorie (Jahre, Level, Projektbezug)
-- `model/toolkit.json` — Toolkit-Kennzahlen und die Tools (aktuell 6)
+- `model/toolkit.json` — Toolkit-Kennzahlen und die Tools (aktuell 7)
 - `model/casestudy.json` — Case Study der App
 - `model/config.json` — Kontakt/Social (**gitignored**, Vorlage `config.example.json`)
 - `i18n/*.properties` — alle UI-Texte
@@ -79,7 +80,9 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 - `content/casestudy-{de,en}.json` — Case-Study-Seiten
 - Die übrigen Dateien in `content/` (`projects.json`, `skills.json`, `toolkit.json`, `i18n/`, `projects/`, `site-config.json`) sind Altbestand eines früheren Layouts. Der Build liest sie nicht.
 
-**Toolkit an zwei Stellen:** Der Toolkit-Abschnitt der Landing Page liest seine Texte über `build-html.js` aus `i18n_de.properties` / `i18n_en.properties` und `model/toolkit.json` (eine Quelle, keine Kopie). Die Reihenfolge der `tools`-Liste in `toolkit.json` gilt **nur** für die Landing Page. Die Tabs im SAPUI5-Profil sind separat in `view/fragment/ToolkitTab.fragment.xml` verdrahtet. Ein neues Tool braucht also `toolkit.json` **und** das Fragment **und** die i18n-Keys in allen Bundles.
+**Profil-Abgleich** (`assets/abgleich.js`): gleicht eingefügte Anforderungen im Browser gegen `app/model/skills.json` und `projects.json` ab. Die Regeln (Schreibweisen → Skill) stehen in `RULES`/`FACTS`. Ein neuer Skill in `skills.json` braucht ggf. eine Regel dort.
+
+**Toolkit an zwei Stellen:** Der Toolkit-Abschnitt der Landing Page liest seine Texte über `build-html.js` aus `i18n_de.properties` / `i18n_en.properties` und `model/toolkit.json` (eine Quelle, keine Kopie). Die Reihenfolge der `tools`-Liste in `toolkit.json` gilt **nur** für die Landing Page. Die Tabs im SAPUI5-Profil sind separat in `view/fragment/ToolkitTab.fragment.xml` verdrahtet. Ein neues Tool braucht also `toolkit.json` **und** das Fragment **und** die i18n-Keys in allen Bundles, dazu einen weiteren Block in beiden Landing-Templates (`TOOLKIT_APP_BLOCKS` in `build-html.js` hochzählen) und Demo-Dateien `assets/toolkit-demo/<id>-<de|en>-<dark|light>.mp4`, `.webp` (Poster) und `-640.webp` (Vorschau).
 
 ## Gitignored (nur im Hauptverzeichnis, nicht in Worktrees)
 
