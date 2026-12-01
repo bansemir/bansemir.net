@@ -9,22 +9,26 @@
       "skills": [
         {
           "name": "SAP Fiori",
-          "years": 7,
+          "years": 8,
           "level": "expert",
           "projects": [
+            "freelance",
             "schwarz-yard-mgmt",
             "schwarz-yard-logistics",
             "ewm",
-            "zeppelin"
+            "zeppelin",
+            "aryzta-mii"
           ]
         },
         {
           "name": "SAPUI5",
-          "years": 7,
+          "years": 8,
           "level": "expert",
           "projects": [
+            "freelance",
             "schwarz-yard-mgmt",
             "schwarz-yard-logistics",
+            "ewm",
             "zeppelin",
             "aryzta-mii"
           ]
@@ -89,13 +93,21 @@
           ]
         },
         {
-          "name": "Yard Logistics",
+          "name": "SAP Yard Logistics",
           "years": 4,
           "level": "expert",
           "projects": [
             "ewm",
             "schwarz-yard-logistics",
             "schwarz-yard-mgmt"
+          ]
+        },
+        {
+          "name": "SAP Cloud Connector / HANA Cloud",
+          "years": 1,
+          "level": "advanced",
+          "projects": [
+            "ewm"
           ]
         },
         {
@@ -196,7 +208,9 @@
           "years": 2,
           "level": "advanced",
           "projects": [
-            "sabbatical"
+            "freelance",
+            "sabbatical",
+            "ewm"
           ]
         },
         {
@@ -233,8 +247,18 @@
           "years": 5,
           "level": "expert",
           "projects": [
+            "intecio-rahmenvertrag",
             "aryzta-mii",
             "aryzta-middleware"
+          ]
+        },
+        {
+          "name": "SAP Digital Manufacturing",
+          "years": null,
+          "level": "basics",
+          "projects": [
+            "freelance",
+            "intecio-rahmenvertrag"
           ]
         }
       ]
@@ -251,7 +275,9 @@
           "years": 2,
           "level": "expert",
           "projects": [
-            "sabbatical"
+            "freelance",
+            "sabbatical",
+            "intecio-rahmenvertrag"
           ]
         },
         {
@@ -259,7 +285,9 @@
           "years": 2,
           "level": "expert",
           "projects": [
-            "sabbatical"
+            "freelance",
+            "sabbatical",
+            "intecio-rahmenvertrag"
           ]
         },
         {

@@ -2,13 +2,13 @@
   "toolkit": {
     "name": "SAP Accelerator Toolkit",
     "gitRepos": "Alle Repos im Git-Account des Owners",
-    "totalLines": 170000,
-    "totalRules": 250,
+    "totalLines": 100000,
+    "totalRules": 200,
     "totalTests": 5500,
     "totalDomains": 10,
     "result": {
-      "de": "30–50% schnellere Entwicklungszyklen bei höherer Qualität",
-      "en": "30–50% faster development cycles with higher quality"
+      "de": "Deterministische, nachvollziehbare Ergebnisse auf Basis von SAP-Fachregeln – reproduzierbar und ohne LLM zur Laufzeit.",
+      "en": "Deterministic, traceable results based on SAP domain rules – reproducible and without an LLM at runtime."
     }
   },
   "tools": [
@@ -84,8 +84,8 @@
         "en": "Code review"
       },
       "description": {
-        "de": "Statische Analyse mit 250+ SAP-spezifischen Prüfregeln für ABAP, CDS und Fiori.",
-        "en": "Static analysis with 250+ SAP-specific validation rules for ABAP, CDS, and Fiori."
+        "de": "Statische Analyse mit 200+ SAP-spezifischen Prüfregeln für ABAP, CDS und Fiori.",
+        "en": "Static analysis with 200+ SAP-specific validation rules for ABAP, CDS, and Fiori."
       },
       "stats": {
         "rules": 201,

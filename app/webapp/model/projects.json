@@ -1,15 +1,59 @@
 {
   "projects": [
     {
-      "id": "freelance",
+      "id": "intecio-rahmenvertrag",
       "sortOrder": 1,
+      "period": {
+        "de": "seit Aug 2026",
+        "en": "since Aug 2026"
+      },
+      "role": {
+        "de": "Freiberuflicher SAP-/MES-Berater und Entwickler · KI-Beratung",
+        "en": "Freelance SAP/MES consultant & developer · AI advisory"
+      },
+      "company": "Carsten Bansemir (freiberuflich)",
+      "client": {
+        "de": "INTECIO GmbH / ARYZTA (Endkunde)",
+        "en": "INTECIO GmbH / ARYZTA (end client)"
+      },
+      "clientPublic": true,
+      "location": {
+        "de": "Remote",
+        "en": "Remote"
+      },
+      "products": [
+        "SAP NetWeaver",
+        "SAP MII",
+        "SAP PCo",
+        "SAP ECC",
+        "SAP JCo",
+        "SAP Digital Manufacturing",
+        "Claude Code"
+      ],
+      "skills": [
+        "SAP MII",
+        "SAP MES",
+        "SAP PCo",
+        "Third-Level-Support",
+        "SAP Digital Manufacturing",
+        "KI-Beratung"
+      ],
+      "highlight": true,
+      "description": {
+        "de": "Direktbeauftragung durch den früheren Arbeitgeber (Rahmenvertrag) für die MES-/MII-Landschaft beim Bestandskunden ARYZTA: Analyse und Fehlerbehebung nach Hardware-Migration, Weiterentwicklung der MES-Komponenten (SAP MII, PCo, NetWeaver, Connector), Third-Level-Support und Beratung Richtung SAP Digital Manufacturing. Zusätzlich KI-Beratung für INTECIO: Einsatz von KI in Logistikprozessen und in der Softwareentwicklung.",
+        "en": "Direct engagement by my former employer (framework agreement) for the MES/MII landscape at long-standing client ARYZTA: analysis and troubleshooting after a hardware migration, further development of the MES components (SAP MII, PCo, NetWeaver, connector), third-level support and advisory towards SAP Digital Manufacturing. In addition, AI advisory for INTECIO: using AI in logistics processes and in software development."
+      }
+    },
+    {
+      "id": "freelance",
+      "sortOrder": 2,
       "period": {
         "de": "seit Jun 2026",
         "en": "since Jun 2026"
       },
       "role": {
-        "de": "Freiberuflicher SAP- und IT-Berater",
-        "en": "Freelance SAP & IT Consultant"
+        "de": "Freiberuflicher Software Architect – SAP Fiori, ABAP, BTP | MII/MES → SAP Digital Manufacturing | AI-Enablement",
+        "en": "Freelance Software Architect – SAP Fiori, ABAP, BTP | MII/MES → SAP Digital Manufacturing | AI enablement"
       },
       "company": "Carsten Bansemir (freiberuflich)",
       "client": {
@@ -27,32 +71,38 @@
         "ABAP",
         "SAP BTP",
         "SAP Joule",
-        "Claude Code"
+        "SAP Digital Manufacturing",
+        "Python",
+        "FastAPI",
+        "Claude Code",
+        "OpenAI Codex",
+        "MCP"
       ],
       "skills": [
+        "Softwarearchitektur",
         "SAP Fiori",
-        "SAPUI5",
         "ABAP",
         "SAP BTP",
-        "AI-assisted Development",
-        "Lösungsarchitektur"
+        "SAP Digital Manufacturing",
+        "AI-Enablement",
+        "Agenten-Orchestrierung"
       ],
       "highlight": true,
       "description": {
-        "de": "Gründung der freiberuflichen Selbstständigkeit als SAP- und IT-Berater. Konzeption, Architektur und Entwicklung von SAP-Fiori/UI5- und ABAP/BTP-Lösungen. AI-assisted Development, AI-Integration, Governance und Team-Enablement.",
-        "en": "Founded freelance practice as SAP and IT consultant. Design, architecture and development of SAP Fiori/UI5 and ABAP/BTP solutions. AI-assisted development, AI integration, governance and team enablement."
+        "de": "Gründung der freiberuflichen Selbstständigkeit als Software Architect für SAP-Projekte im DACH-Raum. Zwei Schwerpunkte: MES/MII → SAP Digital Manufacturing (Migrations-Assessment, Zielarchitektur, Schnittstellen-Redesign) und AI-Enablement für SAP-Entwicklungsteams (SAP Joule, ABAP AI, Claude Code – Rollout, Guardrails, Governance, Schulung). Toolkit-Ausbau um zwei Joule-Accelerator auf sechs Anwendungen (100.000+ Zeilen Code, 5.500+ Tests); MII→DM Migration Accelerator in Konzeption. Eigene KI-Infrastruktur: Wissensbasis Alexandria, Job-Scout, Freelance Cockpit.",
+        "en": "Founded my freelance practice as a software architect for SAP projects across the DACH region. Two focus areas: MES/MII → SAP Digital Manufacturing (migration assessment, target architecture, interface redesign) and AI enablement for SAP development teams (SAP Joule, ABAP AI, Claude Code – rollout, guardrails, governance, training). Extended the toolkit by two Joule accelerators to six applications (100,000+ lines of code, 5,500+ tests); MII→DM migration accelerator in design. Own AI infrastructure: knowledge base Alexandria, job scout, freelance cockpit."
       }
     },
     {
       "id": "sabbatical",
-      "sortOrder": 2,
+      "sortOrder": 3,
       "period": {
         "de": "Dez 2024 – Mai 2026",
         "en": "Dec 2024 – May 2026"
       },
       "role": {
-        "de": "AI-assisted SAP Development – Neuausrichtung",
-        "en": "AI-assisted SAP Development – Career Pivot"
+        "de": "Neuausrichtung – AI-assisted SAP Development & Aufbau des Accelerator-Toolkits",
+        "en": "Reorientation – AI-assisted SAP development & building the accelerator toolkit"
       },
       "company": "Selbstständig",
       "client": {
@@ -66,10 +116,14 @@
         "FastAPI",
         "Claude Code",
         "OpenAI Codex",
-        "SAP Joule"
+        "SAP Joule",
+        "SAPUI5",
+        "RAP",
+        "CDS Views"
       ],
       "skills": [
         "AI-assisted Development",
+        "Agenten-Orchestrierung",
         "Prompt Engineering",
         "Python",
         "SAP Joule",
@@ -77,20 +131,20 @@
       ],
       "highlight": true,
       "description": {
-        "de": "Intensive Weiterbildung in AI-assisted Development: Claude Code, OpenAI Codex, SAP Joule for Developers. Entwicklung eines eigenen regelbasierten SAP Accelerator-Toolkits (Python/FastAPI) mit sechs spezialisierten Anwendungen für Field-Change-Analyse, Code Review, RAP/Fiori-Generierung, Ticket-Analyse, SAP-Joule/BTP-AI-Enablement und Joule-Readiness für RISE. 170.000+ Zeilen Code, 250+ SAP-Prüfregeln, 5.500+ automatisierte Tests, 10 SAP-Domänen.",
-        "en": "Intensive training in AI-assisted development: Claude Code, OpenAI Codex, SAP Joule for Developers. Built a proprietary rule-based SAP Accelerator Toolkit (Python/FastAPI) with six specialized applications for field-change analysis, code review, RAP/Fiori generation, ticket evaluation, SAP Joule/BTP AI enablement and Joule readiness for RISE. 170,000+ lines of code, 250+ SAP validation rules, 5,500+ automated tests, 10 SAP domains."
+        "de": "Bewusste Pause nach zehn Jahren PARAGON/INTECIO und Neuausrichtung auf KI-gestützte SAP-Entwicklung (Claude Code, OpenAI Codex, SAP Joule for Developers, Agenten-Orchestrierung). Aufbau der vier Kern-Anwendungen des eigenen regelbasierten SAP Accelerator-Toolkits (Ticket-Analyse, RAP/Fiori-Generator, Field-Change-Analyse, Code Review mit 200+ Prüfregeln; Python/FastAPI, kein Laufzeit-LLM), einer Bibliothek von 100+ Agenten-Definitionen und der Rule Engine RuleCore. Validierung durch die Case Study auf dieser Website (SAPUI5-Site in 63 Minuten orchestriert, ~4.000 Zeilen) und adversariale Audit-Runden. Zertifikat Anthropic Academy „Claude Code in Action“ (03/2026).",
+        "en": "Deliberate break after ten years at PARAGON/INTECIO and reorientation towards AI-assisted SAP development (Claude Code, OpenAI Codex, SAP Joule for Developers, agent orchestration). Built the four core applications of my rule-based SAP Accelerator Toolkit (ticket analysis, RAP/Fiori generator, field-change analysis, code review with 200+ validation rules; Python/FastAPI, no LLM at runtime), a library of 100+ agent definitions and the RuleCore rule engine. Validated by the case study on this site (SAPUI5 site orchestrated in 63 minutes, ~4,000 lines) and adversarial audit rounds. Anthropic Academy certificate “Claude Code in Action” (03/2026)."
       }
     },
     {
       "id": "schwarz-yard-mgmt",
-      "sortOrder": 3,
+      "sortOrder": 4,
       "period": {
         "de": "Jan 2023 – Nov 2024",
         "en": "Jan 2023 – Nov 2024"
       },
       "role": {
-        "de": "SAP Fiori/ABAP Developer",
-        "en": "SAP Fiori/ABAP Developer"
+        "de": "SAP Fiori/ABAP Developer – Konzeption der technischen Lösung, Implementierung, Wartung",
+        "en": "SAP Fiori/ABAP developer – technical solution design, implementation, maintenance"
       },
       "company": "INTECIO GmbH",
       "client": {
@@ -100,38 +154,46 @@
       "clientPublic": true,
       "location": "Remote",
       "products": [
+        "SAP Yard Logistics",
+        "SAP WM",
+        "SAP EWM",
+        "SAP ECC",
+        "S/4HANA",
         "SAP Fiori",
         "SAPUI5",
-        "ABAP",
-        "SAP WM",
-        "CDS Views",
-        "BOPF",
-        "OData"
-      ],
-      "skills": [
-        "SAP Fiori",
         "ABAP",
         "CDS Views",
         "BOPF",
         "OData",
-        "SAP WM"
+        "REST",
+        "WebSockets"
+      ],
+      "skills": [
+        "SAP Yard Logistics",
+        "SAP Fiori",
+        "ABAP OO",
+        "CDS Views",
+        "BOPF",
+        "OData",
+        "SAP WM/EWM",
+        "Hardware-Integration"
       ],
       "highlight": true,
       "description": {
-        "de": "Implementierung und Wartung einer SAP Fiori-Anwendung für das Hofmanagement (SAP WM). Entwicklung von CDS Views, BOPF Business Objects und Custom ABAP-Logik. Custom SAP Fiori/UI5 Apps.",
-        "en": "Implementation and maintenance of a SAP Fiori application for yard management (SAP WM). Development of CDS Views, BOPF Business Objects, and custom ABAP logic. Custom SAP Fiori/UI5 apps."
+        "de": "Konzeption und Umsetzung der technischen Lösung für den gesamten Hofprozess vom Tor bis zur Lagerübergabe mit dem SAP-Add-on Yard Logistics, stärker am SAP-Standard ausgerichtet. Anbindung von Scannern, Waagen und Toren über REST, WebSockets und den INTECIO-Connector (Java/JCo); Integration in SAP WM und EWM auf ECC und S/4HANA. Wartung und Weiterentwicklung der produktiven Lösung an drei Logistikzentren; Gesamtprojekt ca. 20 Personen, remote.",
+        "en": "Design and implementation of the technical solution for the entire yard process from gate to warehouse handover with the SAP add-on Yard Logistics, aligned more closely with the SAP standard. Integration of scanners, scales and gates via REST, WebSockets and the INTECIO connector (Java/JCo); integration with SAP WM and EWM on ECC and S/4HANA. Maintenance and enhancement of the productive solution at three logistics centres; overall project of around 20 people, remote."
       }
     },
     {
       "id": "schwarz-yard-logistics",
-      "sortOrder": 4,
+      "sortOrder": 5,
       "period": {
         "de": "Jan 2022 – Dez 2022",
         "en": "Jan 2022 – Dec 2022"
       },
       "role": {
-        "de": "SAP Fiori/ABAP Developer",
-        "en": "SAP Fiori/ABAP Developer"
+        "de": "SAP Fiori/ABAP Developer – Backend-Logik und Oberfläche in einer Hand",
+        "en": "SAP Fiori/ABAP developer – backend logic and UI from one hand"
       },
       "company": "INTECIO GmbH",
       "client": {
@@ -141,75 +203,92 @@
       "clientPublic": true,
       "location": "Remote",
       "products": [
+        "SAP Yard Logistics",
+        "SAP WM",
+        "SAP EWM",
+        "SAP ECC",
+        "S/4HANA",
         "SAP Fiori",
         "SAPUI5",
         "ABAP",
         "CDS Views",
         "BOPF",
-        "Yard Logistics"
+        "OData"
       ],
       "skills": [
+        "SAP Yard Logistics",
         "SAP Fiori",
-        "ABAP",
+        "ABAP OO",
         "CDS Views",
         "BOPF",
-        "OData"
+        "OData",
+        "SAP WM/EWM"
       ],
       "highlight": false,
       "description": {
-        "de": "SAP Fiori-Anwendung für Yard Logistics. Entwicklung von CDS Views, BOPF Business Objects und Custom Extensions. Backend-Logik in ABAP OO.",
-        "en": "SAP Fiori application for yard logistics. Development of CDS Views, BOPF Business Objects, and custom extensions. Backend logic in ABAP OO."
+        "de": "Digitalisierung der Hofprozesse mit dem SAP-Add-on Yard Logistics: Automatisierung statt Papier, Zeitfenstermanagement, Transparenz. Entwurf und Implementierung der Lidl-spezifischen Prozesse für YL-Aufträge und -Lieferungen als Standarderweiterung (BOPF, CDS Views, ABAP OO), Integration in SAP WM und EWM auf ECC und S/4HANA, Custom-Fiori-Apps für Pförtner, Fahrer, Disposition und Lagerleitung. Erfolgreicher Pilot, Rollout auf zwei weitere Logistikzentren.",
+        "en": "Digitalisation of yard processes with the SAP add-on Yard Logistics: automation instead of paper, time-slot management, transparency. Design and implementation of Lidl-specific processes for YL orders and deliveries as standard extensions (BOPF, CDS views, ABAP OO), integration with SAP WM and EWM on ECC and S/4HANA, custom Fiori apps for gatekeepers, drivers, dispatch and warehouse management. Successful pilot, rollout to two further logistics centres."
       }
     },
     {
       "id": "ewm",
-      "sortOrder": 5,
+      "sortOrder": 6,
       "period": {
         "de": "Jan 2021 – Dez 2021",
         "en": "Jan 2021 – Dec 2021"
       },
       "role": {
-        "de": "SAP ABAP/Fiori Developer",
-        "en": "SAP ABAP/Fiori Developer"
+        "de": "SAP ABAP/Fiori Developer – Konzeption und Entwicklung (Yard-Logistics-Demo, ARYZTA-Pilot, Cloud-App)",
+        "en": "SAP ABAP/Fiori developer – design and development (Yard Logistics demo, ARYZTA pilot, cloud app)"
       },
       "company": "INTECIO GmbH",
       "client": {
-        "de": "INTECIO GmbH (internes Projekt)",
-        "en": "INTECIO GmbH (internal project)"
+        "de": "INTECIO GmbH · Pilotkunde ARYZTA Deutschland",
+        "en": "INTECIO GmbH · pilot customer ARYZTA Germany"
       },
       "clientPublic": true,
       "location": "Remote",
       "products": [
+        "SAP Yard Logistics",
         "SAP ABAP",
-        "SAP Fiori",
+        "RAP",
         "BOPF",
         "CDS Views",
-        "RAP"
+        "SAP Fiori",
+        "SAPUI5",
+        "SAP BTP",
+        "SAP HANA Cloud",
+        "SAP Cloud Connector",
+        "SAP NetWeaver",
+        "SAP ECC",
+        "SAP EWM"
       ],
       "skills": [
-        "SAP ABAP",
+        "SAP Yard Logistics",
+        "SAP BTP",
         "SAP Fiori",
+        "ABAP OO",
+        "RAP",
         "BOPF",
         "CDS Views",
-        "RAP",
-        "Yard Logistics"
+        "Cloud-Integration"
       ],
       "highlight": false,
       "description": {
-        "de": "Konzeption und Entwicklung einer internen Yard-Logistics-Lösung für das Hofmanagement (LKW-Abwicklung). BOPF Business Objects, CDS Views, RAP, Custom ABAP-Logik und SAP Fiori Apps.",
-        "en": "Design and development of an internal yard logistics solution for yard management (truck handling). BOPF Business Objects, CDS Views, RAP, custom ABAP logic and SAP Fiori apps."
+        "de": "Konzeption und Entwicklung einer Yard-Logistics-Lösung für die Lkw-Abwicklung (BOPF, CDS Views, RAP prototypisch, vollständig custom entwickelte Fiori-Kalenderansichten für die Zeitfensterplanung). Zeitfenstermanagement als Fiori-Cloud-App für Fahrer auf SAP BTP (HANA Cloud), über Cloud Connector an On-Premise-NetWeaver mit ECC/EWM angebunden. Pilot bei ARYZTA Deutschland – bis heute produktiv; Grundlage aller weiteren Yard-Logistics-Projekte und Türöffner für Schwarz IT / Lidl.",
+        "en": "Design and development of a Yard Logistics solution for truck handling (BOPF, CDS views, RAP prototypically, fully custom Fiori calendar views for time-slot planning). Time-slot management as a Fiori cloud app for drivers on SAP BTP (HANA Cloud), connected via Cloud Connector to on-premise NetWeaver with ECC/EWM. Pilot at ARYZTA Germany – still in production today; foundation of all further Yard Logistics projects and door opener for Schwarz IT / Lidl."
       }
     },
     {
       "id": "zeppelin",
-      "sortOrder": 6,
+      "sortOrder": 7,
       "period": {
         "de": "Jan 2018 – Dez 2020",
         "en": "Jan 2018 – Dec 2020"
       },
       "role": {
-        "de": "SAP Fiori Consultant / Architect",
-        "en": "SAP Fiori Consultant / Architect"
+        "de": "SAP Fiori Consultant / Architect – technisch verantwortlich für den Fiori-Strang",
+        "en": "SAP Fiori consultant / architect – technically responsible for the Fiori track"
       },
       "company": "INTECIO GmbH",
       "client": {
@@ -221,33 +300,38 @@
       "products": [
         "SAP Fiori",
         "SAPUI5",
+        "Fiori Elements",
         "SAP Gateway",
         "OData",
-        "CDS Views"
+        "CDS Views",
+        "SAP CS",
+        "SAP ECC",
+        "Fiori Launchpad"
       ],
       "skills": [
         "SAP Fiori",
-        "SAPUI5",
+        "Fiori Elements",
         "SAP CS",
-        "Konzeption",
-        "Lösungsarchitektur"
+        "Lösungsarchitektur",
+        "Spezifikationsmethodik",
+        "Teamsteuerung"
       ],
       "highlight": true,
       "description": {
-        "de": "Beratung und Konzeption für den strategischen SAP Fiori-Einsatz im Servicebereich. Erstellung von Lösungsstrategien und technischen Konzepten. Aufbau einer vollständigen SAP Fiori-Anwendungslandschaft. Entwicklung von SAP Fiori-Anwendungen auf Basis von SAPUI5.",
-        "en": "Consulting and solution design for strategic SAP Fiori adoption in customer service. Created solution strategies and technical concepts. Built a complete SAP Fiori application landscape. Developed SAP Fiori applications based on SAPUI5."
+        "de": "SAP-Neueinführung im Servicebereich (SAP CS, ECC) für mehrere hundert Anwender; Fiori war Bedingung des Fachbereichs, der erste Anlauf scheiterte. Neuaufsetzen des Fiori-Strangs: Vorgehensmodell mit Reviews, Fiori-gerechte Spezifikationsmethodik, Zuschnitt der Anwendungen statt GUI-Nachbau, schrittweise Einführung von Fiori Elements. Sieben Fiori-Apps für Reparatur und Wartung von Baumaschinen; Steuerung eines externen Entwicklungsteams, Anlernen der internen ABAP-Entwickler. Team Service ca. 10 Personen im Gesamtprojekt mit über 100 Beteiligten; Fiori-Strang nach der Neuausrichtung im Budget.",
+        "en": "New SAP implementation in the service area (SAP CS, ECC) for several hundred users; Fiori was a requirement of the business, the first attempt failed. Re-launch of the Fiori track: process model with reviews, Fiori-appropriate specification method, app tailoring instead of rebuilding the GUI, step-by-step introduction of Fiori Elements. Seven Fiori apps for repair and maintenance of construction machinery; steering an external development team, coaching the internal ABAP developers. Service team of around 10 in an overall project of more than 100 people; Fiori track on budget after the re-launch."
       }
     },
     {
       "id": "aryzta-mii",
-      "sortOrder": 7,
+      "sortOrder": 8,
       "period": {
         "de": "Jan 2017 – Dez 2019",
         "en": "Jan 2017 – Dec 2019"
       },
       "role": {
-        "de": "SAP MII/MES Developer",
-        "en": "SAP MII/MES Developer"
+        "de": "SAP MII/MES Developer – technisch verantwortlich, Hauptentwickler, 24h-Support",
+        "en": "SAP MII/MES developer – technically responsible, lead developer, 24h support"
       },
       "company": "INTECIO GmbH",
       "client": {
@@ -256,39 +340,49 @@
       },
       "clientPublic": true,
       "location": {
-        "de": "Halle, Polen, Irland",
-        "en": "Halle (Germany), Poland, Ireland"
+        "de": "Halle (Saale) · Rollouts Deutschland, Polen, Irland",
+        "en": "Halle (Saale) · rollouts Germany, Poland, Ireland"
       },
       "products": [
         "SAP MII",
         "SAP MES",
+        "SAP PCo",
+        "SAP Fiori",
         "SAPUI5",
         "SAP ECC",
-        "WebSockets"
+        "SAP EWM",
+        "SAP WM",
+        "SAP PP",
+        "SAP PM",
+        "WebSockets",
+        "SAP JCo"
       ],
       "skills": [
         "SAP MII",
         "SAP MES",
-        "SAPUI5",
+        "SAP PCo",
+        "SPS-Kommunikation",
         "IIoT",
-        "SAP ECC"
+        "SAP Fiori",
+        "Monitoring",
+        "24/7-Betrieb"
       ],
       "highlight": false,
       "description": {
-        "de": "MES-Lösung auf SAP MII für Backproduktion und Qualitätskontrolle mit direkter SAP-ECC-Anbindung. IIoT-Hardwareintegration via WebSockets. SAP UI5-Frontends. Internationale Rollouts in Deutschland, Polen und Irland.",
-        "en": "MES solution on SAP MII for bakery production and quality control with direct SAP ECC integration. IIoT hardware integration via WebSockets. SAP UI5 frontends. International rollouts across Germany, Poland, and Ireland."
+        "de": "Weiterbetrieb und Ausbau der selbst entwickelten MES-Lösung PackMan in zehn Werken mit je 2–4 Produktionslinien, 24/7. Polen: SAP MII über Plant Connectivity (PCo), PackMan-Connector und direkte SPS-Kommunikation; SAP-Fiori-App zur Live-Bestandsbuchung in der Backproduktion (WebSockets, bedienfrei) – danach auch in Irland. Irland: Kransteuerung und Lager-Picking; Anbindung von Instandhaltungs- und Anlagendaten (SAP PM). Stabiler Betrieb durch Monitoring, DB-Indizierung und RFC-Überlastschutz; Kernteam 4 Personen. Heute Referenzbasis für MII/ME → SAP Digital Manufacturing.",
+        "en": "Continued operation and expansion of the self-developed MES solution PackMan in ten plants with 2–4 production lines each, 24/7. Poland: SAP MII via Plant Connectivity (PCo), PackMan connector and direct PLC communication; SAP Fiori app for live stock posting in bakery production (WebSockets, hands-free) – later also in Ireland. Ireland: crane control and warehouse picking; integration of maintenance and asset data (SAP PM). Stable operations through monitoring, DB indexing and RFC overload protection; core team of 4. Today the reference base for MII/ME → SAP Digital Manufacturing."
       }
     },
     {
       "id": "aryzta-middleware",
-      "sortOrder": 8,
+      "sortOrder": 9,
       "period": {
         "de": "Aug 2014 – Dez 2016",
         "en": "Aug 2014 – Dec 2016"
       },
       "role": {
-        "de": "SAP MES Middleware Developer",
-        "en": "SAP MES Middleware Developer"
+        "de": "SAP MES Middleware Developer – technisch verantwortlich, Hauptentwickler",
+        "en": "SAP MES middleware developer – technically responsible, lead developer"
       },
       "company": "PARAGON Systemhaus GmbH",
       "client": {
@@ -298,34 +392,43 @@
       "clientPublic": true,
       "location": "Eisleben",
       "products": [
-        "SAP Java Connector",
-        "SAP Plant Connectivity",
         "SAP NetWeaver",
-        "ABAP"
+        "SAP JCo",
+        "RFC",
+        "IDoc",
+        "SAP ECC",
+        "SAP EWM",
+        "SAP WM",
+        "SAP PP",
+        "ABAP",
+        "Java",
+        "WebSockets"
       ],
       "skills": [
         "SAP NetWeaver",
         "ABAP",
         "Java",
         "SAP JCo",
-        "SAP PCo"
+        "SAP PCo",
+        "MES-Architektur",
+        "SAP-Integration"
       ],
       "highlight": false,
       "description": {
-        "de": "Middleware zur Kommunikation SAP ↔ Produktion/Logistik. Connector auf Basis SAP Java Connector für direkte Kommunikation zwischen Produktionsanlagen und SAP. NetWeaver-basierte Steuerung der Verpackungsanlagen. Eigenentwicklung mit ABAP UI auf dediziertem NetWeaver Server.",
-        "en": "Middleware for SAP ↔ production/logistics communication. Connector based on SAP Java Connector for direct communication between production systems and SAP. NetWeaver-based control of packaging lines. Custom development with ABAP UI on a dedicated NetWeaver server."
+        "de": "Eskalation in einer laufenden SAP-Einführung: Das Legacy-MES (CSB) wurde nicht mehr unterstützt. Zunächst Middleware zum Mitprotokollieren des MES-Datenflusses nach SAP, dann Konzeption und Hauptentwicklung eines eigenen MES auf SAP NetWeaver – PackMan (Packaging Manager): Java-Connector auf SAP JCo (RFC, TCP/IP, WebSockets, serielle Schnittstellen), IDocs für Aufträge und EWM-Anlieferungen, Box-zu-Palette-Mapping mit Handling Units, ABAP-UI. Inbetriebnahme im ersten Werk, Rollout auf die deutschen Werke; Kernteam 4 Personen.",
+        "en": "Escalation in an ongoing SAP implementation: the legacy MES (CSB) was no longer supported. First a middleware to log the MES data flow into SAP, then design and lead development of a custom MES on SAP NetWeaver – PackMan (Packaging Manager): Java connector on SAP JCo (RFC, TCP/IP, WebSockets, serial interfaces), IDocs for orders and EWM inbound deliveries, box-to-pallet mapping with handling units, ABAP UI. Go-live in the first plant, rollout to the German plants; core team of 4."
       }
     },
     {
       "id": "huk-coburg",
-      "sortOrder": 9,
+      "sortOrder": 10,
       "period": {
         "de": "Apr 2007 – Jul 2014",
         "en": "Apr 2007 – Jul 2014"
       },
       "role": {
-        "de": "Software Developer / Architect",
-        "en": "Software Developer / Architect"
+        "de": "Software Developer / Architect – Abteilung IT-Architektur",
+        "en": "Software developer / architect – IT architecture department"
       },
       "company": "PARAGON Systemhaus GmbH",
       "client": {
@@ -335,32 +438,37 @@
       "clientPublic": true,
       "location": "Coburg",
       "products": [
-        "WebSphere",
+        "Java EE",
         "JSF",
         "Swing",
+        "IBM WebSphere Application Server",
         "Web Services",
         "Hibernate",
-        "Java EE"
+        "JPA",
+        "Maven",
+        "dynaTrace"
       ],
       "skills": [
         "Java",
         "JSF",
         "WebSphere",
         "Web Services",
+        "Softwarearchitektur",
+        "Framework-Entwicklung",
         "Performance-Optimierung"
       ],
       "highlight": true,
       "description": {
-        "de": "Entwicklung und Wartung des SAFIR-Frameworks für Versicherungsanwendungen. Aufbau und Wartung der WebSphere ApplicationServer-Infrastruktur. Zentrale WebService-Schnittstellen. Integration mit Workflow-Infrastruktur und Vertriebsportal. Performance-Analyse und Optimierung von JSF-Webanwendungen.",
-        "en": "Development and maintenance of the SAFIR framework for insurance applications. Setup and maintenance of WebSphere Application Server infrastructure. Central web service interfaces. Integration with workflow infrastructure and sales portal. Performance analysis and optimization of JSF web applications."
+        "de": "SAFIR ist die zentrale Anwendungsplattform der HUK-Coburg – das Framework für sämtliche Fachanwendungen des Unternehmens, bis heute in Betrieb. Entwicklung einer Abstraktionsschicht zwischen Controller und zwei Oberflächenwelten (Swing und JSF), damit dieselbe Geschäftslogik Rich Client und Vertriebsportal bedient; Konzeption der Serverschnittstellen und Konfiguration auf IBM WebSphere. Aufbau und Wartung der WebSphere-Infrastruktur, zentrale Web-Service-Schnittstelle, Integration mit Workflow-Infrastruktur und Vertriebsportal, Performance- und Speicheranalyse von JSF-Webanwendungen (dynaTrace). Entwicklerteam ca. 5 Personen.",
+        "en": "SAFIR is HUK-Coburg’s central application platform – the framework for all of the company’s business applications, still in operation today. Development of an abstraction layer between controller and two UI worlds (Swing and JSF) so that the same business logic serves rich client and sales portal; design of the server interfaces and configuration on IBM WebSphere. Set-up and maintenance of the WebSphere infrastructure, central web-service interface, integration with workflow infrastructure and sales portal, performance and memory analysis of JSF web applications (dynaTrace). Development team of around 5."
       }
     },
     {
       "id": "huk-werkstudent",
-      "sortOrder": 10,
+      "sortOrder": 11,
       "period": {
-        "de": "2002 – 2007",
-        "en": "2002 – 2007"
+        "de": "Apr 2002 – Mär 2007",
+        "en": "Apr 2002 – Mar 2007"
       },
       "role": {
         "de": "Werkstudent IT – Gruppe Infrastruktur",
