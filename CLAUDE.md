@@ -69,7 +69,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 **SAPUI5-App** (`app/webapp/`, getrackt):
 - `model/projects.json` — Projekthistorie mit DE/EN-Beschreibungen
 - `model/skills.json` — Skill-Matrix nach Kategorie (Jahre, Level, Projektbezug)
-- `model/toolkit.json` — Toolkit-Kennzahlen und die Tools (aktuell 7)
+- `model/toolkit.json` — Toolkit-Kennzahlen und die Tools (aktuell 8)
 - `model/casestudy.json` — Case Study der App
 - `model/config.json` — Kontakt/Social (**gitignored**, Vorlage `config.example.json`)
 - `i18n/*.properties` — alle UI-Texte

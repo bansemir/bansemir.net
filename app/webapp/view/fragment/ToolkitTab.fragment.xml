@@ -44,6 +44,16 @@
         <IconTabBar id="toolkitTabBar" expandable="false" class="sapUiNoContentPadding"
             select=".onToolkitTabSelect">
             <items>
+                <IconTabFilter text="{i18n>toolkit.miiDm.title}" key="mii-dm">
+                    <VBox class="sapUiSmallMargin">
+                        <core:HTML content="&lt;video class='toolkitDemo' data-clip='mii-dm' controls muted loop playsinline preload='none'&gt;&lt;/video&gt;" />
+                        <Text text="{i18n>toolkit.miiDm.description}" class="sapUiSmallMarginBottom" />
+                        <Title text="{i18n>toolkit.labelFunction}" level="H4" titleStyle="H5" class="sapUiTinyMarginTop" />
+                        <Text text="{i18n>toolkit.miiDm.function}" class="sapUiSmallMarginBottom" />
+                        <Title text="{i18n>toolkit.labelBenefit}" level="H4" titleStyle="H5" class="sapUiTinyMarginTop" />
+                        <Text text="{i18n>toolkit.miiDm.benefit}" />
+                    </VBox>
+                </IconTabFilter>
                 <IconTabFilter text="{i18n>toolkit.fieldChange.title}" key="field-change">
                     <VBox class="sapUiSmallMargin">
                         <core:HTML content="&lt;video class='toolkitDemo' data-clip='field-change' controls muted loop playsinline preload='none'&gt;&lt;/video&gt;" />

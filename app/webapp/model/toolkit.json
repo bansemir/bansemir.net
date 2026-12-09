@@ -4,7 +4,7 @@
     "gitRepos": "Alle Repos im Git-Account des Owners",
     "totalLines": 100000,
     "totalRules": 200,
-    "totalTests": 5500,
+    "totalTests": 8500,
     "totalDomains": 10,
     "result": {
       "de": "Deterministische, nachvollziehbare Ergebnisse auf Basis von SAP-Fachregeln – reproduzierbar und ohne LLM zur Laufzeit.",
@@ -12,6 +12,25 @@
     }
   },
   "tools": [
+    {
+      "id": "mii-dm",
+      "port": 9007,
+      "title": {
+        "de": "MII → DM Migrations-Assessment",
+        "en": "MII → DM migration assessment"
+      },
+      "description": {
+        "de": "Bewertet SAP-MII-Projektexporte für den Umstieg auf SAP Digital Manufacturing: Inventar, Abhängigkeiten, Fit/Gap, Red Flags und eine Wellen-Roadmap.",
+        "en": "Assesses SAP MII project exports for the move to SAP Digital Manufacturing: inventory, dependencies, fit/gap, red flags and a wave roadmap."
+      },
+      "stats": {
+        "redFlagRules": 19,
+        "mappingRules": 18,
+        "targetConcepts": 15,
+        "tests": 1044,
+        "lines": 11300
+      }
+    },
     {
       "id": "ticket-analysis",
       "port": 9004,
@@ -28,7 +47,7 @@
         "requestSubtypes": 28,
         "solutionTemplates": 60,
         "examples": 31,
-        "tests": 1344,
+        "tests": 1691,
         "lines": 20100
       }
     },
@@ -91,7 +110,7 @@
         "rules": 201,
         "ruleModules": 16,
         "examples": 31,
-        "tests": 1515,
+        "tests": 1767,
         "lines": 23600
       }
     },
@@ -108,7 +127,7 @@
       },
       "stats": {
         "rules": 27,
-        "tests": 513
+        "tests": 731
       }
     },
     {
@@ -126,7 +145,7 @@
         "floorplans": 6,
         "templates": 18,
         "examples": 24,
-        "tests": 1660,
+        "tests": 1841,
         "lines": 20300
       }
     }

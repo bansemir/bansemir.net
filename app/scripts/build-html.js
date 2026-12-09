@@ -107,9 +107,9 @@ var toolkitModel = JSON.parse(
     fs.readFileSync(path.join(root, "app", "webapp", "model", "toolkit.json"), "utf8")
 );
 
-// Die Landing Page hat sieben fest ausgeschriebene App-Bloecke. Kommt im Modell
-// eine siebte Anwendung dazu, fiele sie sonst stillschweigend unter den Tisch.
-var TOOLKIT_APP_BLOCKS = 7;
+// Die Landing Page hat acht fest ausgeschriebene App-Bloecke. Kommt im Modell
+// eine weitere Anwendung dazu, fiele sie sonst stillschweigend unter den Tisch.
+var TOOLKIT_APP_BLOCKS = 8;
 
 function toolkitReplacements(lang) {
     if (toolkitModel.tools.length !== TOOLKIT_APP_BLOCKS) {
