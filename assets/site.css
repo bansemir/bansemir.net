@@ -98,6 +98,8 @@ p,li,dd,figcaption{text-wrap:pretty}
 .panel-meta{display:inline-flex;align-items:center;gap:.5rem;font-size:var(--fs-sm);color:var(--text-muted);white-space:nowrap}
 .panel-body{padding:1.5rem}
 .panel-lead{max-width:62ch;font-size:var(--fs-md);line-height:1.5}
+.panel-intro{max-width:68ch;margin-top:1rem}
+.panel-intro p+p{margin-top:.875rem}
 .panel-note{display:flex;align-items:center;gap:.625rem;padding:.875rem 1.5rem;border-top:.0625rem solid var(--seam);font-size:var(--fs-sm);color:var(--text-muted)}
 
 .rows{list-style:none}

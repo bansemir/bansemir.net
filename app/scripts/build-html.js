@@ -141,9 +141,17 @@ function toolkitReplacements(lang) {
     put("cta", "toolkit.cta");
 
     // Diese Bloecke tragen bewusst HTML und werden nicht escaped.
-    out["{{T.motivationText}}"] = i18n["toolkit.motivation.text"];
-    out["{{T.conceptText}}"] = i18n["toolkit.concept.text"];
-    out["{{T.architectureText}}"] = i18n["toolkit.architecture.text"];
+    function putHtml(placeholder, propertyKey) {
+        if (i18n[propertyKey] === undefined) {
+            throw new Error("i18n-Schluessel fehlt (" + lang + "): " + propertyKey);
+        }
+        out["{{T." + placeholder + "}}"] = i18n[propertyKey];
+    }
+
+    putHtml("introText", "toolkit.intro.text");
+    putHtml("motivationText", "toolkit.motivation.text");
+    putHtml("conceptText", "toolkit.concept.text");
+    putHtml("architectureText", "toolkit.architecture.text");
 
     ["lines", "rules", "tests", "domains"].forEach(function (name, i) {
         put("stat" + i, "toolkit.stats." + name);

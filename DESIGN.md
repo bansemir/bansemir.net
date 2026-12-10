@@ -220,7 +220,7 @@ A cool graphite grayscale with one restrained signal green; the day-shift palett
 
 The shell is a CSS grid of a fixed rail (15.5rem) and a working area. On the landing page the working area is itself a grid: content column plus a status column (21rem, 18.5rem below 80rem) whose inner block is sticky and scrolls independently. Reading pages use the same rail and the same right-hand column as an aside, or a single column for legal text.
 
-Panels stack in the content column with a 1.25rem gap. Inside a panel the horizontal gutter is 1.5rem (1.25rem on phones); headers are at least 3rem tall. Rows use a two-column label/value grid (11rem label column, 14rem in the profile panel). Prose measures are capped: 62ch for leads and toolkit detail, 68ch for essays and profile text, 44rem for chapters and legal text. Page padding is 3rem on desktop, 2rem below 80rem and 1.25rem on phones.
+Panels stack in the content column with a 1.25rem gap. Inside a panel the horizontal gutter is 1.5rem (1.25rem on phones); headers are at least 3rem tall. Rows use a two-column label/value grid (11rem label column, 14rem in the profile panel). Prose measures are capped: 62ch for leads and toolkit detail, 68ch for essays, profile text and the intro prose under a panel lead (toolkit), 44rem for chapters and legal text. Page padding is 3rem on desktop, 2rem below 80rem and 1.25rem on phones.
 
 Breakpoints:
 - **Below 80rem:** narrower status column and page padding.
