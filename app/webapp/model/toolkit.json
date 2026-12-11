@@ -4,7 +4,7 @@
     "gitRepos": "Alle Repos im Git-Account des Owners",
     "totalLines": 100000,
     "totalRules": 200,
-    "totalTests": 8500,
+    "totalTests": 15000,
     "totalDomains": 10,
     "result": {
       "de": "Deterministische, nachvollziehbare Ergebnisse auf Basis von SAP-Fachregeln – reproduzierbar und ohne LLM zur Laufzeit.",
@@ -29,6 +29,25 @@
         "targetConcepts": 15,
         "tests": 1044,
         "lines": 11300
+      }
+    },
+    {
+      "id": "agent-access-check",
+      "port": 9009,
+      "title": {
+        "de": "SAP-Agenten-Zugriffscheck",
+        "en": "SAP agent access check"
+      },
+      "description": {
+        "de": "Liest Code und Konfiguration von KI-Agenten aus einem Upload und zeigt, wo sie SAP-Systeme erreichen, auf welchem Weg und was SAP selbst zu diesem Weg veröffentlicht hat.",
+        "en": "Reads the code and configuration of AI agents from an upload and shows where they reach SAP systems, by which route, and what SAP itself has published about that route."
+      },
+      "stats": {
+        "rules": 23,
+        "sources": 69,
+        "functionModules": 5371,
+        "tests": 6849,
+        "lines": 32200
       }
     },
     {
