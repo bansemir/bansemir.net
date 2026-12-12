@@ -3,7 +3,7 @@
     "name": "SAP Accelerator Toolkit",
     "gitRepos": "Alle Repos im Git-Account des Owners",
     "totalLines": 100000,
-    "totalRules": 200,
+    "totalRules": 300,
     "totalTests": 15000,
     "totalDomains": 10,
     "result": {
@@ -47,7 +47,7 @@
         "sources": 69,
         "functionModules": 5371,
         "tests": 6849,
-        "lines": 32200
+        "lines": 33600
       }
     },
     {
@@ -62,8 +62,10 @@
         "en": "Compares two abapGit exports from before and after an AI change wave and returns an acceptance verdict per object: pass, review or fail."
       },
       "stats": {
-        "rules": 27,
-        "tests": 731
+        "rules": 14,
+        "tests": 964,
+        "catalogRules": 27,
+        "lines": 13300
       }
     },
     {
@@ -77,7 +79,13 @@
         "de": "Erzeugt aus einem Joule-Use-Case und bestehender On-Premise-Landschaft einen vollständigen Enablement-Blueprint plus Starter-Scaffolds — inklusive Alternative über SAP AI Core / Generative AI Hub bzw. ABAP AI SDK. Regelbasiert und deterministisch, kein Runtime-LLM.",
         "en": "Turns a Joule use case and an existing on-premise landscape into a complete enablement blueprint plus starter scaffolds — including the alternative track via SAP AI Core / Generative AI Hub or the ABAP AI SDK. Rule-based and deterministic, no runtime LLM."
       },
-      "stats": {}
+      "stats": {
+        "capabilities": 10,
+        "catalogEntries": 121,
+        "scaffolds": 15,
+        "tests": 577,
+        "lines": 11100
+      }
     },
     {
       "id": "rise-readiness",
@@ -90,7 +98,13 @@
         "de": "Prüft eine S/4HANA-Cloud-Private-Edition-Landschaft (RISE) darauf, ob embedded Joule aktiviert werden kann: Readiness-Gap-Analyse, Aktivierungs-Runbook und ausfüllbare Aktivierungsartefakte. Regelbasiert und deterministisch, kein Runtime-LLM.",
         "en": "Checks an S/4HANA Cloud Private Edition (RISE) landscape for embedded Joule readiness: gap analysis, activation runbook and fillable activation artifacts. Rule-based and deterministic, no runtime LLM."
       },
-      "stats": {}
+      "stats": {
+        "readinessChecks": 9,
+        "activationSteps": 17,
+        "artifactTemplates": 6,
+        "tests": 296,
+        "lines": 6900
+      }
     },
     {
       "id": "field-change",
@@ -107,7 +121,8 @@
         "changeTypes": 13,
         "impactLayers": 9,
         "examples": 29,
-        "lines": 20800
+        "lines": 34500,
+        "tests": 896
       }
     },
     {
@@ -118,15 +133,15 @@
         "en": "Code review"
       },
       "description": {
-        "de": "Statische Analyse mit 200+ SAP-spezifischen Prüfregeln für ABAP, CDS und Fiori.",
-        "en": "Static analysis with 200+ SAP-specific validation rules for ABAP, CDS, and Fiori."
+        "de": "Statische Analyse mit 250+ SAP-spezifischen Prüfregeln für ABAP, CDS und Fiori.",
+        "en": "Static analysis with 250+ SAP-specific validation rules for ABAP, CDS, and Fiori."
       },
       "stats": {
-        "rules": 201,
-        "ruleModules": 16,
+        "rules": 259,
+        "ruleModules": 26,
         "examples": 31,
         "tests": 1767,
-        "lines": 23600
+        "lines": 32000
       }
     },
     {
@@ -143,10 +158,10 @@
       "stats": {
         "requestTypes": 10,
         "requestSubtypes": 28,
-        "solutionTemplates": 60,
+        "solutionTemplates": 78,
         "examples": 31,
         "tests": 1691,
-        "lines": 20100
+        "lines": 25900
       }
     },
     {
@@ -162,10 +177,10 @@
       },
       "stats": {
         "floorplans": 6,
-        "templates": 18,
+        "templates": 19,
         "examples": 24,
         "tests": 1841,
-        "lines": 20300
+        "lines": 30400
       }
     }
   ]
