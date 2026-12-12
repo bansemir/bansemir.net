@@ -2,7 +2,7 @@
   "toolkit": {
     "name": "SAP Accelerator Toolkit",
     "gitRepos": "Alle Repos im Git-Account des Owners",
-    "totalLines": 100000,
+    "totalLines": 150000,
     "totalRules": 300,
     "totalTests": 15000,
     "totalDomains": 10,

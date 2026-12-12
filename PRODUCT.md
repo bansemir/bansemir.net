@@ -66,7 +66,7 @@ Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen
 
 - **Projekthistorie:** 11 Projekte mit DE/EN-Beschreibungen (`app/webapp/model/projects.json`).
 - **Skill-Matrix** nach Kategorie, mit Jahren, Level und Projektbezug (`app/webapp/model/skills.json`).
-- **Toolkit:** 100.000+ Zeilen Code, 300+ Prüfregeln, 15.000+ Tests, 10 SAP-Domänen (`toolkit.json`). Dazu Screenshots je App (`app/webapp/assets/toolkit/`) und ein Demo-Video (`assets/toolkit-demo/`).
+- **Toolkit:** 150.000+ Zeilen Code, 300+ Prüfregeln, 15.000+ Tests, 10 SAP-Domänen (`toolkit.json`). Dazu Screenshots je App (`app/webapp/assets/toolkit/`) und ein Demo-Video (`assets/toolkit-demo/`).
 - **Case Study des Website-Builds:** 63 Minuten reine Implementierung, 21 Workpackages, 9 AI-Agenten, 13 Screenshots (`assets/case-study/`), DE und EN.
 - **Öffentliches GitHub-Repo** mit Commit-Historie und PRD (`docs/PRD.md`).
 - **Kundennamen**, wie im CV genannt: Schwarz IT/Lidl, Zeppelin, ARYZTA, HUK-Coburg.
