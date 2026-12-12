@@ -13,6 +13,10 @@ content/*
 app/webapp/model/config.json
 de/index.html
 en/index.html
+de/profil/index.html
+de/toolkit/index.html
+en/profile/index.html
+en/toolkit/index.html
 legal/impressum.html
 legal/datenschutz.html
 # Generated case-study pages (build-html.js outputs, same as de/en/legal above)

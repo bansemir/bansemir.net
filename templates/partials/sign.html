@@ -1,0 +1,17 @@
+<a href="#main-content" class="skip-link">{{L.skipLink}}</a>
+<header class="sign-bar">
+  <div class="sign">
+    <a class="sign-mark" href="{{URL.start}}"{{CURRENT:start}}>bansemir<span>.net</span></a>
+    <nav class="sign-nav" aria-label="{{L.navLabel}}">
+      <a href="{{URL.profile}}"{{CURRENT:profile}}>{{L.navProfile}}</a>
+      <a href="{{URL.toolkit}}"{{CURRENT:toolkit}}>{{L.navToolkit}}</a>
+      <a href="{{URL.casestudy}}"{{CURRENT:casestudy}}>{{L.navCaseStudy}}</a>
+      <a href="{{URL.start}}#kontakt">{{L.navContact}}</a>
+    </nav>
+    <div class="sign-tools">
+      <p class="lang-switch lang-{{LANG}}"><span class="sr-only">{{L.langLabel}}: </span><strong>{{LANG_LABEL}}</strong><a href="{{URL.alt}}" hreflang="{{LANG_ALT}}" lang="{{LANG_ALT}}">{{LANG_ALT_LABEL}}</a></p>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="{{L.themeToggleLabel}}" title="{{L.themeToggleLabel}}"><svg class="icon i-moon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><svg class="icon i-sun" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg></button>
+      <a class="btn btn-go sign-cta" href="{{CALENDLY_URL}}" target="_blank" rel="noopener">{{L.ctaPrimary}}<span class="sr-only"> {{L.ctaPrimaryHint}}</span></a>
+    </div>
+  </div>
+</header>

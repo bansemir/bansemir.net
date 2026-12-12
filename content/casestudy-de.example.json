@@ -10,7 +10,8 @@
   "footerImprintLabel": "Impressum",
   "footerPrivacyLabel": "Datenschutz",
   "footerCopyright": "&copy; 2026",
-  "title": "So wurde diese Website gebaut",
+  "title": "Ein SAPUI5-Profil in 63 Minuten",
+  "sheetTitle": "So wurde diese Website gebaut",
   "subtitle": "AI-assisted Development – eine dokumentierte Session",
   "stat0Value": "60min",
   "stat0Label": "Implementierung",
@@ -78,5 +79,8 @@
   "navHome": "Startseite",
   "navApp": "SAPUI5-Profil",
   "footerNavLabel": "Rechtliches",
-  "barState": "Verfügbar"
+  "barState": "Verfügbar",
+  "appTeaser": "Das Ergebnis dieser Session ist das interaktive SAPUI5-Profil dieser Website: Projekthistorie, Skill-Matrix und Toolkit, gebaut mit striktem MVC.",
+  "appShotAlt": "Screenshot des SAPUI5-Profils: Reiter Projekterfahrung mit der Projektliste",
+  "appShotCaption": "Das Ergebnis: das SAPUI5-Profil, Reiter Projekterfahrung"
 }

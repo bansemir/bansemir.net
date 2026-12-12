@@ -84,5 +84,5 @@ Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen
 ## Accessibility & Inclusion
 
 - WCAG 2.1 AA für alle Seiten. Lighthouse Accessibility ≥ 98 auf den Landing Pages.
-- Statische Seiten: dunkel zuerst (Graphit), helle Variante per Schalter, die Wahl wird gespeichert. Die SAPUI5-App folgt weiter `prefers-color-scheme` und ist umschaltbar.
+- Statische Seiten: hell zuerst (Tagschicht, Lochwand in RAL 7035), dunkle Nachtschicht per Schalter oder Systemeinstellung, die Wahl wird gespeichert. Die SAPUI5-App folgt weiter `prefers-color-scheme` und ist umschaltbar.
 - Skip-Link, Screenreader-Hinweise für externe Links und neue Fenster, `lang` je Sprachversion korrekt.

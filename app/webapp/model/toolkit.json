@@ -51,23 +51,19 @@
       }
     },
     {
-      "id": "ticket-analysis",
-      "port": 9004,
+      "id": "drift-auditor",
+      "port": 9008,
       "title": {
-        "de": "Ticket-Bewertung",
-        "en": "Ticket evaluation"
+        "de": "ABAP Drift-Audit",
+        "en": "ABAP drift audit"
       },
       "description": {
-        "de": "Score-basierte Klassifikation von Anforderungstickets nach Aufwand, Risiko und Umsetzbarkeit.",
-        "en": "Score-based classification of requirement tickets by effort, risk, and feasibility."
+        "de": "Vergleicht zwei abapGit-Exporte vor und nach einer KI-Änderungswelle und liefert ein Abnahme-Urteil je Objekt: bestanden, prüfen oder fehlgeschlagen.",
+        "en": "Compares two abapGit exports from before and after an AI change wave and returns an acceptance verdict per object: pass, review or fail."
       },
       "stats": {
-        "requestTypes": 10,
-        "requestSubtypes": 28,
-        "solutionTemplates": 60,
-        "examples": 31,
-        "tests": 1691,
-        "lines": 20100
+        "rules": 27,
+        "tests": 731
       }
     },
     {
@@ -134,19 +130,23 @@
       }
     },
     {
-      "id": "drift-auditor",
-      "port": 9008,
+      "id": "ticket-analysis",
+      "port": 9004,
       "title": {
-        "de": "ABAP Drift-Audit",
-        "en": "ABAP drift audit"
+        "de": "Ticket-Bewertung",
+        "en": "Ticket evaluation"
       },
       "description": {
-        "de": "Vergleicht zwei abapGit-Exporte vor und nach einer KI-Änderungswelle und liefert ein Abnahme-Urteil je Objekt: bestanden, prüfen oder fehlgeschlagen.",
-        "en": "Compares two abapGit exports from before and after an AI change wave and returns an acceptance verdict per object: pass, review or fail."
+        "de": "Score-basierte Klassifikation von Anforderungstickets nach Aufwand, Risiko und Umsetzbarkeit.",
+        "en": "Score-based classification of requirement tickets by effort, risk, and feasibility."
       },
       "stats": {
-        "rules": 27,
-        "tests": 731
+        "requestTypes": 10,
+        "requestSubtypes": 28,
+        "solutionTemplates": 60,
+        "examples": 31,
+        "tests": 1691,
+        "lines": 20100
       }
     },
     {

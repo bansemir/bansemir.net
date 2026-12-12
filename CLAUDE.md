@@ -13,7 +13,7 @@ Hybrid: statische Landing Pages (DE/EN) + Case Study + SAPUI5-Profil-App. JavaSc
 - **JavaScript ES6+** mit `sap.ui.define` (kein TypeScript)
 - **@ui5/cli 4** (Build, Dev-Server), **@ui5/linter** (`ui5lint`), **ui5-middleware-livereload**
 - **Theme (App)** `sap_horizon`, Dark Mode über `sap_horizon_dark` (folgt `prefers-color-scheme`, umschaltbar; `App.controller.js`)
-- **Statische Seiten** (Landing, Case Study, Rechtliches): eigenes Designsystem „Leitstand“ in `DESIGN.md`, gemeinsames Stylesheet `assets/site.css`, Schrift Archivo self-hosted (`assets/fonts/`), dunkel zuerst mit heller Variante. Produktwahrheit in `PRODUCT.md`.
+- **Statische Seiten** (Start, Profil, Toolkit, Case Study, Rechtliches): eigenes Designsystem „Werkzeugwand“ in `DESIGN.md`, gemeinsames Stylesheet `assets/site.css`, Schriften Barlow und Barlow Condensed self-hosted (`assets/fonts/`), hell zuerst (Tagschicht) mit dunkler Variante (Nachtschicht, folgt sonst der Systemeinstellung). Produktwahrheit in `PRODUCT.md`.
 - **Node-Skript** `app/scripts/build-html.js` erzeugt die statischen Seiten aus Templates
 - **IONOS Webhosting**, Upload per lftp/SFTP
 - **Plausible** Analytics (DSGVO-konform, kein Cookie-Banner), **Calendly**-Embed
@@ -23,9 +23,10 @@ Hybrid: statische Landing Pages (DE/EN) + Case Study + SAPUI5-Profil-App. JavaSc
 ```
 bansemir.net/
 ├── index.html                  ← Root-Einstieg (noindex); .htaccess leitet / → /de/ (301)
-├── de/ en/                     ← Landing Pages: index.template.html → index.html (generiert)
-├── case-study/ (+ en/)         ← Case Study:    index.template.html → index.html (generiert)
-├── legal/                      ← Impressum, Datenschutz: *.template.html → *.html (generiert)
+├── templates/                  ← gemeinsame Templates DE/EN: start, profile, toolkit, case-study (+ partials/)
+├── de/ en/                     ← generiert: Start (index.html), de/profil/ bzw. en/profile/, de/toolkit/ bzw. en/toolkit/
+├── case-study/ (+ en/)         ← generiert aus templates/case-study.html
+├── legal/                      ← Impressum, Datenschutz: *.template.html → *.html (generiert, nur DE)
 ├── content/                    ← Landing-/Case-Study-Texte (gitignored, nur *.example.json getrackt)
 ├── assets/                     ← site.css, landing.js, abgleich.js, theme-init.js, Fonts, Bilder, Demo-Clips
 ├── app/                        ← SAPUI5-Anwendung (/app/ auf der Live-Site)
@@ -76,18 +77,18 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 - `manifest.json` — App-Config, Model-Deklarationen, Routing
 
 **Landing Pages / Case Study** (`content/`, gitignored):
-- `content/landing-{de,en}.json` — Landing-Texte inkl. Kennzahl-Kacheln
+- `content/landing-{de,en}.json` — Texte für Start, Profil, Toolkit-Seite und die gemeinsame Navigation (auch Basis für Case Study und Rechtliches); neue Schlüssel immer auch in `*.example.json`
 - `content/casestudy-{de,en}.json` — Case-Study-Seiten
 - Die übrigen Dateien in `content/` (`projects.json`, `skills.json`, `toolkit.json`, `i18n/`, `projects/`, `site-config.json`) sind Altbestand eines früheren Layouts. Der Build liest sie nicht.
 
 **Profil-Abgleich** (`assets/abgleich.js`): gleicht eingefügte Anforderungen im Browser gegen `app/model/skills.json` und `projects.json` ab. Die Regeln (Schreibweisen → Skill) stehen in `RULES`/`FACTS`. Ein neuer Skill in `skills.json` braucht ggf. eine Regel dort.
 
-**Toolkit an zwei Stellen:** Der Toolkit-Abschnitt der Landing Page liest seine Texte über `build-html.js` aus `i18n_de.properties` / `i18n_en.properties` und `model/toolkit.json` (eine Quelle, keine Kopie). Die Reihenfolge der `tools`-Liste in `toolkit.json` gilt **nur** für die Landing Page. Die Tabs im SAPUI5-Profil sind separat in `view/fragment/ToolkitTab.fragment.xml` verdrahtet. Ein neues Tool braucht also `toolkit.json` **und** das Fragment **und** die i18n-Keys in allen Bundles, dazu einen weiteren Block in beiden Landing-Templates (`TOOLKIT_APP_BLOCKS` in `build-html.js` hochzählen) und Demo-Dateien `assets/toolkit-demo/<id>-<de|en>-<dark|light>.mp4`, `.webp` (Poster) und `-640.webp` (Vorschau).
+**Toolkit an zwei Stellen:** Die Werkzeugwand auf Start- und Toolkit-Seite liest ihre Texte über `build-html.js` aus `i18n_de.properties` / `i18n_en.properties` und `model/toolkit.json` (eine Quelle, keine Kopie). Die Reihenfolge der `tools`-Liste in `toolkit.json` gilt **nur** für die statischen Seiten (Templates wiederholen `<!--#each tool-->` je Anwendung; die erste hängt auf der Startseite groß). Die Tabs im SAPUI5-Profil sind separat in `view/fragment/ToolkitTab.fragment.xml` verdrahtet. Ein neues Tool braucht also `toolkit.json` **und** das Fragment **und** die i18n-Keys in allen Bundles (inklusive `toolkit.<id>.question`, `.input`, `.output` für die Kacheln der Startseite), und Demo-Dateien `assets/toolkit-demo/<id>-<de|en>-<dark|light>.mp4`, `.webp` (Poster) und `-640.webp` (Vorschau).
 
 ## Gitignored (nur im Hauptverzeichnis, nicht in Worktrees)
 
 - `.env`, `app/webapp/model/config.json`, `content/*` (außer `*.example.json`)
-- generierte HTML: `de/index.html`, `en/index.html`, `legal/*.html`, `case-study/index.html`, `case-study/en/index.html`
+- generierte HTML: `de/index.html`, `en/index.html`, `de/profil/`, `de/toolkit/`, `en/profile/`, `en/toolkit/` (je `index.html`), `legal/*.html`, `case-study/index.html`, `case-study/en/index.html`
 - `dist/`, `/assets/toolkit/` (Staging-Duplikat; die App nutzt `app/webapp/assets/toolkit/`)
 - Ein frischer Klon läuft mit Kopien der `*.example.json` (README „Running from a Clone“). In Git-Worktrees fehlen die echten Dateien → `build-html.js` bricht ab. Dort die Dateien kopieren oder im Hauptverzeichnis bauen.
 

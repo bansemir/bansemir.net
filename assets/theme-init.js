@@ -1,5 +1,5 @@
-// Setzt das Theme vor dem ersten Rendern. Die Seite ist dunkel zuerst
-// (Graphit); "light" gilt nur, wenn jemand es ueber den Schalter gewaehlt hat.
+// Setzt das Theme vor dem ersten Rendern: die gespeicherte Wahl, sonst die
+// Systemeinstellung. Ohne beides gilt die helle Tagschicht.
 (function () {
     var theme = null;
     try {
@@ -7,6 +7,9 @@
     } catch (e) {
         theme = null;
     }
-    document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "dark");
+    if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.classList.add("js");
 })();

@@ -1,14 +1,22 @@
-// Seitenverhalten der statischen Seiten: Theme, Demo-Clips, Navigation,
-// Toolkit-Umschaltung und die Aktionsleiste am Phone.
+// Seitenverhalten der statischen Seiten: Theme, Demo-Medien, alte Anker,
+// Werkzeugwand auf der Toolkit-Seite, Inhaltsverzeichnis und Aktionsleiste.
 (function () {
     var root = document.documentElement;
 
-    // Demo-Clips und Vorschaubilder gibt es je Sprache hell und dunkel.
-    var DEMO_PATH = "../assets/toolkit-demo/";
-    var thumbs = Array.prototype.slice.call(document.querySelectorAll(".kit-thumb[data-clip]"));
-    var videos = Array.prototype.slice.call(document.querySelectorAll(".demo-video[data-clip]"));
+    // Vorschaubilder und Demo-Clips gibt es je Sprache hell und dunkel.
+    var DEMO_PATH = "/assets/toolkit-demo/";
+    var thumbs = Array.prototype.slice.call(document.querySelectorAll("img[data-clip]"));
+    var videos = Array.prototype.slice.call(document.querySelectorAll("video[data-clip]"));
+
+    var themed = Array.prototype.slice.call(document.querySelectorAll("img[data-themed]"));
 
     function syncDemoTheme(theme) {
+        themed.forEach(function (img) {
+            var src = img.getAttribute("data-themed") + "-" + theme + ".webp";
+            if (img.getAttribute("src") !== src) {
+                img.setAttribute("src", src);
+            }
+        });
         thumbs.forEach(function (img) {
             var src = DEMO_PATH + img.getAttribute("data-clip") + "-" + theme + "-640.webp";
             if (img.getAttribute("src") !== src) {
@@ -41,14 +49,16 @@
         });
     }
 
-    var theme = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    var theme = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
     syncDemoTheme(theme);
 
     var toggle = document.getElementById("themeToggle");
     if (toggle) {
+        toggle.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
         toggle.addEventListener("click", function () {
             theme = theme === "dark" ? "light" : "dark";
             root.setAttribute("data-theme", theme);
+            toggle.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
             syncDemoTheme(theme);
             try {
                 localStorage.setItem("bansemir.theme", theme);
@@ -71,59 +81,36 @@
     }
 })();
 
-// Schiene: markiert den Abschnitt, der gerade im Blickfeld liegt.
+// Der Profil-Abgleich lag frueher auf der Startseite. Links wie /de/#abgleich
+// oder /de/#beispiel fuehren jetzt auf die Profilseite.
 (function () {
-    var links = Array.prototype.slice.call(document.querySelectorAll('#railNav a[href^="#"]'));
-    if (!links.length || !("IntersectionObserver" in window)) {
+    if (!document.body.classList.contains("page-start")) {
         return;
     }
-    var byId = {};
-    links.forEach(function (link) { byId[link.getAttribute("href").slice(1)] = link; });
-    var visible = {};
-    function mark() {
-        var current = null;
-        links.forEach(function (link) {
-            var id = link.getAttribute("href").slice(1);
-            if (!current && visible[id]) {
-                current = id;
-            }
-        });
-        links.forEach(function (link) {
-            if (link.getAttribute("href").slice(1) === current) {
-                link.setAttribute("aria-current", "true");
-            } else {
-                link.removeAttribute("aria-current");
-            }
-        });
+    var moved = ["#abgleich", "#beispiel", "#example", "#steckbrief"];
+    var profileLink = document.querySelector(".sign-nav a");
+    if (profileLink && moved.indexOf(location.hash) >= 0) {
+        location.replace(profileLink.getAttribute("href") + (location.hash === "#steckbrief" ? "" : location.hash));
     }
-    var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) { visible[entry.target.id] = entry.isIntersecting; });
-        mark();
-    }, { rootMargin: "-20% 0px -55% 0px" });
-    Object.keys(byId).forEach(function (id) {
-        var section = document.getElementById(id);
-        if (section) {
-            observer.observe(section);
-        }
-    });
 })();
 
-// Toolkit: Liste links waehlt die Anwendung, die rechts im Detail erscheint.
-// Ohne JavaScript stehen alle Anwendungen untereinander.
+// Toolkit-Seite: Ein Werkzeug von der Wand nehmen. Sein Platz zeigt dann nur
+// noch den Schatten, die Werkbank daneben zeigt die Anwendung. Ohne
+// JavaScript stehen alle Anwendungen untereinander.
 (function () {
-    var list = document.querySelector(".kit-list");
-    if (!list) {
+    var wall = document.querySelector(".wall-kit");
+    if (!wall) {
         return;
     }
-    var tabs = Array.prototype.slice.call(list.querySelectorAll(".kit-tab"));
+    var tabs = Array.prototype.slice.call(wall.querySelectorAll(".tool"));
     var panels = tabs.map(function (tab) { return document.getElementById(tab.getAttribute("data-panel")); });
     if (panels.some(function (panel) { return !panel; })) {
         return;
     }
-    list.setAttribute("role", "tablist");
-    list.setAttribute("aria-orientation", "vertical");
+    wall.setAttribute("role", "tablist");
+    var narrow = window.matchMedia("(max-width:70rem)");
 
-    function select(index, focus) {
+    function select(index, options) {
         tabs.forEach(function (tab, i) {
             var active = i === index;
             tab.setAttribute("aria-selected", active ? "true" : "false");
@@ -141,35 +128,39 @@
                 video.pause();
             }
         });
-        panels[index].classList.remove("enter");
-        void panels[index].offsetWidth;
-        panels[index].classList.add("enter");
-        if (focus) {
+        if (options.animate) {
+            panels[index].classList.remove("enter");
+            void panels[index].offsetWidth;
+            panels[index].classList.add("enter");
+        }
+        if (options.focus) {
             tabs[index].focus();
         }
+        if (options.hash && history.replaceState) {
+            history.replaceState(null, "", "#" + panels[index].id);
+        }
     }
-    var narrow = window.matchMedia("(max-width:56rem)");
 
     tabs.forEach(function (tab, i) {
         tab.parentNode.setAttribute("role", "presentation");
         tab.setAttribute("role", "tab");
-        tab.id = tab.id || "kit-tab-" + i;
+        tab.id = tab.id || "tool-tab-" + i;
         tab.setAttribute("aria-controls", panels[i].id);
         panels[i].setAttribute("role", "tabpanel");
-        panels[i].setAttribute("tabindex", "0");
+        panels[i].setAttribute("aria-labelledby", tab.id);
         tab.addEventListener("click", function (event) {
             event.preventDefault();
-            select(i, false);
-            // Am Phone steht das Detail unter der Liste: dorthin springen.
+            select(i, { animate: true, hash: true });
+            // Bei schmaler Breite steht die Werkbank unter der Wand: dorthin springen.
             if (narrow.matches) {
                 panels[i].scrollIntoView({ block: "start" });
             }
         });
         tab.addEventListener("keydown", function (event) {
             var next = null;
-            if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+            if (event.key === "ArrowRight" || event.key === "ArrowDown") {
                 next = (i + 1) % tabs.length;
-            } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+            } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
                 next = (i - 1 + tabs.length) % tabs.length;
             } else if (event.key === "Home") {
                 next = 0;
@@ -178,12 +169,18 @@
             }
             if (next !== null) {
                 event.preventDefault();
-                select(next, true);
+                select(next, { focus: true, animate: true, hash: true });
             }
         });
     });
-    select(0, false);
-    panels[0].classList.remove("enter");
+
+    var start = 0;
+    panels.forEach(function (panel, i) {
+        if (location.hash === "#" + panel.id) {
+            start = i;
+        }
+    });
+    select(start, {});
 })();
 
 // Demo-Videos: Vorschaubild mit eigenem Abspiel-Knopf. Die Bedienelemente des
@@ -206,11 +203,46 @@
     });
 })();
 
-// Phone: Sobald der Statusblock weggescrollt ist, erscheint unten die
-// Aktionsleiste mit dem Termin-Button.
+// Case Study: markiert im Inhaltsverzeichnis das Kapitel im Blickfeld.
 (function () {
-    var anchor = document.getElementById("statusBlock") || document.querySelector(".read-head");
-    if (!anchor || !document.querySelector(".action-bar") || !("IntersectionObserver" in window)) {
+    var links = Array.prototype.slice.call(document.querySelectorAll('#tocList a[href^="#"]'));
+    if (!links.length || !("IntersectionObserver" in window)) {
+        return;
+    }
+    var visible = {};
+    function mark() {
+        var current = null;
+        links.forEach(function (link) {
+            var id = link.getAttribute("href").slice(1);
+            if (!current && visible[id]) {
+                current = id;
+            }
+        });
+        links.forEach(function (link) {
+            if (link.getAttribute("href").slice(1) === current) {
+                link.setAttribute("aria-current", "true");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    }
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { visible[entry.target.id] = entry.isIntersecting; });
+        mark();
+    }, { rootMargin: "-20% 0px -55% 0px" });
+    links.forEach(function (link) {
+        var section = document.getElementById(link.getAttribute("href").slice(1));
+        if (section) {
+            observer.observe(section);
+        }
+    });
+})();
+
+// Sobald die Hauptaktion weggescrollt ist, erscheint der Termin-Knopf im
+// Stationsschild (Desktop) bzw. die Aktionsleiste unten (Phone).
+(function () {
+    var anchor = document.querySelector("[data-bar-anchor]") || document.querySelector("main h1");
+    if (!anchor || !("IntersectionObserver" in window)) {
         return;
     }
     new IntersectionObserver(function (entries) {

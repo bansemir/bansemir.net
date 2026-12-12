@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{L.profilePageTitle}} — {{NAME}}, SAP Software Architect</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="{{L.profilePageLead}}">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}{{URL.de}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}{{URL.en}}">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}{{URL.de}}">
+<meta property="og:title" content="{{L.profilePageTitle}} — {{NAME}}">
+<meta property="og:description" content="{{L.profilePageLead}}">
+<meta property="og:image" content="https://{{DOMAIN}}/assets/portrait.jpg">
+<meta property="og:url" content="https://{{DOMAIN}}{{URL.self}}">
+<meta property="og:type" content="profile">
+<meta property="og:locale" content="{{OG_LOCALE}}">
+<meta property="og:locale:alternate" content="{{OG_LOCALE_ALT}}">
+<meta property="og:site_name" content="{{NAME}} — SAP Software Architect">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-profile" data-cta="page">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content">
+  <div class="hero frame panel-row">
+    <header class="page-head main">
+      <div class="slot portrait"><img class="slot-item" src="/assets/portrait-320.webp" alt="{{NAME}}" width="320" height="320"></div>
+      <div>
+        <h1><span class="name">{{L.profilePageTitle}}</span> <span class="role">{{NAME}} · {{L.heroRole}}</span></h1>
+        <p class="lead">{{L.profilePageLead}}</p>
+      </div>
+    </header>
+    <aside class="status status-card rail" aria-labelledby="status-title">
+      <h2 class="sr-only" id="status-title">{{L.statusTitle}}</h2>
+      <p class="tag"><span class="tag-hole" aria-hidden="true"></span><strong>{{L.statusState}}</strong> <span>{{L.statusSub}}</span></p>
+      <div class="actions actions-stack" data-bar-anchor>
+        <a class="btn btn-go" href="{{CALENDLY_URL}}" target="_blank" rel="noopener">{{L.ctaPrimary}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.ctaPrimaryHint}}</span></a>
+        <a class="btn btn-line" href="mailto:{{EMAIL}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>{{L.ctaEmail}}</a>
+      </div>
+      <p class="note">{{L.ctaHint}} {{L.contactCvNote}}</p>
+    </aside>
+  </div>
+
+  <div class="profile-row frame">
+    <section class="nameplate main" aria-labelledby="np-title">
+      <h2 class="nameplate-title" id="np-title">{{L.statsLabel}}</h2>
+      <dl class="nameplate-rows">
+        <div><dt>{{L.stat0Label}}</dt><dd>{{L.stat0Value}}</dd></div>
+        <div><dt>{{L.stat1Label}}</dt><dd>{{L.stat1Value}}</dd></div>
+        <div><dt>{{L.stat2Label}}</dt><dd>{{L.stat2Value}}</dd></div>
+        <div><dt>{{L.stat3Label}}</dt><dd>{{L.stat3Value}}</dd></div>
+        <div><dt>{{L.stat4Label}}</dt><dd>{{L.stat4Value}}</dd></div>
+        <div><dt>{{L.statusWorkLabel}}</dt><dd>{{L.statusWorkValue}}</dd></div>
+        <div><dt>{{L.statusLangLabel}}</dt><dd>{{L.statusLangValue}}</dd></div>
+      </dl>
+    </section>
+    <section class="history rail" aria-labelledby="history-title">
+      <h2 class="rail-title" id="history-title">{{L.historyTitle}}</h2>
+      <p>{{L.historyText}}</p>
+      <div class="actions actions-stack">
+        <a class="btn btn-plate" href="/app/">{{L.ctaApp}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-line" href="{{URL.casestudy}}">{{L.proofCaseStudy}}</a>
+      </div>
+    </section>
+  </div>
+
+  <section class="match sheet frame-wide" id="abgleich" aria-labelledby="abgleich-title">
+    <h2 class="sheet-title" id="abgleich-title">{{L.abgleichTitle}}</h2>
+    <p class="lead">{{L.abgleichLead}}</p>
+    <div class="match-grid">
+    <div class="match-in">
+    <form class="match-form" id="matchForm" data-lang="{{LANG}}"
+          data-example="{{L.abgleichExample}}"
+          data-t-summary="{{L.abgleichSummary}}"
+          data-t-hit="{{L.abgleichHit}}"
+          data-t-basic="{{L.abgleichBasic}}"
+          data-t-none="{{L.abgleichNone}}"
+          data-t-years="{{L.abgleichYears}}"
+          data-t-year="{{L.abgleichYear}}"
+          data-t-projects="{{L.abgleichProjects}}"
+          data-t-rule="{{L.abgleichRule}}"
+          data-t-loading="{{L.abgleichLoading}}"
+          data-t-armed="{{L.abgleichArmed}}"
+          data-t-sample="{{L.abgleichSample}}"
+          data-t-error="{{L.abgleichError}}"
+          data-t-level-expert="{{L.levelExpert}}"
+          data-t-level-advanced="{{L.levelAdvanced}}"
+          data-t-level-intermediate="{{L.levelIntermediate}}"
+          data-t-level-basics="{{L.levelBasics}}"
+          data-t-fact-lang-en="{{L.factLangEn}}"
+          data-t-fact-lang-de="{{L.factLangDe}}"
+          data-t-fact-remote="{{L.factRemote}}"
+          data-t-fact-onsite="{{L.factOnsite}}"
+          data-t-fact-region="{{L.factRegion}}">
+      <label for="matchInput">{{L.abgleichLabel}}</label>
+      <textarea id="matchInput" class="match-input" rows="7" placeholder="{{L.abgleichPlaceholder}}" spellcheck="false" autocomplete="off"></textarea>
+      <div class="match-tools">
+        <p class="match-hint">{{L.abgleichHint}} <button type="button" class="link-btn" id="matchExample">{{L.abgleichExampleBtn}}</button></p>
+        <button type="submit" class="btn btn-plate">{{L.abgleichSubmit}}</button>
+      </div>
+    </form>
+    <div class="match-status">
+      <p class="match-meta" id="matchMeta"><span class="lamp-off" aria-hidden="true"></span><span>{{L.abgleichMeta}}</span></p>
+      <p class="match-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>{{L.abgleichNote}}</p>
+    </div>
+    </div>
+    <div class="match-res">
+    <p class="match-legend"><span><span class="lamp" aria-hidden="true"></span>{{L.abgleichHit}}</span><span><span class="lamp lamp-ring" aria-hidden="true"></span>{{L.abgleichBasic}}</span><span><span class="lamp-off" aria-hidden="true"></span>{{L.abgleichNone}}</span><span class="match-sample" id="matchSample"></span></p>
+    <noscript><p class="match-hint">{{L.abgleichNoJs}}</p></noscript>
+    <div class="match-out" id="matchOut" aria-live="polite" data-empty="{{L.abgleichEmpty}}"></div>
+    </div>
+    </div>
+  </section>
+
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/abgleich.js"></script>
+<script src="/assets/landing.js"></script>
+</body>
+</html>

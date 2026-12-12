@@ -15,12 +15,16 @@
       "value": "Example focus"
     },
     {
-      "label": "Processes",
-      "value": "Example processes"
+      "label": "Technologies",
+      "value": "Example technologies"
     },
     {
       "label": "Experience",
       "value": "10+ years"
+    },
+    {
+      "label": "Industries",
+      "value": "Example industries"
     },
     {
       "label": "Clients (selection)",
@@ -119,5 +123,38 @@
   "contactCvNote": "CV and detailed consultant profile available on request by email.",
   "evidenceCertUrl": "#",
   "abgleichYear": "{n} year",
-  "toolkitMetaUnit": "applications"
+  "toolkitMetaUnit": "applications",
+  "navLabel": "Main navigation",
+  "navProfile": "Profile",
+  "navContact": "Contact",
+  "heroHook": "SAP projects from requirements to go-live: Fiori, ABAP, S/4HANA, BTP and MII/MES. Plus a toolkit of my own: nine rule-based applications.",
+  "ctaDemos": "Watch the demos",
+  "ctaTrial": "Request trial access",
+  "trialSubjectEnc": "Trial%20access%20SAP%20Accelerator%20Toolkit",
+  "trialSubjectToolEnc": "Trial%20access%3A%20",
+  "toolkitPortalUrl": "https://example.com",
+  "ctaPortal": "Open the portal",
+  "portalHint": "Access with passkey or trial code",
+  "trialTitle": "Trial access",
+  "trialText": "The applications run hosted in the portal app.bansemir.net; access is by passkey or trial code. Write to me which application you would like to try.",
+  "profileLink": "Profile at a glance and profile match",
+  "profilePageTitle": "Profile",
+  "profilePageLead": "Profile at a glance, status, and a match of your requirements against my projects and skills.",
+  "historyTitle": "Project history and skills",
+  "historyText": "Every project with role, products and description, plus the skill matrix by category: in the interactive SAPUI5 profile.",
+  "ctaApp": "Open the SAPUI5 profile",
+  "toolkitAppsLabel": "Applications",
+  "toolkitRuntimeLabel": "Runtime",
+  "toolkitRuntimeValue": "rule-based, no LLM",
+  "toolkitIntroLead": "Deterministic, traceable results based on SAP domain rules",
+  "toolkitIntroNote": "Reproducible and without an LLM at runtime, built with Claude Code and Codex",
+  "essaysTitle": "Background",
+  "stageLabel": "Selected application",
+  "langLabel": "Language",
+  "toolkitPlateTitle": "At a glance",
+  "wallHint": "Pick an application to see its demo",
+  "flowIn": "Input",
+  "flowOut": "Result",
+  "toolSelected": "Selected",
+  "abgleichEmpty": "Matches appear here: rule and evidence for each requirement."
 }

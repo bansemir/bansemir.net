@@ -5,7 +5,7 @@
         <loc>https://bansemir.net/de/</loc>
         <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/de/" />
         <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/en/" />
-        <lastmod>2026-03-25</lastmod>
+        <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
         <priority>1.0</priority>
     </url>
@@ -13,9 +13,41 @@
         <loc>https://bansemir.net/en/</loc>
         <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/de/" />
         <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/en/" />
-        <lastmod>2026-03-25</lastmod>
+        <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://bansemir.net/de/profil/</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/de/profil/" />
+        <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/en/profile/" />
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://bansemir.net/en/profile/</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/de/profil/" />
+        <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/en/profile/" />
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://bansemir.net/de/toolkit/</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/de/toolkit/" />
+        <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/en/toolkit/" />
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://bansemir.net/en/toolkit/</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/de/toolkit/" />
+        <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/en/toolkit/" />
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
     </url>
     <url>
         <loc>https://bansemir.net/app/</loc>
@@ -27,7 +59,7 @@
         <loc>https://bansemir.net/case-study/</loc>
         <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/case-study/" />
         <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/case-study/en/" />
-        <lastmod>2026-03-26</lastmod>
+        <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -35,7 +67,7 @@
         <loc>https://bansemir.net/case-study/en/</loc>
         <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/case-study/" />
         <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/case-study/en/" />
-        <lastmod>2026-03-26</lastmod>
+        <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>

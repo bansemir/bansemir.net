@@ -1,311 +1,354 @@
 ---
 name: bansemir.net
-description: Freelancer profile of an SAP Software Architect, built as a calm production control room (Leitstand).
+description: Freelancer profile of an SAP Software Architect, built as a 5S shadow board (Werkzeugwand) on which the offer and every tool hang labelled in their own painted place.
 colors:
-  ground: "#0e1114"
-  panel: "#151a1f"
-  raised: "#1b2127"
-  sunken: "#0b0d10"
-  seam: "#252c34"
-  seam-strong: "#353e48"
-  text: "#e6eaee"
-  text-muted: "#97a2ad"
-  signal: "#4fc98a"
-  signal-hover: "#6ad8a0"
-  signal-ink: "#06130c"
-  signal-soft: "rgba(79,201,138,.1)"
-  selection: "rgba(151,162,173,.32)"
-  day-ground: "#e8ebee"
-  day-panel: "#ffffff"
-  day-raised: "#f4f6f8"
-  day-sunken: "#dfe3e7"
-  day-seam: "#d4d9de"
-  day-seam-strong: "#bdc4cb"
-  day-text: "#12161a"
-  day-text-muted: "#56616c"
-  day-signal: "#14804a"
-  day-signal-hover: "#0f6b3d"
-  day-signal-ink: "#ffffff"
-  day-signal-soft: "rgba(20,128,74,.08)"
-  day-selection: "rgba(86,97,108,.22)"
+  board: "#cbd0cc"
+  board-hole: "#a9aea9"
+  plate: "#171817"
+  plate-ink: "#f2f2ec"
+  plate-ink-muted: "#b4b7af"
+  plate-seam: "rgba(242,242,236,.14)"
+  rivet: "#5c5f5a"
+  ink: "#151615"
+  ink-muted: "#3f423e"
+  ink-quiet: "#4a4e49"
+  rule: "rgba(21,22,21,.18)"
+  sheet: "#f1f3f1"
+  sheet-edge: "#aab0ab"
+  field: "#ffffff"
+  tape: "#f2b705"
+  go: "#17804d"
+  go-hover: "#116a3f"
+  go-ink: "#ffffff"
+  terminal: "#33ff33"
+  terminal-dim: "#2aae2a"
+  night-board: "#2c3033"
+  night-board-hole: "#1a1d1f"
+  night-plate: "#111213"
+  night-plate-ink: "#ecece6"
+  night-plate-ink-muted: "#a8aba4"
+  night-plate-seam: "rgba(236,236,230,.12)"
+  night-rivet: "#45494c"
+  night-ink: "#ecece6"
+  night-ink-muted: "#cfd2cb"
+  night-ink-quiet: "#a9ada6"
+  night-rule: "rgba(236,236,230,.2)"
+  night-sheet: "#383d40"
+  night-sheet-edge: "#4c5255"
+  night-field: "#26292c"
+  night-tape: "#e2a904"
+  night-go-hover: "#1b9159"
 typography:
-  display:
-    fontFamily: "Archivo, Archivo Fallback, Arial, sans-serif"
-    fontSize: "clamp(2.5rem, 1.6rem + 3vw, 4.25rem)"
-    fontWeight: 800
-    lineHeight: 1
-    letterSpacing: "-0.025em"
-  headline:
-    fontFamily: "Archivo, Archivo Fallback, Arial, sans-serif"
-    fontSize: "clamp(2.125rem, 1.5rem + 2.2vw, 3.25rem)"
-    fontWeight: 800
-    lineHeight: 1.05
-    letterSpacing: "-0.02em"
-  title:
-    fontFamily: "Archivo, Archivo Fallback, Arial, sans-serif"
-    fontSize: "1.4375rem"
+  name:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "clamp(3rem, 1.5rem + 3.9vw, 5.25rem)"
     fontWeight: 700
-    lineHeight: 1.25
+    lineHeight: 0.92
     letterSpacing: "-0.01em"
-  role:
-    fontFamily: "Archivo, Archivo Fallback, Arial, sans-serif"
-    fontSize: "1.4375rem"
-    fontWeight: 400
-    lineHeight: 1.3
+  headline:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "clamp(2.75rem, 1.6rem + 3vw, 4.5rem)"
+    fontWeight: 700
+    lineHeight: 0.95
     letterSpacing: "-0.005em"
-  value:
-    fontFamily: "Archivo, Archivo Fallback, Arial, sans-serif"
-    fontSize: "1.1875rem"
+  title:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "clamp(2rem, 1.45rem + 1.6vw, 2.875rem)"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.005em"
+  role:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "clamp(1.25rem, 1.05rem + .6vw, 1.625rem)"
     fontWeight: 600
-    lineHeight: 1.4
-    fontFeature: "tnum"
+    lineHeight: 1.25
+    letterSpacing: "-0.005em"
   lead:
-    fontFamily: "Archivo, Archivo Fallback, Arial, sans-serif"
-    fontSize: "1.1875rem"
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "clamp(1.125rem, 1.05rem + .25vw, 1.25rem)"
     fontWeight: 400
     lineHeight: 1.5
   body:
-    fontFamily: "Archivo, Archivo Fallback, Arial, sans-serif"
-    fontSize: "1rem"
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.6
     fontFeature: "tnum"
-  body-read:
-    fontFamily: "Archivo, Archivo Fallback, Arial, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 400
-    lineHeight: 1.7
   small:
-    fontFamily: "Archivo, Archivo Fallback, Arial, sans-serif"
+    fontFamily: "Barlow, system-ui, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
-    lineHeight: 1.6
-  label:
-    fontFamily: "Archivo, Archivo Fallback, Arial, sans-serif"
-    fontSize: "0.8125rem"
+    lineHeight: 1.5
+  plate-label:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "0.9375rem"
     fontWeight: 600
-    letterSpacing: "0.08em"
+    lineHeight: 1.15
+    letterSpacing: "0.06em"
+  button:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "0.04em"
+  wordmark:
+    fontFamily: "Courier New, Courier, monospace"
+    fontSize: "1.25rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.01em"
 rounded:
-  control: "6px"
-  panel: "10px"
-  full: "50%"
+  item: "0.125rem"
+  plate: "0.1875rem"
+  slot: "0.25rem"
+  lamp: "50%"
 spacing:
-  hair: "4px"
-  tight: "8px"
-  row-gap: "12px"
-  base: "16px"
-  gutter-phone: "20px"
-  gutter: "24px"
-  page-tablet: "32px"
-  page: "48px"
+  page-x: "clamp(1.25rem, 3vw, 2.5rem)"
+  gap: "clamp(2rem, 4vw, 4rem)"
+  section: "clamp(4.5rem, 8vw, 7.5rem)"
+  slot-rim: "0.375rem"
+  panel-margin: "1rem"
+  max: "90rem"
 components:
-  button-primary:
-    backgroundColor: "{colors.signal}"
-    textColor: "{colors.signal-ink}"
-    rounded: "{rounded.control}"
-    padding: "10px 18px"
-    height: "44px"
-  button-primary-hover:
-    backgroundColor: "{colors.signal-hover}"
-  button-secondary:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.control}"
-    padding: "10px 18px"
-    height: "44px"
-  button-quiet:
-    textColor: "{colors.text-muted}"
-    rounded: "{rounded.control}"
-    padding: "6px 12px"
-    height: "40px"
-  panel:
-    backgroundColor: "{colors.panel}"
-    rounded: "{rounded.panel}"
-    padding: "{spacing.gutter}"
-  panel-title:
-    textColor: "{colors.text-muted}"
-    typography: "{typography.label}"
-  rail-item:
-    textColor: "{colors.text-muted}"
-    rounded: "{rounded.control}"
-    padding: "6px 10px"
-    height: "40px"
-  rail-item-active:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.text}"
-  input-match:
-    backgroundColor: "{colors.sunken}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.control}"
-    padding: "14px 16px"
-  kit-tab-selected:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.text}"
-    height: "60px"
-  lamp:
-    backgroundColor: "{colors.signal}"
-    rounded: "{rounded.full}"
-    size: "10px"
+  button-go:
+    backgroundColor: "{colors.go}"
+    textColor: "{colors.go-ink}"
+    typography: "{typography.button}"
+    rounded: "{rounded.plate}"
+    padding: "0 1.5rem"
+    height: "3.25rem"
+  button-go-hover:
+    backgroundColor: "{colors.go-hover}"
+  button-plate:
+    backgroundColor: "{colors.plate}"
+    textColor: "{colors.plate-ink}"
+    typography: "{typography.button}"
+    rounded: "{rounded.plate}"
+    padding: "0 1.5rem"
+    height: "3.25rem"
+  button-line:
+    textColor: "{colors.ink}"
+    typography: "{typography.button}"
+    rounded: "{rounded.plate}"
+    padding: "0 1.5rem"
+    height: "3.25rem"
+  station-sign:
+    backgroundColor: "{colors.plate}"
+    textColor: "{colors.plate-ink}"
+    rounded: "{rounded.plate}"
+    padding: "0.5rem 1.75rem 0.5rem 2rem"
+    height: "3.75rem"
+  name-plate:
+    backgroundColor: "{colors.plate}"
+    textColor: "{colors.plate-ink}"
+    typography: "{typography.plate-label}"
+    padding: "0.4375rem 0.75rem 0.375rem"
+    height: "2.125rem"
+  zone-plate:
+    backgroundColor: "{colors.plate}"
+    textColor: "{colors.plate-ink}"
+    rounded: "{rounded.plate}"
+    padding: "0.5rem 1rem 0.4375rem"
+  hang-tag:
+    backgroundColor: "{colors.go}"
+    textColor: "{colors.go-ink}"
+    padding: "0.5625rem 1.125rem 0.5625rem 2.625rem"
+  nameplate:
+    backgroundColor: "{colors.plate}"
+    textColor: "{colors.plate-ink}"
+    rounded: "{rounded.slot}"
+    padding: "1.75rem 2rem"
+  sheet:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+    padding: "clamp(1.5rem, 3.2vw, 3rem)"
+  evidence-plate:
+    backgroundColor: "{colors.plate}"
+    textColor: "{colors.plate-ink}"
+    rounded: "{rounded.plate}"
+    padding: "0.75rem 1rem 0.75rem 1.125rem"
+    height: "3.5rem"
+  match-input:
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.item}"
+    padding: "0.875rem 1rem"
+    height: "10rem"
+  footer-plate:
+    backgroundColor: "{colors.plate}"
+    textColor: "{colors.plate-ink-muted}"
+    typography: "{typography.plate-label}"
+    rounded: "{rounded.plate}"
+    padding: "1rem 1.5rem"
 ---
 
 # Design System: bansemir.net
 
 ## Overview
 
-**Creative North Star: "The Leitstand"**
+**Creative North Star: "The Werkzeugwand"**
 
-The static site (landing pages, case study, legal pages) is a calm production control room for one consultant. Persistent panels report status, fit and evidence the way a high-performance HMI reports a plant: a graphite ground, panels one tonal step up, hairline seams between them, and a single signal colour that lights only when something is ready, matched or the primary action. Nothing decorates; every surface is an instrument or a readout.
+The site is a 5S shadow board for one consultant's workstation. A light-grey powder-coated perforated board carries everything: the person with name, role and availability, and the SAP Accelerator Toolkit with each of its applications hung on a painted near-black silhouette under its own black label plate. A visitor sees in one look who this is, what he does, which tools he brings and what to take next. On the start page each tool hangs as a use plate (the question it answers, then input → result); taking a tool off the wall is the signature interaction: on hover or focus the item lifts off its silhouette, and on the toolkit page the chosen tool leaves a bare painted place behind while the stage beside the wall shows what it does.
 
-Density is that of an operator console, not a brochure: a fixed left rail for navigation, a working column of stacked panels, and a sticky status column on the right that keeps availability and the next step in view. Lists are rows with label and value, not cards. The light "day shift" theme mirrors every role on a pale ground and changes nothing structural. Dark ("graphite") is the default; light applies only when the visitor chooses it with the toggle.
+The world is a workshop, not an office. Material honesty rules every surface: the board is perforated, labels are engraved black plates in condensed caps, the toolkit area is marked off with signal-yellow floor tape, availability hangs as a green tag with a punched hole, reading text sits on smooth board panels or on paper sheets clipped to the wall. It rejects the CV page (portrait hero, stat band, card rows), the SaaS toolkit landing, the corporate SAP look, agency marketing, developer costume (terminal, monospace, syntax colours) and the dark dashboard of the previous Leitstand system.
 
-The world is translated from a dark-first developer-console canon by materials only. It rejects the developer costume (monospace, terminal chrome, syntax colours), the corporate SAP look, startup or agency marketing, and the CV template with portrait hero, stat band and card rows. The SAPUI5 profile app under `/app/` deliberately keeps SAP's `sap_horizon` theme and sits outside this system.
+Scope: the static pages only (start, profile with Profil-Abgleich, toolkit, case study, legal; DE and EN from shared templates in `templates/` and the legal templates). The SAPUI5 app under `/app/` keeps `sap_horizon` and is outside this system. All styling lives in `assets/site.css`; theme switching in `assets/theme-init.js` and `assets/landing.js`.
 
 **Key Characteristics:**
-- Graphite ground, panels one step lighter, 1px seams instead of shadows.
-- Grayscale everywhere; one signal green for ready / matched / primary action only.
-- Archivo for everything, tabular figures for every number, no monospace.
-- Small uppercase tracked headings name each panel; they are the headings, not kickers.
-- Flat status lamps (dot, ring, dash) as the only status iconography.
-- Three-column shell (rail, work, status) that collapses to one column with a sticky phone action bar.
+- Light-grey perforated board (day shift) by default, anthracite board (night shift) on system dark or toggle, same roles in both.
+- One job per colour: board grey is ground, black plates label and carry secondary actions, yellow tape marks only the toolkit zone, green means only "available" and "book".
+- One label voice: Barlow Condensed caps on every plate, nav entry, status and section title; Barlow for reading.
+- Items sit on painted silhouettes and lift off them; nothing else moves on its own.
+- Square corners with only slight softening (2 to 4 px); rivets only on the station sign.
 
 ## Colors
 
-A cool graphite grayscale with one restrained signal green; the day-shift palette restates the same roles on light grey.
+A workshop palette: a matte grey board, near-black engraved plates, and exactly two signal colours that each mean one thing.
 
 ### Primary
-- **Signal Green** (`signal`; day shift `day-signal`): the one chromatic colour. Fills the primary button ("Verfügbarkeit prüfen"), the availability lamp, the "armed" lamp of the matching instrument, hit lamps in match results, and (as `signal-soft`) the faint wash behind a matched row. Its hover step (`signal-hover`) brightens in graphite and deepens in day shift. Text on it uses `signal-ink`.
+- **Board Grey** (#cbd0cc, RAL 7035 family): the page ground everywhere, with a 28 px square-hole grid (6 px holes in #a9aea9) as a fixed background. Also the colour of the smooth panels that sit under body copy.
+- **Plate Black** (#171817): station sign, name plates, zone plate, stage title, nameplate, evidence plates, footer plate, phone action bar, painted silhouettes behind every slot, and the secondary `btn-plate` action.
+
+### Secondary
+- **Signal Green** (#17804d, hover #116a3f, ink #ffffff): only for availability and booking. The hang tag, the "Verfügbarkeit prüfen" button, the sign CTA, the action bar's lamp and button, hit lamps and the 9 % tint behind matched rows in the Profil-Abgleich.
+- **Signal Yellow Tape** (#f2b705, night #e2a904): only as the 12 px (8 px on phones) border around the toolkit zone on the start page and the bench on the toolkit page.
 
 ### Neutral
-- **Graphite Ground** (`ground` / `day-ground`): page background behind all panels.
-- **Panel Graphite** (`panel` / `day-panel`): panels, the rail, the status column, the phone action bar, figure frames.
-- **Raised Graphite** (`raised` / `day-raised`): secondary buttons, hover rows, the active rail item and the selected toolkit tab. One step above panel, used for interaction state rather than for structure.
-- **Sunken Graphite** (`sunken` / `day-sunken`): video and screenshot wells. The text field of the matching instrument sits on sunken in graphite and on white panel in day shift.
-- **Seam** (`seam` / `day-seam`): every 1px divider: panel borders, row rules, column dividers, grid cells.
-- **Strong Seam** (`seam-strong` / `day-seam-strong`): control borders, hairline rings around media, link underlines, the scrollbar thumb.
-- **Instrument Text** (`text` / `day-text`): body text, values, focus outline.
-- **Muted Readout** (`text-muted` / `day-text-muted`): labels, panel titles, captions, hints, inactive navigation, the empty part of skill meters.
-- **Selection Grey** (`selection` / `day-selection`): text selection, neutral by design.
+- **Ink** (#151615): headings and body text on board and sheet; also the focus ring and the outline of `btn-line`.
+- **Ink Muted** (#3f423e): leads, role line, secondary reading text.
+- **Ink Quiet** (#4a4e49): fact labels, notes, legends, captions, zone meta.
+- **Plate Ink** (#f2f2ec) and **Plate Ink Muted** (#b4b7af): text on plates; muted for inactive nav, plate labels in evidence rows and the footer.
+- **Plate Seam** (rgba(242,242,236,.14)): hairlines inside plates, the theme toggle outline and the dashed outline of an empty slot.
+- **Rivet** (#5c5f5a): the two rivets on the station sign.
+- **Rule** (rgba(21,22,21,.18)): hairline dividers on board and sheet.
+- **Sheet Paper** (#f1f3f1, edge #aab0ab): paper sheets for Kurzprofil, Profil-Abgleich, Hintergrund essays, case study and legal text.
+- **Field** (#ffffff): the Abgleich textarea.
+
+Night shift swaps values, never roles: board #2c3033 with holes #1a1d1f, plate #111213, plate ink #ecece6 / #a8aba4, ink #ecece6 / #cfd2cb / #a9ada6, sheet #383d40 with edge #4c5255, field #26292c, rivet #45494c, go-hover #1b9159. Signal green stays #17804d.
 
 ### Named Rules
-**The Signal Only Rule.** Green means "ready", "matched" or "the primary action", nothing else. Links, focus rings, selection, hover, active navigation and selected tabs are all neutral grey. If an element is green and is not one of those three states, it is wrong.
+**The One Job per Colour Rule.** Every colour has exactly one job. Green appears only where something is available or bookable; yellow appears only as the tape around the toolkit; black is label and secondary action; grey is ground. A green link that is not a booking or a yellow highlight outside the toolkit zone breaks the system.
 
-**The Day Shift Mirror Rule.** The light theme redefines the same custom properties and adds no new role, colour or component. Every new token needs both a graphite and a day-shift value.
+**The Same Roles at Night Rule.** The night shift is the same wall in anthracite. Add a token to both `:root` and `[data-theme="dark"]` or to neither; never give the night shift a component or colour role the day shift lacks.
 
 ## Typography
 
-**Display Font:** Archivo (with a metric-matched Arial fallback, then Arial, sans-serif)
-**Body Font:** Archivo
-**Label/Mono Font:** none; labels are Archivo, and there is no monospace face anywhere.
+**Label Font:** Barlow Condensed (600, 700), fallback "Arial Narrow", sans-serif. The engraved voice of the wall: plates, nav, name, status, buttons, section titles.
 
-**Character:** One grotesque across all roles, self-hosted as a variable font (weights 100 to 900, latin and latin-ext subsets, OFL). Hierarchy comes from weight (400 / 600 / 700 / 800) and size, not from a second family; the extra-bold display weight gives the name plate its industrial bluntness.
+**Wordmark Font:** "Courier New" bold, fallback Courier, monospace (user decision 2026-12-12: the wordmark "bansemir.net" in the sign is set like code; 1.25rem, 1.0625rem on phones; terminal green #33ff33 for "bansemir", dimmed #2aae2a for ".net", on the black sign plate in both shifts. The wordmark text sits at 50 % alpha so it only glows through the plate and comes up to full strength on hover and keyboard focus; its ">_" prompt is painted in rivet grey like the rivet before it and stays that way. Terminal green belongs to the wordmark only and never signals status or action; that stays with signal green). System font, not self-hosted; the only monospace on the static pages.
+**Text Font:** Barlow (400, 600, 700), fallback system-ui, sans-serif. Reading text, role line, leads, facts values.
+
+Both are self-hosted from `assets/fonts/` (latin and latin-ext subsets, OFL). Body text uses tabular numerals throughout (`font-variant-numeric: tabular-nums`); headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
 
 ### Hierarchy
-- **Display** (800, fluid 40 to 68px, line-height 1, tight tracking): the consultant's name on the landing page, nowhere else.
-- **Headline** (800, fluid 34 to 52px, line-height 1.05): the page title of reading pages (case study). Legal pages use a slightly smaller variant of the same treatment.
-- **Title** (700, 23px, line-height 1.25): chapter headings, toolkit app names, the status state ("Verfügbar ab sofort").
-- **Role** (400, 23px, muted): the role line under the name; same size as Title but regular weight and muted, so it reads as a subtitle.
-- **Value** (600, 19px, line-height 1.4): readout values in label/value rows and profile row headings.
-- **Lead** (400, 19px, line-height 1.5, max 62ch): the opening paragraph of a panel.
-- **Body** (400, 16px, line-height 1.6): default text; profile paragraphs cap at 68ch.
-- **Body Read** (400, 17px, line-height 1.7): running text in case-study chapters, max 44rem column.
-- **Small** (400, 15px): row labels, hints, captions, rail navigation, footer.
-- **Label** (600, 13px, 0.08em tracking, uppercase): panel titles, status-column titles, the rail group title, contact link-group titles.
+- **Name** (Barlow Condensed 700, clamp(3rem, 1.5rem + 3.9vw, 5.25rem), line-height .92, -0.01em): the person's name on the start page only.
+- **Headline** (Barlow Condensed 700, clamp(2.75rem, 1.6rem + 3vw, 4.5rem), .95 to .98): page titles on subpages (toolkit, case study, legal, profile name).
+- **Title** (Barlow Condensed 700, clamp(2rem, 1.45rem + 1.6vw, 2.875rem), 1): section titles (Kurzprofil, Belege, Kontakt, Abgleich, Hintergrund). Case-study and legal chapter heads run smaller (clamp(1.625rem, 1.3rem + 1vw, 2.125rem), 1.1).
+- **Role** (Barlow 600, clamp(1.25rem, 1.05rem + .6vw, 1.625rem), 1.25): role and role line under the name.
+- **Lead** (Barlow 400, clamp(1.125rem, 1.05rem + .25vw, 1.25rem), 1.5, max 36 to 60ch): hook and section leads.
+- **Body** (Barlow 400, 1.0625rem, 1.6; 1.7 on reading sheets, measure about 33em to 66ch).
+- **Small** (Barlow, .9375rem, 1.5): notes, captions, legends, TOC.
+- **Plate Label** (Barlow Condensed 600, .9375rem / .875rem on phones, uppercase, 0.06em): name plates, fact labels, form labels, footer. Buttons and the zone plate use 700 at 1.25rem and clamp(1.25rem, 1rem + .7vw, 1.625rem).
 
 ### Named Rules
-**The Tabular Everything Rule.** `font-variant-numeric: tabular-nums` is set on the body, so every figure (years, counts, rule numbers, lines of code) aligns like a readout. Never switch to a monospace face to get alignment.
-
-**The Heading Is the Label Rule.** The uppercase tracked Label style is reserved for elements that are themselves the heading of a panel, column block or group. It never sits as a kicker or eyebrow above another heading.
+**The One Label Voice Rule.** Everything that names something (a plate, a nav entry, a status, a button, a section) speaks in Barlow Condensed; everything that explains speaks in Barlow. No third family, no monospace, no italic display.
 
 ## Layout
 
-The shell is a CSS grid of a fixed rail (15.5rem) and a working area. On the landing page the working area is itself a grid: content column plus a status column (21rem, 18.5rem below 80rem) whose inner block is sticky and scrolls independently. Reading pages use the same rail and the same right-hand column as an aside, or a single column for legal text.
+A 90rem (`--max`) wall with page padding clamp(1.25rem, 3vw, 2.5rem), column gap clamp(2rem, 4vw, 4rem) and section rhythm clamp(4.5rem, 8vw, 7.5rem). The sticky station sign sits .75rem below the top edge on its own strip of board; `scroll-padding-top` is 6.5rem.
 
-Panels stack in the content column with a 1.25rem gap. Inside a panel the horizontal gutter is 1.5rem (1.25rem on phones); headers are at least 3rem tall. Rows use a two-column label/value grid (11rem label column, 14rem in the profile panel). Prose measures are capped: 62ch for leads and toolkit detail, 68ch for essays, profile text and the intro prose under a panel lead (toolkit), 44rem for chapters and legal text. Page padding is 3rem on desktop, 2rem below 80rem and 1.25rem on phones.
+- **Start, first viewport:** two columns (minmax(0, 33rem) person and facts | toolkit zone) filling `100svh - 4.5rem`. The start wall is a 6-column grid: MII → DM spans 3 columns and 2 rows, the next two span 3 columns, the remaining six span 2.
+- **Toolkit bench:** a taped zone holding a 2-column wall (first tool spans both, 16:7.5) beside a sticky stage (top 6.25rem) in a minmax(0, 25rem) | 1fr grid.
+- **Reading pages:** a 47rem sheet beside a 21rem sticky aside with TOC; legal pages use the single column.
+- **Breakpoints:** tablet at 70rem (columns stack, the start wall moves below the person, the toolkit wall goes to 4 columns, stage and TOC become static, the TOC hides); phone at 48rem (sign wraps with nav on its own row, sign CTA hides, start wall rehangs in 2 columns with the first tool spanning both, buttons wrap, the green action bar appears).
 
-Breakpoints:
-- **Below 80rem:** narrower status column and page padding.
-- **Below 68rem:** the status column drops under the name plate as a bordered panel with its two blocks side by side; the toolkit list becomes a two-column grid above the detail.
-- **Below 56rem (phone):** the rail becomes a slim top bar holding only wordmark, language and theme; every grid collapses to one column; a fixed bottom action bar (status lamp and actions) slides in after the visitor scrolls past the status block, with safe-area padding.
+### Named Rules
+**The No Text over Holes Rule.** Body copy never sits on the perforation. Reading text sits either on a smooth board panel (board colour plus a 1rem board-coloured spread `box-shadow` that blanks the holes) or on a paper sheet.
 
-The spacing rhythm is quarter-rem based: 4, 8, 12, 16, 20, 24, 32, 48px, with 1.5rem as the dominant inner gutter.
+**The Whole Wall Rule.** The wall stays one object at every size: it rehangs into fewer columns but keeps its order (MII → DM first and largest) and never becomes a carousel or a list of cards.
 
 ## Elevation & Depth
 
-The system is flat. Depth is tonal: ground, then panel, then raised, each one step lighter in graphite (and the reverse logic in day shift, where panels are white on grey). Every edge is a 1px seam. The only box-shadows are zero-blur hairline rings that draw a seam where a border would disturb layout: around media, the portrait, the active rail item, the selected toolkit thumbnail and the ring lamp.
+The wall is flat. Depth comes from the object metaphor (painted silhouettes behind items, plates on board, sheets with a 1 px edge), not from shadows. A single ambient shadow exists, and only while an item is lifted.
 
 ### Shadow Vocabulary
-- **Seam ring** (`box-shadow: 0 0 0 .0625rem var(--seam-strong)`): outline around screenshots, demo videos, toolkit thumbnails and the portrait.
-- **Inset seam** (`box-shadow: inset 0 0 0 .0625rem var(--seam-strong)`): the active rail item.
-- **Selection ring** (`box-shadow: 0 0 0 .125rem var(--text-muted)`): the thumbnail of the selected toolkit tab.
-- **Focus field ring** (`box-shadow: 0 0 0 .0625rem var(--text)`): paired with a text-coloured border on the focused match input.
+- **Lift** (`0 .875rem 1.5rem -.5rem rgba(0,0,0,.45)`): a use plate or screenshot lifted off its silhouette on hover or focus, together with `translate(-.375rem, -.5rem)`.
+- **Sheet edge** (`0 0 0 .0625rem var(--sheet-edge)`): the 1 px edge of paper sheets and case-study screenshots.
+- **Panel blank** (`0 0 0 1rem var(--board)`): not a shadow but a board-coloured spread that hides holes around text panels.
+- **Tag hole** (`inset 0 0 0 .125rem rgba(0,0,0,.28)`): the punched hole in the hang tag.
 
 ### Named Rules
-**The Seam Not Shadow Rule.** No blurred, offset or glowing shadow anywhere. If something needs to stand apart, give it the next tonal step and a 1px seam.
+**The Lift Is the Only Shadow Rule.** Shadows describe one event, an item lifted off the wall. Static elements get no drop shadow; plates and sheets sit flush.
+
+**The Mechanical Motion Rule.** Motion is short and mechanical: transform-based lifts of about 160 ms on `cubic-bezier(.2,.7,.2,1)`, button press 1 px down, a 280 to 320 ms row/panel entry, the action bar sliding up in 250 ms. Nothing animates on its own; `prefers-reduced-motion` reduces every transition to near zero and cancels the lift transform.
 
 ## Shapes
 
-Two radii carry the whole system: 6px for controls (buttons, inputs, rail items, the wordmark plate, video wells) and 10px for panels and figure frames. Circles are reserved for the portrait and the status lamps. Small inline marks (skill meters, rule badges, thumbnails) use 3 to 4px. Dividers are always straight 1px seams; there are no angled, clipped or decorative silhouettes. Icons are 24px-grid line icons drawn at 1.75 stroke with round caps, inline SVG sprites sized to 1.125em of the surrounding text.
+Square, workshop-cut forms with barely softened corners: 2 px (`.125rem`) on screenshots and inputs, 3 px (`.1875rem`) on plates and buttons, 4 px (`.25rem`) on silhouettes and the nameplate. Round shapes are reserved for physical parts: rivets, lamps and the tag hole. The hang tag is the one cut shape, with a pointed left end (`clip-path` polygon) and a punched hole. Borders are structural: 12 px tape around the toolkit zone, a 3 px inset outline on `btn-line`, a 2 px underline under the nameplate title, 1 px rules elsewhere. Icons come from an inline SVG sprite stroked at 2 with square caps and miter joins.
 
 ### Named Rules
-**The Flat Lamp Rule.** Status is shown by a 10px flat lamp: filled green dot for on / hit, green ring for partial (basic level), short grey dash for off / no hit. No glow, no pulse, no other status icon.
+**The Rivets Stay on the Sign Rule.** Rivets appear on the station sign and nowhere else. Plates, tags and panels carry no fixings.
 
 ## Components
 
 ### Buttons
-Solid, compact and quiet; one green button per view.
-- **Shape:** control radius (6px), minimum height 44px, 1px border, weight 600.
-- **Primary:** signal fill with signal-ink text, used for the booking action only (status column, contact panel, phone action bar). Hover moves to signal-hover.
-- **Secondary:** raised fill, strong-seam border, text colour (email, running the match; the demo play button follows the same recipe on a panel fill). Hover lifts the border to text-muted.
-- **Quiet:** transparent, muted small text, border appears on hover; for tertiary tool actions such as loading an example requirement.
-- **Icon button:** 44px square, seam border, used for the theme toggle; hidden until the theme script has run.
-- **Transitions:** background and border colour, 150ms ease-out.
+Engraved plates you press. Barlow Condensed 700 uppercase, 1.25rem, 0.04em tracking, min-height 3.25rem, padding 0 1.5rem, 3 px corners; press moves 1 px down.
+- **Go** (`btn-go`): green with white ink, hover #116a3f. Only for booking ("Verfügbarkeit prüfen").
+- **Plate** (`btn-plate`): black with plate ink, hover mixes 18 % board in. Secondary actions such as "Demos ansehen" and "Testzugang anfragen" on the toolkit page.
+- **Line** (`btn-line`): transparent with a 3 px inset ink outline, hover 8 % ink tint. E-mail and trial requests; on black plates it switches to plate ink.
+- **Quiet** (`btn-quiet`) and **arrow link** (`link-arrow`): underlined or arrowed label text, the arrow nudges .25rem on hover.
 
-### Panels
-- **Corner Style:** panel radius (10px).
-- **Background:** panel on ground, 1px seam border, no shadow.
-- **Header:** a strip with the uppercase Label-style title on the left and optional muted meta (often with a lamp) on the right, separated by a seam.
-- **Internal Padding:** 1.5rem (1.25rem on phones); optional footer note strip with a muted icon.
-- **Rows:** label/value readout rows divided by seams; on phones label stacks above value.
+### Station Sign (signature)
+The sticky header: a black plate (min-height 3.75rem) with one rivet at each end, a ">_" terminal prompt in front of the wordmark, wordmark "bansemir.net" (".net" dimmed), nav in condensed caps (current page underlined with a 3 px bar), DE/EN switch, a square theme toggle with a seam outline, and a smaller green booking CTA. On pages with their own booking action (`data-cta="page"`) the sign CTA stays hidden until that action scrolls out of view. On phones the sign is static and the nav wraps to a second row.
 
-### Inputs / Fields
-- **Style:** the matching instrument's textarea: field background (sunken in graphite, white in day shift), strong-seam border, control radius, min-height 9.5rem, vertical resize.
-- **Focus:** the border turns text-coloured and a matching 1px ring doubles it; no green.
+### Painted Slot and Lifting Item (signature)
+Every item hangs on a painted silhouette: a plate-black shape extending .375rem around it. Tool slots carry their black name plate on top (condensed caps, centred, balanced), the silhouette continues below it around the item; the plate sits above the item, so a lifted item slides under it. On the start page the item is a **use plate** on sheet colour: the question the tool answers (Barlow 600; 1.375rem bold in the large first slot, .9375rem elsewhere, 1rem on phones), then the flow in condensed caps (.75rem): the **input** as a hollow field (1.5 px ink outline on sheet colour), an arrow, the **results** as solid plate-black chips, one per result. Shape carries the meaning, no "Input/Output" labels (screen readers get hidden "Eingabe:" / "Ergebnis:"). The plate is a size container: below 17rem the arrow points down beside the input and the result chips wrap underneath, from 17rem input, arrow (right) and results sit in one row. In the large first slot the results branch off a 2 px ink line, each tick ending in an arrowhead at its chip. Texts come from `toolkit.<id>.question|input|output` in the i18n bundles. The toolkit page wall uses the same use plates (shared partial `templates/partials/tool-use.html`); its first slot spans two columns (and two rows at tablet width) and the demo screenshots appear only on the stage. Hover or focus lifts the item up-left with the lift shadow. On the toolkit page a selected tool (`aria-selected="true"`) leaves its place entirely: the item disappears and a dashed seam outline, labelled "Ausgewählt" / "Selected" in condensed caps, marks the empty silhouette below its plate. The portrait uses the same slot.
 
-### Navigation
-- **Rail:** wordmark with a bordered monogram plate, section links with line icons in muted small text, a group title in Label style for secondary destinations, and a footer with the language switch (current language bold, other a link) and the theme toggle. Hover and the scroll-spied active item use the raised fill; the active item adds an inset seam ring. No green.
-- **Phone:** the rail becomes a top bar without section links; the bottom action bar takes over the primary path.
-- **Links in text:** inherit text colour with a 1px strong-seam underline at 0.25em offset; hover thickens it to 2px and turns it muted grey.
-- **Focus:** a 2px outline in the text colour with 3px offset, on every focusable element.
+### Toolkit Zone (signature)
+A field bordered by 12 px of yellow tape, with a black zone plate overlapping the top edge ("SAP Accelerator Toolkit" plus the application count in muted smaller caps). Holds the wall, a foot row with actions and right-aligned zone meta in condensed caps.
 
-### Status Column (signature)
-The persistent right column of the landing page. Block one: Label-style title, the status state at Title size with a green lamp, a muted sub-line indented to the text, a fact list of label/value pairs, stacked primary and secondary buttons and a muted hint. Block two: an evidence list where each row is a full-width link with label, bold value and a muted direction icon (arrow, down-arrow or external). It is sticky on desktop and becomes an inline bordered panel below 68rem.
+### The Wall
+Start page: MII → DM large, two mid, six small in a 6-column grid. Toolkit page: two columns, first tool spanning both. On phones, two columns with the first spanning both.
 
-### Matching Instrument (signature)
-The "Profil-Abgleich" panel. At rest its header meta shows a grey dash lamp, which switches to a green lamp with a count of loaded rules once the data is armed. Results render as rows: requirement, lamp, and evidence in muted small text with bold matched terms and an outlined rule badge. Matched rows get the signal-soft wash. Skill level is drawn as a 48px grey meter filled to 25 / 50 / 75 / 100%. New rows reveal top-down with a clip-path wipe (320ms, cubic-bezier(.22,1,.36,1)).
+### Stage Panel
+Beside the toolkit wall: the selected tool's black title plate, a lead, the demo video on its own painted silhouette with a centred "Demo abspielen" play plate (scales to 1.04 on hover), function and benefit in a two-column fact list, and a trial-request `btn-line`.
 
-### Toolkit Tablist (signature)
-A list/detail instrument: on the left, tabs with a 16:10 thumbnail and app name; on the right, the selected app's title, lead, demo and fact list. The selected tab takes the raised fill and a 2px muted ring on its thumbnail (not green). Arrow keys, Home and End move selection. Demo videos start as a poster with a centred secondary-style play button; the poster swaps between graphite and day-shift captures with the theme. Below the tablist, essays are disclosure rows whose chevron rotates and whose height animates where `::details-content` is supported.
+### Nameplate (Steckbrief)
+A black data plate (padding 1.75rem 2rem, 4 px corners): condensed uppercase title underlined 2 px in plate ink, then label/value rows divided by seam hairlines. Used for the Steckbrief on the start page (rail, label above value; two columns at tablet width), the profile facts, the toolkit specification and the case study figures.
 
-### Readouts
-A two-column grid of label/value cells divided by seams (toolkit figures), one column on phones. Values are bold tabular figures.
+### Hang Tag (status)
+A green tag with a pointed left end and a punched hole showing the board: "Verfügbar ab sofort" in condensed caps plus "Stand <Monat Jahr>" in Barlow 600. Appears in the contact section of the start page and on the profile status card (removed from the start hero on 2026-12-12: the contact section carries it).
+
+### Sheet
+Paper (#f1f3f1) with a 1 px edge and padding clamp(1.5rem, 3.2vw, 3rem). Carries Kurzprofil, the Profil-Abgleich, the Hintergrund essays (details/summary accordion with a rotating chevron, all closed by default), the case study and legal text. Layout system (2026-12-11, layout pass with unchanged look): every page sits on one grid, `.frame`: three equal tracks with `column-gap: var(--gap)` inside `max-width: 90rem`; `.main` spans tracks 1–2, `.rail` is track 3, so every right-hand column starts on the same line on every page; frames stack below 60rem, finer reflows sit at 70rem and 48rem. Rows of text get one smooth board-colour band across the content width (`.panel-row::before`, perforation stays in the margins and between rows); stacked rail blocks keep a 1rem halo and a 2rem gap so their halos merge. Rails hold status and actions (tag stretched to rail width, stacked buttons), facts and evidence; tops of main and rail align. Page order decided with the user (2026-12-11): the start page runs a centred hero row across the full width (portrait and name lockup centred with left-aligned name block, hook centred below; on phones portrait, name and hook all centred; portrait, name, role and hook only; booking lives in the station sign, which shows its green button permanently on the start page, and in the contact section), then a second row with the Kurzprofil sheet in the main tracks and a rail with the black Steckbrief nameplate (same component and same rows as on the profile page: Schwerpunkt, Technologien, Erfahrung, Branchen, Kunden, Einsatz) above the Belege plates; the Kurzprofil sheet stretches to the rail height with its profile link at the bottom, then the toolkit zone across the full width, opened under its plate by a two-line intro on a board band (lead sentence in Barlow 600, then one regular ink-2 line: reproducible without an LLM at runtime, built with Claude Code and Codex) (four columns, MII → DM spanning two by two; three columns at tablet width, one on phones); the toolkit page head (rearranged 2026-12-12 to use the space) carries title, lead, intro text (two text columns on desktop) and the result line in the main tracks, and the Steckbrief nameplate with the Testzugang and Portal buttons stacked in the rail; directly below, still above the wall, the Hintergrund sheet runs across the full width with its title in the left third and the three collapsible essays as an accordion in the right two thirds (stacked on phones); the case study head (title since 2026-12-12 "Ein SAPUI5-Profil in 63 Minuten", the former title "So wurde diese Website gebaut" now sits as an h2 on a board halo directly above the chapter sheet, chapters are h3) pairs lead, result line and SAPUI5 button with a theme-matched screenshot of the SAPUI5 profile (`assets/app-profile-<lang>-<light|dark>.webp`, swapped via `img[data-themed]`) hung on a painted silhouette and linked to `/app/`. Intro first on every page: the page title, lead and intro text sit on the board at the top of each subpage (toolkit intro under its lead, case study head with its result line and the link to the SAPUI5 profile) before any sheet, wall or nameplate; on narrow screens the case study keeps the order head, Kernzahlen, chapters, and its sticky aside carries the SAPUI5 link on desktop.
+
+### Evidence Plates
+Black link plates (min-height 3.5rem): muted condensed label left, value right, arrow or external icon at the end; hover lightens the plate.
+
+### Profil-Abgleich
+A white field with a 2 px ink inset (3 px on focus) for pasted requirements, condensed labels, a legend of lamps (filled green hit, green ring basic, grey dash none), and result rows: requirement, lamp, evidence, with small black rule plates; hit rows get a 9 % green tint. Skill levels show as a 3rem meter bar. New rows enter with the 320 ms row animation.
+
+### Footer Plate and Action Bar
+The footer is a black plate in muted condensed caps with legal and repo links. On phones, after the page's own booking action leaves the viewport, a black action bar slides up from the bottom with a green lamp, the status and a green booking button.
+
+### Focus
+Every focusable element shows a 3 px solid focus ring offset 4 px: ink on board and sheet, plate ink on plates (sign, nameplate, footer). Tools offset their ring 12 px so it clears the silhouette.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep the signal green to ready / matched / primary action, and reserve the green button for the one booking action (the match button itself stays secondary).
-- **Do** separate surfaces with a 1px seam and one tonal step (ground, panel, raised).
-- **Do** use Archivo for every role and rely on the body-wide tabular figures for numbers.
-- **Do** name each panel with its own uppercase Label-style heading in the panel header.
-- **Do** show state with the flat lamp set (dot, ring, dash) and keep it beside readable text.
-- **Do** give every new colour token a graphite and a day-shift value under the same name.
-- **Do** keep all motion on the cubic-bezier(.22,1,.36,1) curve or 150ms ease-out, and let reduced-motion switch it all off.
-- **Do** keep touch targets at least 40px high (44px for buttons and the language switch).
+- **Do** keep green (#17804d) for availability and booking only, and yellow tape (#f2b705) for the toolkit zone only.
+- **Do** name every item, nav entry, status and section in Barlow Condensed caps on a plate or as a title; keep reading text in Barlow.
+- **Do** hang every use plate, screenshot or portrait on a painted plate-black silhouette that extends .375rem beyond it, with a name plate where it is a tool.
+- **Do** put body copy on a smooth board panel or a sheet, never directly on the perforation.
+- **Do** define every colour for both shifts in `:root` and `[data-theme="dark"]` and keep focus rings visible (3 px, ink on board, plate ink on plates).
+- **Do** keep motion to transform lifts around 160 ms on `cubic-bezier(.2,.7,.2,1)` and honour `prefers-reduced-motion`.
+- **Do** keep MII → DM first and largest on the wall.
 
 ### Don't:
-- **Don't** use green for links, focus, selection, hover or active navigation.
-- **Don't** use blurred, offset or glowing shadows, gradients or glass effects.
-- **Don't** introduce monospace, terminal chrome or syntax-highlight colours.
-- **Don't** build portrait heroes, stat bands or rows of cards; use panels with readout rows.
-- **Don't** place an uppercase eyebrow or kicker above a heading.
-- **Don't** add radii beyond 6px for controls and 10px for panels.
-- **Don't** apply this system to the SAPUI5 app under `/app/`; it stays on `sap_horizon`.
+- **Don't** use green for links, icons, decoration or success states unrelated to availability or booking, and don't use yellow outside the toolkit tape.
+- **Don't** add rivets to anything but the station sign.
+- **Don't** add static drop shadows, gradients, glass or glows; the lift shadow belongs to lifted items only.
+- **Don't** introduce monospace (the Courier New wordmark is the single exception), terminal styling, syntax colours, SAP Fiori styling or another typeface on the static pages.
+- **Don't** add small uppercase kicker lines above headings; condensed caps belong on plates and labels, not as decoration over titles.
+- **Don't** rebuild the wall as a card grid, carousel or stat band, and don't use corner radii larger than 4 px outside rivets, lamps and the tag hole.

@@ -5,52 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Datenschutzerklärung — {{NAME}}</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="color-scheme" content="dark light">
-<script src="/assets/theme-init.js"></script>
-<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
+<!--#include head-->
 </head>
-<body>
+<body class="page-read">
 
-<svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></symbol>
-  <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></symbol>
-  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></symbol>
-  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/></symbol>
-  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
-  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-</svg>
+<!--#include sprite-->
+<!--#include sign-->
 
-<a href="#main-content" class="skip-link">Zum Inhalt springen</a>
-
-<div class="shell">
-  <nav class="rail" aria-label="Seitennavigation">
-    <a class="wordmark" href="/de/"><span class="wordmark-mark" aria-hidden="true">CB</span>{{DOMAIN}}</a>
-    <div class="rail-group">
-      <p class="rail-title">Rechtliches</p>
-      <div class="rail-nav">
-        <a href="/legal/impressum.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>Impressum</a>
-        <a href="/legal/datenschutz.html" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>Datenschutz</a>
-      </div>
-    </div>
-    <div class="rail-group">
-      <p class="rail-title">Weiter</p>
-      <div class="rail-nav">
-        <a href="/de/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-home"/></svg>Startseite</a>
-        <a href="/app/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-window"/></svg>SAPUI5-Profil</a>
-        <a href="/case-study/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>Case Study</a>
-      </div>
-    </div>
-    <div class="rail-foot">
-      <span class="lang-switch"><strong>DE</strong></span>
-      <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="Design wechseln" title="Design wechseln"><svg class="icon i-moon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><svg class="icon i-sun" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg></button>
-    </div>
-  </nav>
-
-  <main class="read read--single" id="main-content">
-    <article class="read-main legal">
+<main id="main-content" class="read read-single">
+    <article class="sheet read-sheet legal">
   <h1>Datenschutzerklärung</h1>
   <p class="subtitle">Stand: März 2026</p>
 
@@ -243,16 +206,9 @@
     werden, diese Datenschutzerklärung anzupassen.
   </p>
     </article>
-  </main>
+</main>
 
-  <footer class="site-foot">
-    <p>&copy; 2026 {{NAME}}</p>
-    <nav class="foot-links" aria-label="Rechtliches">
-      <a href="/legal/impressum.html">Impressum</a>
-      <a href="/legal/datenschutz.html">Datenschutz</a>
-    </nav>
-  </footer>
-</div>
+<!--#include foot-->
 
 <script src="/assets/landing.js"></script>
 </body>

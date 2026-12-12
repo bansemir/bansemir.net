@@ -107,16 +107,7 @@ var toolkitModel = JSON.parse(
     fs.readFileSync(path.join(root, "app", "webapp", "model", "toolkit.json"), "utf8")
 );
 
-// Die Landing Page hat neun fest ausgeschriebene App-Bloecke. Kommt im Modell
-// eine weitere Anwendung dazu, fiele sie sonst stillschweigend unter den Tisch.
-var TOOLKIT_APP_BLOCKS = 9;
-
 function toolkitReplacements(lang) {
-    if (toolkitModel.tools.length !== TOOLKIT_APP_BLOCKS) {
-        throw new Error("toolkit.json fuehrt " + toolkitModel.tools.length
-            + " Anwendungen, die Landing-Templates haben " + TOOLKIT_APP_BLOCKS
-            + " Bloecke — Templates anpassen.");
-    }
     var i18n = readProperties(path.join("app", "webapp", "i18n",
         lang === "de" ? "i18n_de.properties" : "i18n_en.properties"));
     var out = {};
@@ -169,7 +160,16 @@ function toolkitReplacements(lang) {
         put("app" + i + "Description", "toolkit." + key + ".description");
         put("app" + i + "Function", "toolkit." + key + ".function");
         put("app" + i + "Benefit", "toolkit." + key + ".benefit");
+        put("app" + i + "Question", "toolkit." + key + ".question");
+        put("app" + i + "Input", "toolkit." + key + ".input");
+        put("app" + i + "Output", "toolkit." + key + ".output");
+        // Ergebnisse einzeln, damit die grosse Kachel sie untereinander zeigen kann.
+        out["{{T.app" + i + "OutputList}}"] = i18n["toolkit." + key + ".output"].split(" \u00b7 ").map(function (part) {
+            return '<span class="use-o">' + escapeText(part) + "</span>";
+        }).join(" ");
+        out["{{T.app" + i + "Id}}"] = tool.id;
         out["{{T.app" + i + "Video}}"] = tool.id + "-" + lang;
+        out["{{T.app" + i + "TitleEnc}}"] = encodeURIComponent(i18n["toolkit." + key + ".title"]);
     });
 
     return out;
@@ -211,49 +211,114 @@ function flattenContent(obj) {
     return result;
 }
 
+// --- Seiten ----------------------------------------------------------------
+// Start, Profil und Toolkit sowie die Case Study haben je ein gemeinsames
+// Template fuer DE und EN. Sprachabhaengig sind nur Inhalte und URLs.
+var PAGES = {
+    start: { de: "/de/", en: "/en/" },
+    profile: { de: "/de/profil/", en: "/en/profile/" },
+    toolkit: { de: "/de/toolkit/", en: "/en/toolkit/" },
+    casestudy: { de: "/case-study/", en: "/case-study/en/" },
+    impressum: { de: "/legal/impressum.html" },
+    datenschutz: { de: "/legal/datenschutz.html" }
+};
+
 var templates = [
-    { tpl: "de/index.template.html", content: "content/landing-de.json", lang: "de", toolkit: true },
-    { tpl: "en/index.template.html", content: "content/landing-en.json", lang: "en", toolkit: true },
-    { tpl: "case-study/index.template.html", content: "content/casestudy-de.json", lang: "de" },
-    { tpl: "case-study/en/index.template.html", content: "content/casestudy-en.json", lang: "en" },
-    { tpl: "legal/impressum.template.html", content: null, lang: "de" },
-    { tpl: "legal/datenschutz.template.html", content: null, lang: "de" }
+    { tpl: "templates/start.html", page: "start", lang: "de", out: "de/index.html" },
+    { tpl: "templates/start.html", page: "start", lang: "en", out: "en/index.html" },
+    { tpl: "templates/profile.html", page: "profile", lang: "de", out: "de/profil/index.html" },
+    { tpl: "templates/profile.html", page: "profile", lang: "en", out: "en/profile/index.html" },
+    { tpl: "templates/toolkit.html", page: "toolkit", lang: "de", out: "de/toolkit/index.html" },
+    { tpl: "templates/toolkit.html", page: "toolkit", lang: "en", out: "en/toolkit/index.html" },
+    { tpl: "templates/case-study.html", page: "casestudy", lang: "de", out: "case-study/index.html", content: "content/casestudy-de.json" },
+    { tpl: "templates/case-study.html", page: "casestudy", lang: "en", out: "case-study/en/index.html", content: "content/casestudy-en.json" },
+    { tpl: "legal/impressum.template.html", page: "impressum", lang: "de", out: "legal/impressum.html" },
+    { tpl: "legal/datenschutz.template.html", page: "datenschutz", lang: "de", out: "legal/datenschutz.html" }
 ];
+
+// <!--#include name--> setzt templates/partials/name.html ein.
+function resolveIncludes(html) {
+    return html.replace(/<!--#include ([a-z-]+)-->/g, function (_, name) {
+        return fs.readFileSync(path.join(root, "templates", "partials", name + ".html"), "utf8").replace(/\n$/, "");
+    });
+}
+
+// <!--#each tool-->...<!--/each--> wiederholt den Block fuer jede Anwendung
+// aus toolkit.json; {{T.app#...}} wird zu {{T.app0...}}, {{T.app1...}} usw.
+function expandToolBlocks(html) {
+    return html.replace(/<!--#each tool-->([\s\S]*?)<!--\/each-->/g, function (_, block) {
+        return toolkitModel.tools.map(function (tool, i) {
+            return block.split("{{T.app#").join("{{T.app" + i).split("{{#}}").join(String(i));
+        }).join("");
+    });
+}
+
+function pageReplacements(entry) {
+    var alt = entry.lang === "de" ? "en" : "de";
+    var out = {
+        "{{LANG}}": entry.lang,
+        "{{LANG_LABEL}}": entry.lang.toUpperCase(),
+        "{{LANG_ALT}}": alt,
+        "{{LANG_ALT_LABEL}}": alt.toUpperCase(),
+        "{{OG_LOCALE}}": entry.lang === "de" ? "de_DE" : "en_US",
+        "{{OG_LOCALE_ALT}}": entry.lang === "de" ? "en_US" : "de_DE",
+        "{{URL.self}}": PAGES[entry.page][entry.lang],
+        "{{URL.alt}}": PAGES[entry.page][alt] || PAGES.start[alt],
+        "{{URL.de}}": PAGES[entry.page].de,
+        "{{URL.en}}": PAGES[entry.page].en || PAGES.start.en
+    };
+    Object.keys(PAGES).forEach(function (page) {
+        out["{{URL." + page + "}}"] = PAGES[page][entry.lang] || PAGES[page].de;
+    });
+    return out;
+}
+
+function applyAll(content, replacements) {
+    Object.keys(replacements).forEach(function (key) {
+        content = content.split(key).join(replacements[key]);
+    });
+    return content;
+}
+
+function readJson(rel) {
+    return JSON.parse(fs.readFileSync(path.join(root, rel), "utf8"));
+}
 
 templates.forEach(function (entry) {
     var src = path.join(root, entry.tpl);
-    var dest = path.join(root, entry.tpl.replace(".template.html", ".html"));
-    if (!fs.existsSync(src)) {
-        console.warn("Template not found:", entry.tpl);
-        return;
-    }
-    var content = fs.readFileSync(src, "utf8");
+    var dest = path.join(root, entry.out);
+    var content = resolveIncludes(fs.readFileSync(src, "utf8"));
+    content = expandToolBlocks(content);
 
-    // Base replacements (config data)
-    Object.keys(baseReplacements).forEach(function (key) {
-        content = content.split(key).join(baseReplacements[key]);
+    // Markiert den Navigationspunkt der aktuellen Seite.
+    content = content.replace(/\{\{CURRENT:([a-z]+)\}\}/g, function (_, page) {
+        return page === entry.page ? ' aria-current="page"' : "";
     });
 
-    // Toolkit texts (shared with the SAPUI5 profile via i18n properties)
-    if (entry.toolkit) {
-        var toolkitTexts = toolkitReplacements(entry.lang);
-        Object.keys(toolkitTexts).forEach(function (key) {
-            content = content.split(key).join(toolkitTexts[key]);
-        });
-    }
+    content = applyAll(content, pageReplacements(entry));
+    content = applyAll(content, baseReplacements);
 
-    // Content replacements (landing page texts)
+    // Texte: die Landing-Inhalte der Sprache als Grundlage (Navigation, Status,
+    // Kontakt), seitenspezifische Inhalte wie die Case Study darueber.
+    var texts = readJson("content/landing-" + entry.lang + ".json");
     if (entry.content) {
-        var contentFile = path.join(root, entry.content);
-        if (fs.existsSync(contentFile)) {
-            var langContent = JSON.parse(fs.readFileSync(contentFile, "utf8"));
-            var langReplacements = flattenContent(langContent);
-            Object.keys(langReplacements).forEach(function (key) {
-                content = content.split(key).join(langReplacements[key]);
-            });
-        }
+        var pageTexts = readJson(entry.content);
+        Object.keys(pageTexts).forEach(function (key) { texts[key] = pageTexts[key]; });
+    }
+    content = applyAll(content, flattenContent(texts));
+
+    // Toolkit-Texte nach den Inhalten, damit Inhalte {{T.*}} verwenden koennen.
+    content = applyAll(content, toolkitReplacements(entry.lang));
+    content = applyAll(content, pageReplacements(entry));
+
+    var leftover = content.match(/\{\{[^}]+\}\}/g);
+    if (leftover) {
+        throw new Error(entry.out + ": Platzhalter ohne Wert: " + leftover.filter(function (v, i, a) {
+            return a.indexOf(v) === i;
+        }).join(", "));
     }
 
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, addImageSizes(content));
-    console.log(entry.tpl, "->", path.basename(dest));
+    console.log(entry.tpl, "->", entry.out);
 });

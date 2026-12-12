@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{T.heading}} — {{NAME}}</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="{{T.subline}} {{T.result}}">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}{{URL.de}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}{{URL.en}}">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}{{URL.de}}">
+<meta property="og:title" content="{{T.heading}} — {{NAME}}">
+<meta property="og:description" content="{{T.subline}}">
+<meta property="og:image" content="https://{{DOMAIN}}/assets/toolkit-demo/mii-dm-{{LANG}}-light.webp">
+<meta property="og:url" content="https://{{DOMAIN}}{{URL.self}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="{{OG_LOCALE}}">
+<meta property="og:locale:alternate" content="{{OG_LOCALE_ALT}}">
+<meta property="og:site_name" content="{{NAME}} — SAP Software Architect">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-toolkit">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content">
+  <header class="kit-head frame panel-row">
+    <div class="kit-intro main">
+      <h1 class="kit-title">{{T.heading}}</h1>
+      <p class="lead">{{T.subline}}</p>
+      <div class="prose">{{T.introText}}</div>
+      <p class="kit-result">{{T.result}}</p>
+    </div>
+    <div class="kit-side rail">
+      <section class="nameplate" aria-labelledby="kit-np-title">
+        <h2 class="nameplate-title" id="kit-np-title">{{L.toolkitPlateTitle}}</h2>
+        <dl class="nameplate-rows">
+          <div><dt>{{L.toolkitAppsLabel}}</dt><dd>{{T.appCount}}</dd></div>
+          <div><dt>{{T.stat0Label}}</dt><dd>{{T.stat0Value}}</dd></div>
+          <div><dt>{{T.stat1Label}}</dt><dd>{{T.stat1Value}}</dd></div>
+          <div><dt>{{T.stat2Label}}</dt><dd>{{T.stat2Value}}</dd></div>
+          <div><dt>{{T.stat3Label}}</dt><dd>{{T.stat3Value}}</dd></div>
+          <div><dt>{{L.toolkitRuntimeLabel}}</dt><dd>{{L.toolkitRuntimeValue}}</dd></div>
+        </dl>
+      </section>
+      <div class="actions actions-stack">
+        <a class="btn btn-plate" href="#testzugang">{{L.ctaTrial}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-line" href="{{L.toolkitPortalUrl}}" target="_blank" rel="noopener">{{L.ctaPortal}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.externalLinkHint}}</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="essays-row frame">
+    <section class="sheet essays" aria-labelledby="essays-title">
+      <h2 class="sheet-title" id="essays-title">{{L.essaysTitle}}</h2>
+      <div class="essay-list">
+        <details class="essay">
+          <summary><h3>{{T.motivationTitle}}</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose">{{T.motivationText}}</div>
+        </details>
+        <details class="essay">
+          <summary><h3>{{T.conceptTitle}}</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose">{{T.conceptText}}</div>
+        </details>
+        <details class="essay">
+          <summary><h3>{{T.architectureTitle}}</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose">{{T.architectureText}}</div>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <section class="zone bench" aria-labelledby="bench-title">
+    <h2 class="zone-plate" id="bench-title">{{T.appCount}} {{L.toolkitAppsLabel}} <span>{{L.wallHint}}</span></h2>
+    <div class="bench-grid">
+      <ul class="wall wall-kit" aria-label="{{L.kitListLabel}}">
+<!--#each tool-->
+        <li><a class="tool" href="#{{T.app#Id}}" data-panel="{{T.app#Id}}" aria-labelledby="tool-{{T.app#Id}}" aria-describedby="use-{{T.app#Id}}"><!--#include tool-use--></a></li>
+<!--/each-->
+      </ul>
+      <div class="stage" aria-label="{{L.stageLabel}}">
+<!--#each tool-->
+        <section class="stage-panel" id="{{T.app#Id}}" aria-labelledby="h-{{T.app#Id}}">
+          <h3 class="stage-title" id="h-{{T.app#Id}}">{{T.app#Title}}</h3>
+          <p class="stage-lead">{{T.app#Description}}</p>
+          <div class="demo"><video class="demo-video" width="1280" height="800" controls muted loop playsinline preload="none" data-clip="{{T.app#Video}}" src="/assets/toolkit-demo/{{T.app#Video}}-light.mp4" data-poster="/assets/toolkit-demo/{{T.app#Video}}-light.webp" aria-label="{{L.toolkitDemoLabel}}: {{T.app#Title}}"></video><button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>{{L.demoPlay}}</button></div>
+          <dl class="stage-facts">
+            <div><dt>{{T.labelFunction}}</dt><dd>{{T.app#Function}}</dd></div>
+            <div><dt>{{T.labelBenefit}}</dt><dd>{{T.app#Benefit}}</dd></div>
+          </dl>
+          <p class="stage-actions"><a class="btn btn-line" href="mailto:{{EMAIL}}?subject={{L.trialSubjectToolEnc}}{{T.app#TitleEnc}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>{{L.ctaTrial}}</a></p>
+        </section>
+<!--/each-->
+      </div>
+    </div>
+  </section>
+
+  <section class="trial frame panel-row" id="testzugang" aria-labelledby="trial-title">
+    <div class="trial-text main">
+      <h2 class="trial-title" id="trial-title">{{L.trialTitle}}</h2>
+      <p>{{L.trialText}}</p>
+      <p class="note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>{{L.portalHint}}</p>
+    </div>
+    <div class="trial-actions rail">
+      <div class="actions actions-stack">
+        <a class="btn btn-plate" href="mailto:{{EMAIL}}?subject={{L.trialSubjectEnc}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>{{L.ctaTrial}}</a>
+        <a class="btn btn-line" href="{{L.toolkitPortalUrl}}" target="_blank" rel="noopener">{{L.ctaPortal}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.externalLinkHint}}</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

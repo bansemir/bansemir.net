@@ -1,0 +1,15 @@
+<footer class="site-foot">
+  <div class="foot-inner">
+    <p class="foot-name">{{L.footerCopyright}} {{NAME}} · {{L.heroRole}}</p>
+    <nav class="foot-links" aria-label="{{L.footerNavLabel}}">
+      <a href="/legal/impressum.html"{{CURRENT:impressum}}>{{L.footerImprintLabel}}</a>
+      <a href="/legal/datenschutz.html"{{CURRENT:datenschutz}}>{{L.footerPrivacyLabel}}</a>
+      <a href="{{GITHUB_URL}}" target="_blank" rel="noopener">{{L.evidenceRepo}}<span class="sr-only"> {{L.externalLinkHint}}</span></a>
+    </nav>
+  </div>
+</footer>
+
+<div class="action-bar">
+  <span class="bar-state"><span class="lamp" aria-hidden="true"></span>{{L.barState}}</span>
+  <a class="btn btn-go" href="{{CALENDLY_URL}}" target="_blank" rel="noopener">{{L.ctaPrimary}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.ctaPrimaryHint}}</span></a>
+</div>

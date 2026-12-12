@@ -15,12 +15,16 @@
       "value": "Beispiel-Schwerpunkt"
     },
     {
-      "label": "Prozesse",
-      "value": "Beispiel-Prozesse"
+      "label": "Technologien",
+      "value": "Beispiel-Technologien"
     },
     {
       "label": "Erfahrung",
       "value": "10+ Jahre"
+    },
+    {
+      "label": "Branchen",
+      "value": "Beispiel-Branchen"
     },
     {
       "label": "Kunden (Auswahl)",
@@ -119,5 +123,38 @@
   "contactCvNote": "CV und ausführliches Beraterprofil auf Anfrage per E-Mail.",
   "evidenceCertUrl": "#",
   "abgleichYear": "{n} Jahr",
-  "toolkitMetaUnit": "Anwendungen"
+  "toolkitMetaUnit": "Anwendungen",
+  "navLabel": "Hauptnavigation",
+  "navProfile": "Profil",
+  "navContact": "Kontakt",
+  "heroHook": "SAP-Projekte von der Anforderung bis zum Go-Live: Fiori, ABAP, S/4HANA, BTP und MII/MES. Dazu ein eigenes Toolkit aus neun regelbasierten Anwendungen.",
+  "ctaDemos": "Demos ansehen",
+  "ctaTrial": "Testzugang anfragen",
+  "trialSubjectEnc": "Testzugang%20SAP%20Accelerator%20Toolkit",
+  "trialSubjectToolEnc": "Testzugang%3A%20",
+  "toolkitPortalUrl": "https://example.com",
+  "ctaPortal": "Portal öffnen",
+  "portalHint": "Zugang per Passkey oder Trial-Code",
+  "trialTitle": "Testzugang",
+  "trialText": "Die Anwendungen laufen gehostet im Portal app.bansemir.net, der Zugang erfolgt per Passkey oder Trial-Code. Schreiben Sie mir, welche Anwendung Sie testen möchten.",
+  "profileLink": "Steckbrief und Profil-Abgleich",
+  "profilePageTitle": "Profil",
+  "profilePageLead": "Steckbrief, Status und ein Abgleich Ihrer Anforderungen gegen meine Projekte und Skills.",
+  "historyTitle": "Projekthistorie und Skills",
+  "historyText": "Jedes Projekt mit Rolle, Produkten und Beschreibung, dazu die Skill-Matrix nach Kategorie: im interaktiven SAPUI5-Profil.",
+  "ctaApp": "SAPUI5-Profil öffnen",
+  "toolkitAppsLabel": "Anwendungen",
+  "toolkitRuntimeLabel": "Laufzeit",
+  "toolkitRuntimeValue": "regelbasiert, ohne LLM",
+  "toolkitIntroLead": "Deterministische, nachvollziehbare Ergebnisse auf Basis von SAP-Fachregeln",
+  "toolkitIntroNote": "Reproduzierbar und ohne LLM zur Laufzeit, entwickelt mit Claude Code und Codex",
+  "essaysTitle": "Hintergrund",
+  "stageLabel": "Ausgewählte Anwendung",
+  "langLabel": "Sprache",
+  "toolkitPlateTitle": "Steckbrief",
+  "wallHint": "Anwendung wählen, Demo ansehen",
+  "flowIn": "Eingabe",
+  "flowOut": "Ergebnis",
+  "toolSelected": "Ausgewählt",
+  "abgleichEmpty": "Hier erscheinen die Treffer: je Anforderung Regel und Nachweis."
 }
