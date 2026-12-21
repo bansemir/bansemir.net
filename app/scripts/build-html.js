@@ -175,12 +175,30 @@ function toolkitReplacements(lang) {
     return out;
 }
 
+function taxSection(owner) {
+    var lines = [];
+    function add(label, value) {
+        var trimmed = typeof value === "string" ? value.trim() : "";
+        if (!trimmed) return;
+        var text = escapeText(trimmed)
+            .split('"').join("&quot;")
+            .split("{").join("&#123;"); // Keine Platzhalter bei weiteren Ersetzungen.
+        lines.push("  <p>", "    " + label + ": " + text, "  </p>");
+    }
+
+    add("Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz", owner.vatId);
+    add("Steuernummer", owner.taxNumber);
+    if (lines.length) lines.unshift("  <h2>Steuerliche Angaben</h2>");
+    return lines.join("\n");
+}
+
 var baseReplacements = {
     "{{EMAIL}}": config.owner.email,
     "{{PHONE}}": config.owner.phone,
     "{{PHONE_TEL}}": config.owner.phone.replace(/\s/g, ""),
     "{{ADDRESS}}": config.owner.location,
     "{{NAME}}": config.owner.name,
+    "{{TAX_SECTION}}": taxSection(config.owner),
     "{{CALENDLY_URL}}": config.services.calendlyUrl,
     "{{GITHUB_URL}}": config.social.github,
     "{{LINKEDIN_URL}}": config.social.linkedin,

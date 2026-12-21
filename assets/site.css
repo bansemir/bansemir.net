@@ -575,6 +575,8 @@ h1 .role-line{color:var(--ink-2)}
 .fig-out rect{fill:var(--field);stroke:var(--ink);stroke-width:2}
 .fig-ext rect{fill:var(--field);stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4}
 .fig-plate rect{fill:var(--plate)}
+.fig-blocked rect{rx:0}
+.fig-cleared rect{rx:22px}
 .fig-out-text text,.fig-plate-text text{font-family:var(--font-text);font-weight:600;font-size:15px;text-anchor:middle}
 .fig-out-text text{fill:var(--ink)}
 .fig-plate-text text{fill:var(--plate-ink)}
@@ -624,6 +626,9 @@ h1 .role-line{color:var(--ink-2)}
   .doc td code wbr{display:inline}
   .doc td a{white-space:normal}
   .doc .num{width:auto;text-align:left}
+}
+@media (width > 70rem), print{
+  .doc-ref .doc-contents+.chapter{margin-top:0}
 }
 @media (min-width:70.0625rem){
   .doc .read-aside{position:static;align-self:stretch;align-content:start}

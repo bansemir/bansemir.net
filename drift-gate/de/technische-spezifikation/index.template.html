@@ -49,14 +49,10 @@
           <li><a href="#sec-14-bekannte-grenzen">Bekannte Grenzen</a></li>
       </ol>
     </details>
-    <div class="doc-intro">
-<p>Drift Gate gibt es in zwei Editionen. Die kostenlose Edition im Atlassian Marketplace funktioniert mit Jira allein und deklariert zwei Berechtigungen. Die per Link installierte Edition funktioniert zusätzlich mit Confluence und deklariert sechs. Diese Seite kennzeichnet, was nur für eine der beiden Editionen gilt. Beide Editionen werden aus demselben Code gebaut; nur das Manifest unterscheidet sich (<a href="#sec-3-das-manifest">Abschnitt 3</a>).</p>
-<p>Das Quelltext-Repository ist privat. Dateipfade auf dieser Seite sind relativ zu ihm und dienen der Orientierung. Die Seite sagt Vorgang, wo die Bezeichner von Atlassian (Modulnamen, REST-Pfade, Berechtigungen) und die eigenen Spaltennamen der App noch issue sagen.</p>
-
-    </div>
 <section class="chapter" id="sec-1-systemkontext" aria-labelledby="1-systemkontext">
 <h2 id="1-systemkontext">1. Systemkontext</h2>
 <p>Die App vergleicht zwei Exporte eines ABAP-Pakets, die als Stand vor und als Stand nach einer Änderung an einem Jira-Vorgang hängen. Die Exporte sind ZIP-Dateien, die abapGit schreibt, der quelloffene Git-Client für ABAP. Die App gibt jedem Objekt das Urteil PASS, REVIEW oder FAIL, hält die Entscheidungen von Personen über REVIEW-Objekte fest und lässt eine Workflow-Regel einen Übergang sperren, bis das Gate freigegeben ist. Das Audit ist ein deterministisches Heuristik-Audit mit REVIEW-Eskalation, kein Korrektheitsbeweis. Die Objekte eines Archivpaars, die zusammen geprüft werden, heißen eine Welle.</p>
+<p>Von den beiden Editionen von Drift Gate funktioniert die kostenlose Edition im Atlassian Marketplace mit Jira allein und deklariert zwei Berechtigungen, während die per Link installierte Edition zusätzlich mit Confluence funktioniert und sechs Berechtigungen deklariert.</p>
 <p>Was wo läuft:</p>
 <ul class="points">
 <li><strong>Forge-Laufzeit</strong> (<code>nodejs24.x</code>): der gesamte Backend-Code. Sie enthält den Resolver hinter dem Panel am Vorgang und der Einstellungsseite, die Funktion hinter der Workflow-Regel (<code>gate-validator</code>), die Aktionsfunktionen, den Job-Consumer (<code>run-consumer</code>), die Anwendungsfälle mit den Domänenregeln und die Engine, die in das Bundle eingebunden ist.
@@ -182,6 +178,7 @@
 </section>
 <section class="chapter" id="sec-2-aufbau-des-repositorys" aria-labelledby="2-aufbau-des-repositorys">
 <h2 id="2-aufbau-des-repositorys">2. Aufbau des Repositorys</h2>
+<p>Das Quelltext-Repository ist privat, und die Dateipfade auf dieser Seite sind relativ zu seinem Stammverzeichnis.</p>
 <div class="table-wrap"><table role="table">
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Pfad</th><th scope="col" role="columnheader">Inhalt</th></tr></thead>
 <tbody role="rowgroup">
@@ -211,6 +208,7 @@
 </section>
 <section class="chapter" id="sec-3-das-manifest" aria-labelledby="3-das-manifest">
 <h2 id="3-das-manifest">3. Das Manifest</h2>
+<p>Beide Editionen werden aus demselben Code gebaut und unterscheiden sich nur im Manifest.</p>
 <p><code>manifest.yml</code> deklariert die ID der App (<a href="#sec-1-systemkontext">Abschnitt 1</a>), die Laufzeit <code>nodejs24.x</code> und Rovo-Metadaten (<code>tag: drift</code>). Das Manifest der per Link installierten Edition deklariert außerdem <code>compatibility</code> (Jira erforderlich, Confluence optional); das Manifest der Marketplace-Edition hat keinen solchen Eintrag.</p>
 <div class="table-wrap"><table role="table">
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Modultyp</th><th scope="col" role="columnheader">Schlüssel</th><th scope="col" role="columnheader" class="wrap">Handler oder Ressource</th></tr></thead>

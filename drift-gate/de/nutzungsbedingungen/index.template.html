@@ -22,22 +22,34 @@
   <article class="sheet read-sheet legal doc-legal">
 <h1>Drift Gate für ABAP: <span class="h1-line">Nutzungsbedingungen</span></h1>
 <p class="subtitle">Gültig ab dem 21. Dezember 2026</p>
+<h2 id="geltungsbereich">Geltungsbereich</h2>
+<p>Diese Bedingungen gelten zwischen {{NAME}} (Herausgeber) und der Organisation, für deren Jira-Cloud-Site die App installiert wird (Kunde). „Sie“ meint den Kunden und die Personen, die die App für ihn nutzen. Wer die App installiert, erklärt, dass er dazu für den Kunden berechtigt ist. Mit der Installation kommt der Vertrag zu diesen Bedingungen zustande.</p>
+<p>Die App richtet sich nur an Unternehmer (§ 14 BGB), juristische Personen des öffentlichen Rechts und öffentlich-rechtliche Sondervermögen. Verbraucher (§ 13 BGB) dürfen die App nicht installieren.</p>
 <h2 id="was-die-app-tut">Was die App tut</h2>
 <p>Drift Gate für ABAP (in Jira als <span class="ui">„Drift Gate for ABAP“</span> aufgeführt) vergleicht zwei abapGit-Exporte eines SAP-ABAP-Pakets an einem Jira-Vorgang. Es führt ein deterministisches Heuristik-Audit mit REVIEW-Eskalation durch. Regelbasiert, deterministisch, läuft ohne LLM – mit KI gebaut.</p>
 <p>Drift Gate meldet, was seine Regeln erkennen. Ein PASS bedeutet, dass die Regeln nichts zu melden gefunden haben. Die Änderung kann dennoch fehlerhaft, unvollständig oder unsicher sein. Der Rovo-Agent erklärt Ergebnisse. Er entscheidet nie, gibt nie frei und ändert nie ein Urteil.</p>
 <p>Wenn die Workflow-Regel eingerichtet ist, sperrt das Gate den Übergang, bis ein Lauf ohne FAIL-Objekt festgehalten ist und identifizierte Personen alle erforderlichen Entscheidungen als Freigaben festgehalten haben. Ein Lauf der mitgelieferten Demo zählt als Lauf, solange ein Projektadministrator Demoläufe nicht ausgeschaltet hat. Das Abnahmeprotokoll zeigt die Hashwerte der geprüften Archive. Es belegt nicht, dass die beiden Archive die tatsächlichen Vorher- und Nachher-Stände sind.</p>
+<p>Das Abnahmeprotokoll hält fest, was in der App entschieden wurde, und ist für sich genommen keine Abnahme der Leistung eines Dritten im Rechtssinn (§ 640 BGB) – dafür ist Ihr Vertrag mit diesem Dritten maßgeblich.</p>
 <p>SAP und ABAP sind Marken der SAP SE. Drift Gate ist ein unabhängiges Projekt.</p>
+<h2 id="verhaeltnis-zu-atlassian">Verhältnis zu Atlassian</h2>
+<p>Drift Gate ist eine App des Herausgebers, kein Produkt von Atlassian. Atlassian ist nicht Partei dieser Bedingungen und leistet für die App keinen Support. Für Jira, Confluence, Rovo und die Forge-Plattform gelten Ihre Vereinbarungen mit Atlassian. Jira, Confluence, Rovo und Forge sind Marken von Atlassian.</p>
 <h2 id="ihre-verantwortung">Ihre Verantwortung</h2>
 <p>Sie entscheiden, ob Sie jedes REVIEW-Objekt freigeben oder ablehnen und ob Sie die Änderung abnehmen. Prüfen Sie die Eingaben, sehen Sie die Befunde durch und testen Sie die Änderung, bevor Sie sich darauf verlassen.</p>
 <p>Sie müssen die Rechte haben, den Code, den Sie bereitstellen, hochzuladen und zu verarbeiten. Sie steuern den Zugriff auf Ihrer Site. Beschränken Sie Jira-Vorgänge, Anhänge, Confluence-Bereiche und MCP-Tools auf autorisierte Benutzer und Clients. Abnahmeprotokolle können Code-Auszüge enthalten.</p>
 <h2 id="preis-und-verfuegbarkeit">Preis und Verfügbarkeit</h2>
 <p>Der Herausgeber stellt Drift Gate kostenlos und ohne Service-Level bereit. Es gibt keine Zusage zu Verfügbarkeit oder Reaktionszeiten.</p>
+<h2 id="laufzeit-und-ende">Laufzeit und Ende</h2>
+<p>Sie können die Nutzung jederzeit beenden, indem Sie die App deinstallieren. Der Herausgeber kann die App mit einer Frist von 30 Tagen einstellen oder Funktionen ändern oder entfernen; er kündigt das auf dieser Seite an. Ohne Frist kann er das aus wichtigem Grund, insbesondere bei einem Sicherheitsrisiko oder wenn Atlassian die Plattform ändert, auf der die App beruht. Was nach der Deinstallation mit den gespeicherten Daten geschieht, steht in der Datenschutzerklärung. Abnahmeprotokolle an Vorgängen und Protokollseiten in Confluence bleiben Ihnen erhalten.</p>
 <h2 id="haftung">Haftung</h2>
-<p>Der Herausgeber schließt die Haftung für einfache Fahrlässigkeit aus, soweit dies gesetzlich zulässig ist. Die Haftung für Vorsatz und grobe Fahrlässigkeit bleibt unberührt.</p>
+<p>Der Herausgeber stellt Drift Gate unentgeltlich bereit. Er haftet für Vorsatz und grobe Fahrlässigkeit. Bei einfacher Fahrlässigkeit haftet er nur für die Verletzung einer wesentlichen Vertragspflicht und nur bis zur Höhe des vorhersehbaren, vertragstypischen Schadens. Für Mängel der App haftet er nur, wenn er sie arglistig verschwiegen hat.</p>
+<p>Diese Beschränkungen gelten nicht für Schäden aus der Verletzung des Lebens, des Körpers oder der Gesundheit, nicht für die Haftung nach dem Produkthaftungsgesetz und nicht, soweit der Herausgeber eine Garantie übernommen hat.</p>
 <h2 id="aenderungen-und-anwendbares-recht">Änderungen und anwendbares Recht</h2>
-<p>Der Herausgeber kann diese Bedingungen aktualisieren, indem er auf dieser Seite eine überarbeitete Fassung mit einem neuen Gültigkeitsdatum veröffentlicht. Änderungen gelten für die Nutzung ab diesem Datum. Für diese Bedingungen gilt das Recht der Bundesrepublik Deutschland.</p>
+<p>Der Herausgeber kann diese Bedingungen für die Zukunft ändern, wenn sich die Rechtslage, die Plattform von Atlassian oder der Funktionsumfang der App ändert. Er veröffentlicht die geänderte Fassung mindestens 30 Tage vor ihrem Gültigkeitsdatum auf dieser Seite und kennzeichnet, was sich ändert. Sind Sie nicht einverstanden, beenden Sie die Nutzung vor diesem Datum und deinstallieren Sie die App. Nutzen Sie die App danach weiter, gilt die geänderte Fassung; darauf weist der Herausgeber in der Ankündigung hin. Änderungen, die Ihre Pflichten wesentlich erweitern, gelten nur mit Ihrer ausdrücklichen Zustimmung.</p>
+<p>Es gilt das Recht der Bundesrepublik Deutschland. Sollte ein Kunde entgegen diesen Bedingungen Verbraucher sein, bleiben die zwingenden Verbraucherschutzvorschriften des Staates anwendbar, in dem er seinen gewöhnlichen Aufenthalt hat.</p>
 <h2 id="kontakt">Kontakt</h2>
 <p>Bei Fragen oder für Support senden Sie eine E-Mail an <a href="mailto:{{EMAIL}}">{{EMAIL}}</a> oder schreiben Sie an {{NAME}}, {{ADDRESS}}.</p>
+<h2 id="sprachfassungen">Sprachfassungen</h2>
+<p>Diesen Text gibt es auf Deutsch und auf Englisch. Weichen die Fassungen voneinander ab, gilt die deutsche Fassung.</p>
 <p class="sheet-foot"><a class="link-arrow" href="/drift-gate/de/">Zurück zur Anleitung<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
   </article>
 </main>

@@ -11,6 +11,8 @@
     "email": "jane@example.com",
     "phone": "+49 000 0000000",
     "location": "12345 Example City, Country",
+    "vatId": "DE000000000",
+    "taxNumber": "000/000/00000",
     "languages": ["Deutsch (Muttersprache)", "Englisch (verhandlungssicher)"],
     "availability": "sofort",
     "availabilityPercent": 100,

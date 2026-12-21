@@ -49,14 +49,10 @@
           <li><a href="#sec-14-known-limits">Known limits</a></li>
       </ol>
     </details>
-    <div class="doc-intro">
-<p>Drift Gate comes in two editions. The free edition in the Atlassian Marketplace works with Jira alone and declares two permissions. The edition installed by link also works with Confluence and declares six. This page marks what applies to one edition only. Both editions are built from the same code; only the manifest differs (<a href="#sec-3-the-manifest">section 3</a>).</p>
-<p>The source repository is private. File paths on this page are relative to it and serve as orientation. The page says work item where Atlassian's identifiers (module names, REST paths, permissions) and the app's own column names still say issue.</p>
-
-    </div>
 <section class="chapter" id="sec-1-system-context" aria-labelledby="1-system-context">
 <h2 id="1-system-context">1. System context</h2>
 <p>The app compares two exports of one ABAP package, attached to a Jira work item as the state before and the state after a change. The exports are ZIP files written by abapGit, the open-source git client for ABAP. The app gives every object the verdict PASS, REVIEW or FAIL, records human decisions on REVIEW objects, and lets a workflow rule block a transition until the gate is cleared. The audit is a deterministic heuristic audit with REVIEW escalation, not a proof of correctness. The objects of one archive pair, audited together, are called a wave.</p>
+<p>Of the two editions of Drift Gate, the free edition in the Atlassian Marketplace works with Jira alone and declares two permissions, while the edition installed by link also works with Confluence and declares six.</p>
 <p>What runs where:</p>
 <ul class="points">
 <li><strong>Forge runtime</strong> (<code>nodejs24.x</code>): all backend code. It holds the resolver behind the work item panel and the settings page, the function behind the workflow rule (<code>gate-validator</code>), the action functions, the job consumer (<code>run-consumer</code>), the use cases with the domain rules, and the engine, which is bundled in.
@@ -182,6 +178,7 @@
 </section>
 <section class="chapter" id="sec-2-repository-layout" aria-labelledby="2-repository-layout">
 <h2 id="2-repository-layout">2. Repository layout</h2>
+<p>The source repository is private, and the file paths on this page are relative to its root.</p>
 <div class="table-wrap"><table role="table">
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Path</th><th scope="col" role="columnheader">Content</th></tr></thead>
 <tbody role="rowgroup">
@@ -211,6 +208,7 @@
 </section>
 <section class="chapter" id="sec-3-the-manifest" aria-labelledby="3-the-manifest">
 <h2 id="3-the-manifest">3. The manifest</h2>
+<p>Both editions are built from the same code and differ only in the manifest.</p>
 <p><code>manifest.yml</code> declares the app id (<a href="#sec-1-system-context">section 1</a>), the runtime <code>nodejs24.x</code> and Rovo metadata (<code>tag: drift</code>). The manifest of the edition installed by link also declares <code>compatibility</code> (Jira required, Confluence optional); the Marketplace edition's manifest has no such entry.</p>
 <div class="table-wrap"><table role="table">
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Module type</th><th scope="col" role="columnheader">Key</th><th scope="col" role="columnheader" class="wrap">Handler or resource</th></tr></thead>
