@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup guide — Drift Gate for ABAP</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="Setup guide for Drift Gate for ABAP, a Jira app that audits SAP ABAP code changed by an AI tool and gates the workflow on the result.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/drift-gate/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/drift-gate/de/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/drift-gate/">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content">
+  <header class="kit-head land frame panel-row">
+    <div class="kit-intro main">
+      <h1 class="kit-title">Drift Gate for ABAP</h1>
+      <p class="lead">An acceptance gate in Jira for ABAP code that an AI tool has changed. Rule-based, deterministic, and no AI decides.</p>
+      <div class="prose"><p>AI tools now rewrite ABAP in batches: a whole package in one pass. In the demo that ships with this app, one query still selects maintenance orders, but the filter for the plant is gone, and the program can read the orders of every plant. Who signs off on that? Published accounts of SAP's migration workflow describe a developer who reviews the fixes; they mention no independent sign-off. So in August 2026 I wrote an audit that compares a package before and after such a change, statement by statement, and reports where the behaviour may have moved.</p><p>Drift Gate puts that audit where the change is managed. You attach two abapGit exports to a Jira work item, the state before and the state after, and every object gets the verdict PASS, REVIEW or FAIL. A FAIL needs corrected code. A REVIEW needs a person, and by default not the one who started the run. A workflow rule keeps the work item from moving on, on the transitions you add it to, until the gate is cleared, and an acceptance record states who decided what, on which archives. The audit is a heuristic one, not a proof of correctness: a PASS means that the rules found nothing to report.</p></div>
+      <p class="kit-result">Rule-based, deterministic, runs without an LLM — built with AI.</p>
+    </div>
+    <div class="kit-side rail">
+      <section class="nameplate" aria-labelledby="facts-title">
+        <h2 class="nameplate-title" id="facts-title">At a glance</h2>
+        <dl class="nameplate-rows">
+          <div><dt>Runs in</dt><dd>Jira Cloud, on Atlassian Forge</dd></div>
+          <div><dt>Optional</dt><dd>Confluence, Rovo, MCP clients</dd></div>
+          <div><dt>Input</dt><dd>Two abapGit ZIP exports: before and after</dd></div>
+          <div><dt>Result</dt><dd>PASS, REVIEW or FAIL for every object</dd></div>
+          <div><dt>Audit</dt><dd>Rule-based and deterministic, without a language model</dd></div>
+          <div><dt>Rules</dt><dd>14 active, 27 in the catalogue</dd></div>
+        </dl>
+      </section>
+      <div class="actions actions-stack" data-bar-anchor>
+        <a class="btn btn-plate" href="#sec-two-minute-tour-demo-run">Two-minute tour<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-line" href="/drift-gate/samples/">Sample archives</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="essays-row frame">
+    <section class="sheet essays" aria-labelledby="essays-title">
+      <h2 class="sheet-title" id="essays-title">Background</h2>
+      <div class="essay-list">
+        <details class="essay">
+          <summary><h3>The question behind it</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose"><p>An AI tool that adapts custom code for a migration changes many objects in one run. One published remediation pipeline checks the syntax, reruns the static checks and runs the unit tests. None of that answers the question a transport owner has to answer: does the program still do what it did before, and who has looked at the places where it does not?</p><p>That question is not the developer's alone. It belongs to the people who accept a change: QA and transport owners and development leads. They work in Jira, on the work item that carries the change. So the gate sits there: a verdict for every object, a decision by a named person on everything the rules are not sure about, and a workflow transition that stays closed until both are in.</p></div>
+        </details>
+        <details class="essay">
+          <summary><h3>Why rule-based instead of just an LLM</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose"><p>An acceptance has to be repeatable. The same two archives give the same verdicts on every run, and every finding names its rule, the file and the line and shows the code before the change and, where there is one, after it. A person who approves a REVIEW object approves something they can read.</p><p>A language model that judges the change would be a second thing to audit. Here no model is called: the engine is a fixed catalogue of rules, and whatever the rules are not sure about becomes REVIEW and goes to a person. The Rovo agent explains results and can only read; it cannot approve, reject or change a verdict. During the audit nothing leaves Atlassian, and the app declares no outside network access.</p></div>
+        </details>
+        <details class="essay">
+          <summary><h3>How it works</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose"><p>The engine reads both archives, pairs the objects and their statements and applies the rules of its catalogue: 27 rules, 14 of them active in this version. They look for what an automatic rewrite tends to lose: a WHERE condition, an ORDER BY, an AUTHORITY-CHECK, a lock, a function module's signature, or for what it adds, such as a new check suppression. An object with a FAIL finding is FAIL, one with a REVIEW finding is REVIEW, the rest pass.</p><p>The gate adds the people. A FAIL is resolved only by a new run on corrected code. A REVIEW object is approved or rejected in the panel, and a decision carries over to the next run only while the object's files and findings stay the same. The workflow rule reads the gate from the app's own database and blocks when it cannot read it. The engine is a TypeScript port of a Python reference; the port is checked by replaying 13,059 recorded calls of the reference and comparing the results.</p></div>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <div class="read doc doc-landing">
+  <article class="sheet read-sheet doc-sheet" aria-labelledby="guide-title">
+    <h2 class="sheet-title doc-guide-title" id="guide-title">Setup guide</h2>
+    <details class="doc-contents" id="doc-contents">
+      <summary><span>Contents</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+      <ol>
+          <li><a href="#sec-what-you-need">What you need</a></li>
+          <li><a href="#sec-install">Install</a></li>
+          <li><a href="#sec-two-minute-tour-demo-run">Two-minute tour (demo run)</a></li>
+          <li><a href="#sec-block-a-workflow-transition">Block a workflow transition</a></li>
+          <li><a href="#sec-try-your-own-archives">Try your own archives</a></li>
+          <li><a href="#sec-connect-confluence-optional">Connect Confluence (optional)</a></li>
+          <li><a href="#sec-use-the-tools-from-an-mcp-client-optional">Use the tools from an MCP client (optional)</a></li>
+          <li><a href="#sec-what-the-app-stores">What the app stores</a></li>
+          <li><a href="#sec-known-limits">Known limits</a></li>
+          <li><a href="#sec-troubleshooting">Troubleshooting</a></li>
+      </ol>
+    </details>
+    <div class="doc-intro">
+<p>Drift Gate for ABAP is a Jira app for SAP ABAP code that an AI tool has changed. This guide calls it <span class="ui">“Drift Gate”</span> from here on. You attach two exports of the same package to a Jira work item: the state before the change and the state after it. Drift Gate audits the pair and gives every object the verdict PASS, REVIEW or FAIL. A workflow rule keeps the work item from moving on, on the transitions you add it to, until every object has passed or a person has approved it. A Rovo agent explains the results.</p>
+<p>The audit is a deterministic heuristic audit with REVIEW escalation, not a proof of correctness. It is rule-based and runs without a language model. A PASS means that its rules found nothing to report. It does not mean that the change is correct, complete or safe.</p>
+<p>Drift Gate comes in two editions. The free edition in the Atlassian Marketplace works with Jira alone and declares two permissions. The edition installed by link also works with Confluence and declares six. This guide marks what applies to one edition only.</p>
+<p>Follow the sections in order. Each step says what you should see. Text in quotes is exactly what you see on the screen (English UI), or what you type.</p>
+<p>Jira's navigation calls a project a <span class="ui">“space”</span>. The app's own texts say <span class="ui">“project”</span>. Both mean the same thing here.</p>
+<p>The pictures in this guide show version 2.1.0 of the app in English, on the publisher's demo site with the bundled demo data, as it looked on 21 December 2026. Where the panel names the person who started the run, a grey bar covers the name.</p>
+
+    </div>
+<section class="chapter" id="sec-what-you-need" aria-labelledby="what-you-need">
+<h2 id="what-you-need">What you need</h2>
+<ul class="points">
+<li>A Jira Cloud site on which you may install apps (a site admin). A test site or an Atlassian demo site is enough.
+</li>
+<li>A space (project) in which you may create work items. Company-managed and team-managed spaces both work.
+</li>
+<li>To block a workflow transition: permission to edit that space's workflow. In a company-managed space this is usually a Jira admin. In a team-managed space it is a space admin.
+</li>
+<li>To change the app's settings: permission to administer the space (a project admin or a Jira admin).
+</li>
+<li>For the agent (optional): Rovo on the site.
+</li>
+<li>For MCP clients (optional): a site or organization admin who turns the tools on.
+</li>
+<li>For the demo: nothing else. No SAP system is needed; the app brings its own sample archives.
+</li>
+<li>For your own run: two ZIP exports of the same ABAP package made with abapGit, one from before the AI change and one from after it. Each file may be at most 20 MiB. With the default settings a second person decides on the REVIEW objects; the person who started the run cannot. To test alone, switch <span class="ui">“Independent approval”</span> off (see <span class="ui">“Try your own archives”</span>).
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-install" aria-labelledby="install">
+<h2 id="install">Install</h2>
+<ol class="steps">
+<li>Open the app's installation link. For the Marketplace edition, open the app's listing in the Atlassian Marketplace and install it from there.
+</li>
+<li>Choose your Jira site and confirm the installation.
+<ul class="notes">
+<li>The edition installed by link declares six permissions: <code>read:jira-work</code> and <code>write:jira-work</code> for Jira, and <span class="name"><code class="long">read:<wbr>space:<wbr>confluence</code>,</span> <span class="name"><code class="long">read:<wbr>page:<wbr>confluence</code>,</span> <span class="name"><code class="long">write:<wbr>page:<wbr>confluence</code></span> and <code>search:confluence</code> for Confluence. The Marketplace edition declares only the two Jira permissions. The consent screen may also list <code>offline_access</code>.
+</li>
+<li>Confluence is optional. The app works with Jira alone, and uses the four Confluence permissions only once Confluence is connected to it.
+</li>
+<li>It reads work items and their attachments. It writes to work items in three ways only: a gate status property (<code>aiGate</code>); the acceptance record, which is a Markdown file it attaches; and, with Confluence, a link to the record's Confluence page.
+</li>
+<li class="expect"><span class="expect-label">Expected</span><span>The installation finishes without an error.</span>
+</li>
+</ul>
+</li>
+<li>Open any work item in the space you want to use.
+</li>
+<li>Look for the panel titled <span class="ui">“Drift Gate”</span> on the work item. The first time, it may not be shown yet. Select the apps button under the work item's title (<span class="ui">“View app actions”</span>) and choose <span class="ui">“Drift Gate”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The <span class="ui">“Drift Gate”</span> panel opens on the work item.</span>
+</li>
+</ul>
+</li>
+<li>If the panel asks you to allow access, select <span class="ui">“Allow access”</span> and accept the request in the window that opens. Sign in if Atlassian asks you to.
+<ul class="notes">
+<li>This consent is per person. The Rovo agent and the panel need it (see Known limits).
+</li>
+<li class="expect"><span class="expect-label">Expected</span><span>The panel shows the gate status <span class="ui">“NO RUN”</span> and the text <span class="ui">“No acceptance run yet.”</span></span>
+</li>
+</ul>
+</li>
+<li>Optional: open the settings page under Space settings &gt; Apps &gt; <span class="ui">“Drift Gate”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The heading <span class="ui">“Drift Gate settings”</span> and two toggles. <span class="ui">“Independent approval”</span> is on. <span class="ui">“Allow demo runs”</span> is on.</span>
+</li>
+<li>Leave both on for the demo.
+</li>
+</ul>
+</li>
+</ol>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-two-minute-tour-demo-run" aria-labelledby="two-minute-tour-demo-run">
+<h2 id="two-minute-tour-demo-run">Two-minute tour (demo run)</h2>
+<p>The demo runs the same audit on bundled sample archives of a fictional plant-maintenance package. Demo step 1 is an AI change with defects. Demo step 2 is the corrected code.</p>
+<ol class="steps">
+<li>Create a work item for the tour, for example <span class="ui">“Drift Gate tour”</span>, and open it. Open the <span class="ui">“Drift Gate”</span> panel (see Install, step 4).
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“NO RUN”</span>, <span class="ui">“No acceptance run yet.”</span>, the line <span class="ui">“Deterministic heuristic audit with REVIEW escalation. It is not a proof of correctness.”</span>, a form <span class="ui">“Audit two attachments”</span> and a section <span class="ui">“Try it with the demo”</span>.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/panel-no-run.png"><img src="/drift-gate/img/panel-no-run.png" alt="The Drift Gate panel shows NO RUN and ‘No acceptance run yet’ above the ‘Audit two attachments’ form." width="1600" height="678" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/panel-no-run.png"><img src="/drift-gate/img/dark/panel-no-run.png" alt="The Drift Gate panel shows NO RUN and ‘No acceptance run yet’ above the ‘Audit two attachments’ form." width="1600" height="678" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Select <span class="ui">“Run the demo (step 1: the AI change)”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“The audit is running.”</span> for a few seconds. The panel updates by itself.</span>
+</li>
+<li>Then: the gate status <span class="ui">“BLOCKED”</span> with <span class="ui">“Blocked: 6 object(s) failed. Correct the code and run again.”</span>
+</li>
+<li>The run is marked <span class="ui">“DEMO”</span> and <span class="ui">“Demo step 1”</span>. A notice says <span class="ui">“Demo data: bundled sample archives, not your code.”</span>
+</li>
+<li>The summary reads <span class="ui">“11 object(s): 6 FAIL · 3 REVIEW · 2 PASS”</span>. The table lists the FAIL objects first.
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/demo-step-1-blocked.png"><img src="/drift-gate/img/demo-step-1-blocked.png" alt="The panel shows BLOCKED for Demo step 1 with the summary ‘11 object(s): 6 FAIL · 3 REVIEW · 2 PASS’." width="1600" height="546" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/demo-step-1-blocked.png"><img src="/drift-gate/img/dark/demo-step-1-blocked.png" alt="The panel shows BLOCKED for Demo step 1 with the summary ‘11 object(s): 6 FAIL · 3 REVIEW · 2 PASS’." width="1600" height="546" loading="lazy" decoding="async"></a></figure>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/object-table.png"><img src="/drift-gate/img/object-table.png" alt="The object table lists six FAIL rows marked ‘New run needed’, then three REVIEW rows marked OPEN and two PASS rows marked ‘Not needed’, each with a Details button." width="1600" height="921" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/object-table.png"><img src="/drift-gate/img/dark/object-table.png" alt="The object table lists six FAIL rows marked ‘New run needed’, then three REVIEW rows marked OPEN and two PASS rows marked ‘Not needed’, each with a Details button." width="1600" height="921" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Open a FAIL object: select <span class="ui">“Details”</span> in the row of <code>ZCL_PM_AUTH</code>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>A window titled <code>ZCL_PM_AUTH</code> with the verdict <span class="ui">“FAIL”</span> and the tabs <span class="ui">“Findings”</span>, <span class="ui">“History”</span> and <span class="ui">“Context”</span>.</span>
+</li>
+<li>The finding shows the rule id <code>DR-AUTH-001</code>, its title <span class="ui">“AUTHORITY-CHECK removed”</span>, the file and line, the removed code under <span class="ui">“Before”</span>, and links under <span class="ui">“Documentation:”</span>. A finding about a removed statement has no <span class="ui">“After”</span>.
+</li>
+<li>Under <span class="ui">“Decision”</span>: <span class="ui">“Only REVIEW objects are decided. A FAIL is resolved by a new run with corrected code.”</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/details-fail.png"><img src="/drift-gate/img/details-fail.png" alt="The Details window for ZCL_PM_AUTH shows FAIL, DR-AUTH-001 (AUTHORITY-CHECK removed) at line 18 with code under Before, and a note under Decision that a FAIL needs a new run with corrected code." width="1600" height="1066" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/details-fail.png"><img src="/drift-gate/img/dark/details-fail.png" alt="The Details window for ZCL_PM_AUTH shows FAIL, DR-AUTH-001 (AUTHORITY-CHECK removed) at line 18 with code under Before, and a note under Decision that a FAIL needs a new run with corrected code." width="1600" height="1066" loading="lazy" decoding="async"></a></figure>
+</li>
+<li>Select <span class="ui">“Close”</span>.
+</li>
+<li>Other findings show both sides. Open <code>ZCL_PM_COST_CALC</code> the same way: its finding <code>DR-SUP-001</code> shows the code under <span class="ui">“Before”</span> and under <span class="ui">“After”</span>. Select <span class="ui">“Close”</span>.
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/details-before-after.png"><img src="/drift-gate/img/details-before-after.png" alt="For ZCL_PM_COST_CALC, Details shows FAIL and DR-SUP-001 (New check suppression added), with the same SELECT under Before and After and the pseudo comment #EC CI_NOORDER added under After." width="1600" height="1291" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/details-before-after.png"><img src="/drift-gate/img/dark/details-before-after.png" alt="For ZCL_PM_COST_CALC, Details shows FAIL and DR-SUP-001 (New check suppression added), with the same SELECT under Before and After and the pseudo comment #EC CI_NOORDER added under After." width="1600" height="1291" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Open a REVIEW object and approve it: select <span class="ui">“Details”</span> in the row of <code>ZCL_PM_UTIL</code>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The verdict <span class="ui">“REVIEW”</span>, two findings (<code>DR-AUTH-001</code> and <code>DR-HYG-002</code>), and under <span class="ui">“Decision”</span> the buttons <span class="ui">“Approve”</span> and <span class="ui">“Reject”</span>.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/details-review-decision.png"><img src="/drift-gate/img/details-review-decision.png" alt="The Details window for ZCL_PM_UTIL shows REVIEW, findings DR-AUTH-001 and DR-HYG-002, and under Decision the Comment (optional) field and the Approve and Reject buttons." width="1600" height="1291" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/details-review-decision.png"><img src="/drift-gate/img/dark/details-review-decision.png" alt="The Details window for ZCL_PM_UTIL shows REVIEW, findings DR-AUTH-001 and DR-HYG-002, and under Decision the Comment (optional) field and the Approve and Reject buttons." width="1600" height="1291" loading="lazy" decoding="async"></a></figure>
+</li>
+<li>Optionally write a <span class="ui">“Comment (optional)”</span>, then select <span class="ui">“Approve”</span>.
+</li>
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“Decision recorded for ZCL_PM_UTIL: APPROVED.”</span> The row shows <span class="ui">“APPROVED”</span> and <span class="ui">“self-approval”</span>: the demo lets the person who started it decide. The gate stays <span class="ui">“BLOCKED”</span>, because the FAIL objects still hold it.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/decision-recorded.png"><img src="/drift-gate/img/decision-recorded.png" alt="The gate stays BLOCKED and a green message reads ‘Decision recorded for ZCL_PM_UTIL: APPROVED’." width="1600" height="546" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/decision-recorded.png"><img src="/drift-gate/img/dark/decision-recorded.png" alt="The gate stays BLOCKED and a green message reads ‘Decision recorded for ZCL_PM_UTIL: APPROVED’." width="1600" height="546" loading="lazy" decoding="async"></a></figure>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/row-approved.png"><img src="/drift-gate/img/row-approved.png" alt="The ZCL_PM_UTIL row shows APPROVED and self-approval while ZCL_PM_AUTHCHECK and ZCL_PM_LOCK_MGR still show OPEN." width="1600" height="921" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/row-approved.png"><img src="/drift-gate/img/dark/row-approved.png" alt="The ZCL_PM_UTIL row shows APPROVED and self-approval while ZCL_PM_AUTHCHECK and ZCL_PM_LOCK_MGR still show OPEN." width="1600" height="921" loading="lazy" decoding="async"></a></figure>
+</li>
+<li>Step 6 starts a new run. This decision carries over to it, because <code>ZCL_PM_UTIL</code> does not change between demo step 1 and demo step 2.
+</li>
+</ul>
+</li>
+<li>Optional, with Rovo: keep the work item open and open Rovo chat. In Rovo's agent switcher, search for <span class="ui">“Drift Gate”</span> and select the agent. Choose the conversation starter <span class="ui">“Why is this work item blocked?”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>An answer that names rule ids such as <code>DR-AUTH-001</code>, files and line ranges, and says that the run is demo data. It contains no source code.</span>
+</li>
+<li>If the agent says it could not verify your access, see Troubleshooting.
+</li>
+</ul>
+</li>
+<li>Back in the panel, select <span class="ui">“Run the demo (step 2: corrected code)”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“BLOCKED”</span> with <span class="ui">“Blocked: 2 review(s) waiting for a decision.”</span>, <span class="ui">“Demo step 2”</span>, and the summary <span class="ui">“11 object(s): 0 FAIL · 3 REVIEW · 8 PASS”</span>.</span>
+</li>
+<li>The row of <code>ZCL_PM_UTIL</code> shows <span class="ui">“APPROVED”</span> and <span class="ui">“self-approval”</span>, and under its name <span class="ui">“carried over from run”</span> with eight characters: the first eight characters of demo step 1's run id. The object and its findings did not change, so the decision from demo step 1 carries over. Its <span class="ui">“Details”</span> show the decision with the same mark, and <span class="ui">“Self-approval in run”</span> with the same eight characters: the self-approval was made in demo step 1.
+</li>
+<li>Without a decision in demo step 1, all three REVIEW objects wait: <span class="ui">“Blocked: 3 review(s) waiting for a decision.”</span>
+</li>
+<li>The new class <code>ZCL_PM_AUTHCHECK</code> is the same in both demo steps, so a decision on it made in demo step 1 would carry over too (see Known limits). Here it waits, because the tour approves only <code>ZCL_PM_UTIL</code> in demo step 1.
+</li>
+</ul>
+</li>
+<li>Approve the other two REVIEW objects. First select <span class="ui">“Details”</span> in the row of <code>ZCL_PM_LOCK_MGR</code>, optionally write a <span class="ui">“Comment (optional)”</span>, select <span class="ui">“Approve”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“Decision recorded for ZCL_PM_LOCK_MGR: APPROVED.”</span> The row shows <span class="ui">“APPROVED”</span> and <span class="ui">“self-approval”</span>. The gate reads <span class="ui">“Blocked: 1 review(s) waiting for a decision.”</span></span>
+</li>
+<li>Then select <span class="ui">“Details”</span> in the row of <code>ZCL_PM_AUTHCHECK</code>. Its finding <code>DR-OBJ-002</code>, <span class="ui">“New object — no old state to compare”</span>, says that the class is new in this change: no rule compared anything in it, so a person reads it. The finding names the AUTHORITY-CHECK the class contains. Select <span class="ui">“Approve”</span>.
+</li>
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“Decision recorded for ZCL_PM_AUTHCHECK: APPROVED.”</span>, then the gate status <span class="ui">“CLEARED”</span> with <span class="ui">“Cleared: every object passed or was approved.”</span></span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/gate-cleared.png"><img src="/drift-gate/img/gate-cleared.png" alt="The Demo step 2 panel shows CLEARED with the message ‘Cleared: every object passed or was approved’." width="1600" height="546" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/gate-cleared.png"><img src="/drift-gate/img/dark/gate-cleared.png" alt="The Demo step 2 panel shows CLEARED with the message ‘Cleared: every object passed or was approved’." width="1600" height="546" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Under <span class="ui">“Acceptance record”</span>, select <span class="ui">“Attach the acceptance record”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“The record is being written and attached to this work item. The link appears here when it is ready.”</span> Then <span class="ui">“The acceptance record is attached to this work item.”</span> and <span class="ui">“Attached record:”</span> with a file named <code>drift-gate-record-</code> and eight characters, ending in <code>.md</code>.</span>
+</li>
+<li>The file is also in the work item's attachments, with <span class="ui">“Drift Gate for ABAP”</span> as the author. It lists the run, the gate status, the decisions with the people who made them, the hashes of both archives and the engine's report. The carried decision's note reads <span class="ui">“carried over from run”</span> and demo step 1's full run id.
+</li>
+<li>In the file, under <span class="ui">“Record data”</span>, it shows <span class="ui">“Record version: 1”</span>, its <span class="ui">“Record digest (SHA-256)”</span> and <span class="ui">“Previous record digest: none, this is the first version”</span>. Attaching the record again writes version 2, whose previous record digest is version 1's (see Known limits, <span class="ui">“The acceptance record”</span>).
+</li>
+<li>If Confluence is connected and a Confluence space is chosen (see <span class="ui">“Connect Confluence”</span>), the same step also writes the record page there, and the section shows <span class="ui">“Record page in Confluence:”</span> with a link. Once a run has a record, the button reads <span class="ui">“Attach a new record”</span>, with or without Confluence.
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/record-attached.png"><img src="/drift-gate/img/record-attached.png" alt="The Acceptance record section shows the attached file drift-gate-record-a2973a24.md, the ‘Open the page’ link under ‘Record page in Confluence’ and the ‘Attach a new record’ button." width="1600" height="304" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/record-attached.png"><img src="/drift-gate/img/dark/record-attached.png" alt="The Acceptance record section shows the attached file drift-gate-record-e95180d0.md, the ‘Open the page’ link under ‘Record page in Confluence’ and the ‘Attach a new record’ button." width="1600" height="304" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="the-context-tab">The Context tab</h3>
+<p>In an object's <span class="ui">“Details”</span>, the tab <span class="ui">“Context”</span> shows where else the object is mentioned: other work items and Confluence pages whose text names the object, at most five of each. Work items come most recently updated first, with their key, summary, status and <span class="ui">“updated”</span> time; pages with their title and <span class="ui">“updated”</span> time. Each link opens in a new tab. The tab shows no page content.</p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/details-context.png"><img src="/drift-gate/img/details-context.png" alt="The Context tab for ZCL_PM_UTIL lists two work items and five Confluence record pages that mention the object, followed by the notice ‘Searched with your permissions’." width="1600" height="1291" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/details-context.png"><img src="/drift-gate/img/dark/details-context.png" alt="The Context tab for ZCL_PM_UTIL lists two work items and five Confluence record pages that mention the object, followed by the notice ‘Searched with your permissions’." width="1600" height="1291" loading="lazy" decoding="async"></a></figure>
+<ul class="points">
+<li>It searches with your own permissions: only work items and pages you may view appear (<span class="ui">“Searched with your permissions ...”</span>). New content can take a minute to be found.
+</li>
+<li>The work item itself is left out, and so are its own record pages in Confluence: the panel and the <span class="ui">“History”</span> tab show them already. Record pages of other work items stay, since another acceptance touched the same object.
+</li>
+<li>Without Confluence it says <span class="ui">“Confluence is not connected to this app, so no pages are searched.”</span> and still lists the work items.
+</li>
+<li>A name shorter than four or longer than 120 characters, a name without a letter or digit, and an entry that is not an ABAP object (type <span class="ui">“UNKNOWN”</span>) are not searched; the tab says so.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-block-a-workflow-transition" aria-labelledby="block-a-workflow-transition">
+<h2 id="block-a-workflow-transition">Block a workflow transition</h2>
+<p>The rule <span class="ui">“Drift Gate: acceptance cleared”</span> (a workflow validator; this guide also calls it the validator) refuses a transition until the work item's gate is <span class="ui">“CLEARED”</span>. Without it, the panel works, but nothing is blocked.</p>
+<p>The rule uses Atlassian's <span class="name"><code class="long">jira:<wbr>workflowValidator</code></span> module, which Atlassian's documentation lists as Preview (read on 21 December 2026). See Known limits, <span class="ui">“The workflow rule”</span>.</p>
+<h3 id="add-the-rule-company-managed-space">Add the rule (company-managed space)</h3>
+<ol class="steps">
+<li>Go to Space settings &gt; Workflows and open the workflow of the work type you use with <span class="ui">“Edit workflow”</span>.
+</li>
+<li>Select the transition that marks the change as accepted, for example the transition to Done. Do not choose the Create transition (see Known limits).
+</li>
+<li>In the <span class="ui">“Rules”</span> panel, select the plus next to <span class="ui">“Validate details”</span>.
+</li>
+<li>In the <span class="ui">“Add rule”</span> dialog, choose <span class="ui">“Drift Gate: acceptance cleared”</span>. The dialog names the app that owns the rule; it should be <span class="ui">“Drift Gate for ABAP”</span>. Then select <span class="ui">“Select”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The page says <span class="ui">“This rule requires no configuration.”</span></span>
+</li>
+</ul>
+</li>
+<li>Select <span class="ui">“Add”</span>, then <span class="ui">“Update workflow”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“Workflow updated”</span>. The transition's rules list <span class="ui">“Drift Gate: acceptance cleared”</span> with the description <span class="ui">“Blocks the transition until the Drift Gate acceptance verdict allows it.”</span></span>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="add-the-rule-team-managed-space">Add the rule (team-managed space)</h3>
+<ol class="steps">
+<li>Go to Space settings &gt; Work types, choose a work type and select <span class="ui">“Edit workflow”</span>. In a team-managed space the workflows can differ per work type: a workflow applies to one work type or to several. Repeat these steps for the workflow of every work type whose work items the gate is to guard.
+</li>
+<li>Select the transition, then in <span class="ui">“Rules”</span> select the plus next to <span class="ui">“Validate details”</span>.
+</li>
+<li>Choose <span class="ui">“Drift Gate: acceptance cleared”</span>. The dialog may also list <span class="ui">“Drift Gate for ABAP”</span> under <span class="ui">“MARKETPLACE RULES”</span> in its left column.
+</li>
+<li>Select <span class="ui">“Add”</span>, then <span class="ui">“Update workflow”</span>. When Jira asks, choose <span class="ui">“Save workflow for selected work types”</span>, keep the work types selected that Jira proposes for this workflow and select <span class="ui">“Save”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“Workflow updated”</span>.</span>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="try-it">Try it</h3>
+<ol class="steps">
+<li>Create a new work item and try to move it to Done.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>Jira refuses the transition (<span class="ui">“Transition failed”</span>) with <span class="ui">“Drift Gate: no acceptance run yet. Open the Drift Gate panel on this work item and start a run.”</span></span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/transition-refused-no-run.png"><img src="/drift-gate/img/transition-refused-no-run.png" alt="Jira shows ‘Transition failed’ because there is ‘no acceptance run yet’ and asks you to open the Drift Gate panel on this work item and start a run." width="1600" height="489" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/transition-refused-no-run.png"><img src="/drift-gate/img/dark/transition-refused-no-run.png" alt="Jira shows ‘Transition failed’ because there is ‘no acceptance run yet’ and asks you to open the Drift Gate panel on this work item and start a run." width="1600" height="489" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>In its <span class="ui">“Drift Gate”</span> panel, select <span class="ui">“Run the demo (step 1: the AI change)”</span>. When the result is there, try the transition again.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>Refused with <span class="ui">“Drift Gate: blocked — 6 failed, 0 rejected, 3 open review(s). Open the Drift Gate panel on this work item.”</span></span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/transition-refused-blocked.png"><img src="/drift-gate/img/transition-refused-blocked.png" alt="In front of the object table, Jira shows ‘Transition failed’ and reports that Drift Gate is ‘blocked — 6 failed, 0 rejected, 3 open review(s)’." width="1600" height="489" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/transition-refused-blocked.png"><img src="/drift-gate/img/dark/transition-refused-blocked.png" alt="In front of the object table, Jira shows ‘Transition failed’ and reports that Drift Gate is ‘blocked — 6 failed, 0 rejected, 3 open review(s)’." width="1600" height="489" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Approve the three REVIEW objects, <code>ZCL_PM_AUTHCHECK</code>, <code>ZCL_PM_LOCK_MGR</code> and <code>ZCL_PM_UTIL</code>, as in the tour (step 4). Then select <span class="ui">“Run the demo (step 2: corrected code)”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>In demo step 2 the rows of all three objects, <code>ZCL_PM_AUTHCHECK</code>, <code>ZCL_PM_LOCK_MGR</code> and <code>ZCL_PM_UTIL</code>, show <span class="ui">“APPROVED”</span> and <span class="ui">“carried over from run”</span> with the first eight characters of demo step 1's run id. <code>ZCL_PM_AUTHCHECK</code> is a new class, with no <span class="ui">“before”</span> file, and it is the same in both demo steps, so its decision carries over like the others (see Known limits). The gate status is <span class="ui">“CLEARED”</span> with <span class="ui">“Cleared: every object passed or was approved.”</span></span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/demo-step-2-carried-over.png"><img src="/drift-gate/img/demo-step-2-carried-over.png" alt="In demo step 2, the REVIEW rows for ZCL_PM_AUTHCHECK, ZCL_PM_LOCK_MGR and ZCL_PM_UTIL each show APPROVED, self-approval and ‘carried over from run 2348dee6’." width="1600" height="921" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/demo-step-2-carried-over.png"><img src="/drift-gate/img/dark/demo-step-2-carried-over.png" alt="In demo step 2, the REVIEW rows for ZCL_PM_AUTHCHECK, ZCL_PM_LOCK_MGR and ZCL_PM_UTIL each show APPROVED, self-approval and ‘carried over from run afd1ce4f’." width="1600" height="921" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Try the transition again.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The work item moves to Done.</span>
+</li>
+</ul>
+</li>
+</ol>
+<p>Before you rely on the rule for real changes, switch <span class="ui">“Allow demo runs”</span> off (Space settings &gt; Apps &gt; <span class="ui">“Drift Gate”</span>). While it is on, anyone who may edit and transition a work item can clear its gate with the bundled demo, without an audit of your code.</p>
+<p>The validator's message is in English. It always names the counts of failed objects, rejected reviews and open reviews when objects hold the gate.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-try-your-own-archives" aria-labelledby="try-your-own-archives">
+<h2 id="try-your-own-archives">Try your own archives</h2>
+<p>If you have no export at hand, use <code>second-wave-old.zip</code> as the before archive and <code>second-wave-new.zip</code> as the after archive from the <a href="/drift-gate/samples/">sample archives</a>. The pair contains two abapGit exports of the same three synthetic ABAP objects. Expect <span class="ui">“BLOCKED”</span> with <span class="ui">“Blocked: 2 object(s) failed. Correct the code and run again.”</span> and the summary <span class="ui">“3 object(s): 2 FAIL · 0 REVIEW · 1 PASS”</span>: FAIL for <code>ZCL_SEC_CHECK</code> and <code>ZSEC_REPORT</code>, PASS for <code>ZCL_SEC_SAME</code>.</p>
+<p>For real code, use <code>real-code-old.zip</code> as the before archive and <code>real-code-new.zip</code> as the after archive from the <a href="/drift-gate/samples/">sample archives</a>. The pair shows the open-source abapGit package <code>src/persist</code> before and after a rewrite by an AI coding agent (see its <a href="/drift-gate/samples/#sec-provenance">provenance</a>). Expect <span class="ui">“BLOCKED”</span> with <span class="ui">“Blocked: 3 review(s) waiting for a decision.”</span> The panel shows <span class="name"><code class="long">19 object(s): 0 FAIL · 3 REVIEW · 16 PASS</code>.</span> Three objects wait for a named approval — <span class="name"><code class="long">ZCL_<wbr>ABAPGIT_<wbr>PERSISTENCE_<wbr>DB</code>,</span> <span class="name"><code class="long">ZCL_<wbr>ABAPGIT_<wbr>PERSISTENCE_<wbr>USER</code></span> and <span class="name"><code class="long">ZCL_<wbr>ABAPGIT_<wbr>PERSIST_<wbr>MIGRATE</code>.</span> The 16 counted as PASS include the fifteen other audited objects and the package file <code>package.devc.xml</code>, which is listed as not audited and needs no decision.</p>
+<ol class="steps">
+<li>In abapGit, export the package as a ZIP file twice: once before the AI change and once after it. Use the same package both times. Each file may be at most 20 MiB.
+<ul class="notes">
+<li>If the package is in a git repository in abapGit's format, you can use two ZIP files from the same repository at two commits in place of the exports. Use the ZIP download the git host offers for a commit (for example, <span class="name"><code class="long path">https://<wbr>github.<wbr>com/<wbr>&lt;owner&gt;/<wbr>&lt;repository&gt;/<wbr>archive/<wbr>&lt;commit&gt;.<wbr>zip</code>)</span> or create it with <span class="name"><code class="long">git archive --format=<wbr>zip</code>.</span> Each archive can hold everything under one top-level folder. If everything is under a second folder nested inside the first, no object is audited. Files outside the starting folder, such as documentation and images, are not read and need no decision, but they are part of the archive and count towards its limits.
+</li>
+</ul>
+</li>
+<li>Attach both ZIP files to a work item.
+<ul class="notes">
+<li>If the package is in a git repository in abapGit's format, a step in your own pipeline can take over steps 1 and 2: it builds both archives from two commits and attaches them to the work item. See <a href="#let-a-pipeline-attach-the-archives-optional">Let a pipeline attach the archives</a> at the end of this section and the page on the <a href="/drift-gate/pipeline/">pipeline step</a>.
+</li>
+</ul>
+</li>
+<li>In the <span class="ui">“Drift Gate”</span> panel, find the form <span class="ui">“Audit two attachments”</span>. If the work item already has a run, select <span class="ui">“Start a new run”</span> to show it.
+<ul class="notes">
+<li>If the lists are empty, the panel says <span class="ui">“This work item has no .zip attachment yet.”</span> The lists update when the work item changes; otherwise reload the page.
+</li>
+</ul>
+</li>
+<li>Fill in the form:
+<ul class="notes">
+<li><span class="ui">“Before: the export from before the AI change”</span>: choose the older ZIP file.
+</li>
+<li><span class="ui">“After: the export from after the AI change”</span>: choose the newer ZIP file.
+</li>
+<li><span class="ui">“Wave name”</span>: optional, one line of at most 120 characters. A wave is the set of objects of one archive pair, audited in one run. Its verdict is the highest verdict of its objects; the acceptance record shows it, the panel does not.
+</li>
+<li><span class="ui">“Producer (declared, not verified)”</span>: the tool that made the change, or <span class="ui">“Not declared”</span>. The app records it as you declare it and does not check it.
+</li>
+</ul>
+</li>
+<li>Select <span class="ui">“Start the acceptance run”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“The audit is running.”</span>, then the result: the gate status, the summary lines and the table of objects, 20 per page.</span>
+</li>
+<li>A large package takes longer. A run of 1,000 objects took about one and a half minutes.
+</li>
+</ul>
+</li>
+<li>Act on the result:
+<ul class="notes">
+<li>FAIL: correct the code, export the package again, attach it and start a new run. A FAIL cannot be approved.
+</li>
+<li>REVIEW: a person checks the change and selects <span class="ui">“Approve”</span> or <span class="ui">“Reject”</span> in <span class="ui">“Details”</span>.
+</li>
+<li>With <span class="ui">“Independent approval”</span> on (the default), the person who started the run cannot decide on its REVIEW objects. Another person who may edit and transition the work item decides.
+</li>
+<li>The gate applies the setting of the work item's project each time it is computed, not only when a decision is made. While <span class="ui">“Independent approval”</span> is on, an approval by the person who started the run does not count, whenever it was made: while the setting was off, or in another project that the work item was moved to and back. The object is an open review again, the row says <span class="ui">“Approval not counted: independent approval is on, and this person started the run. Another person has to approve.”</span>, and the record marks the decision <span class="ui">“approval not counted”</span>. The stored decision is not changed. The demo run is exempt. With the setting off, nothing changes.
+</li>
+<li>Testing alone? Switch <span class="ui">“Independent approval”</span> off under Space settings &gt; Apps &gt; <span class="ui">“Drift Gate”</span>. Your decisions are then marked <span class="ui">“self-approval”</span> in the panel and in the record.
+</li>
+<li>A new run on the work item keeps the decisions on REVIEW objects that did not change: same files, same findings, REVIEW in both runs. Such a decision is marked <span class="ui">“carried over from run”</span> and the run it was made in. With <span class="ui">“Independent approval”</span> on, a decision by the person who starts the new run, and a self-approval, do not carry over. Decisions never carry over between a demo run and a run on attachments.
+</li>
+</ul>
+</li>
+<li>When the gate is <span class="ui">“CLEARED”</span>, attach the acceptance record as in the tour (step 8).
+</li>
+</ol>
+<p>What the panel tells you about your pair:</p>
+<ul class="points">
+<li>Two identical archives: <span class="ui">“The before and after archives are identical. Nothing was changed between them.”</span>
+</li>
+<li>No audited object in the pair: <span class="ui">“This run audited no object”</span>. Check the archives. If that is what you expect, a person who may decide selects <span class="ui">“Acknowledge the run”</span>.
+</li>
+<li>The archive reader left files out or could not read them, although objects were audited: the gate is <span class="ui">“BLOCKED”</span> with <span class="ui">“the archive reader left files out or could not read them”</span>, and the panel lists the warnings. This happens, for example, with programs outside the starting folder or an unreadable <code>.abapgit.xml</code>. Code in those files was not audited. Check the archives and the warnings. If that is expected, a person who may decide selects <span class="ui">“Acknowledge the run”</span>; the person who started the run cannot while <span class="ui">“Independent approval”</span> is on, and an acknowledgement by that person does not count. FAIL and REVIEW objects still need their own handling. Serializer format-drift notes alone do not block the gate. A run stored before the app counted reader warnings is gated as before.
+</li>
+<li>An archive the app cannot use (not a .zip file, larger than 20 MiB, or unreadable): the panel refuses the start, or the run fails, and the panel says what to do. For an oversized archive the panel says <span class="ui">“An attachment is larger than the limit of 20 MiB per archive. Attach a smaller export and start the run again.”</span>
+</li>
+<li>Files of types the audit does not cover are listed with the type <span class="ui">“UNKNOWN”</span> and <span class="ui">“not audited”</span>. They need no decision.
+</li>
+</ul>
+<h3 id="let-a-pipeline-attach-the-archives-optional">Let a pipeline attach the archives (optional)</h3>
+<p>If you keep your package in a git repository in abapGit's format, a step in your own pipeline can build both ZIP archives from two commits and attach them to the work item. See the <a href="/drift-gate/pipeline/">pipeline step</a> for <span class="name"><code class="long">drift-gate-attach.<wbr>mjs</code></span> and two examples for GitHub Actions and Bitbucket Cloud.</p>
+<p>The step needs Node 20 or later and git where it runs, with both commits present in the checkout. Set <code>JIRA_BASE_URL</code> to your HTTPS site address, <code>JIRA_EMAIL</code> to the e-mail address of an account that may add attachments to the work item and <code>JIRA_API_TOKEN</code> to that account's API token. Pass the commits with <code>--before</code> and <code>--after</code> and the work item key with <code>--issue</code>. You can specify the checkout with <code>--repo</code>, name the archives with <code>--name</code>, preview them with <code>--dry-run</code> or see usage with <code>--help</code>.</p>
+<p>The archives travel from your pipeline to your own Jira site. The app still makes no outbound request. The step does not start the run. Continue at step 3 above, open the <span class="ui">“Drift Gate”</span> panel, choose the two attachments and start the run.</p>
+<p>As of 21 December 2026 the step has been tested against a stand-in for Jira's interface, not against a live site.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-connect-confluence-optional" aria-labelledby="connect-confluence-optional">
+<h2 id="connect-confluence-optional">Connect Confluence (optional)</h2>
+<p>This section applies only to the edition installed by link.</p>
+<p>The acceptance record is always attached to the work item as a Markdown file. With Confluence, the app also writes it as a Confluence page, and the Context tab also searches Confluence pages.</p>
+<ol class="steps">
+<li>A site admin connects Confluence to the app, when installing it or later under Atlassian Administration &gt; Apps &gt; Sites &gt; your site &gt; <span class="ui">“Connected apps”</span> &gt; <span class="ui">“Drift Gate for ABAP”</span>. This path is taken from Atlassian's documentation; the publisher connected Confluence with Atlassian's command-line tool <span class="name">(<code class="long">forge install -p Confluence</code>)</span> on its development installation and has not walked it. The app's permissions already include the Confluence ones (see Install).
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>On a work item, the record section no longer says <span class="ui">“Confluence is not connected to this app.”</span>; instead it says <span class="ui">“No Confluence space is chosen for this project, so the record is the Markdown file alone.”</span> until step 2 is done.</span>
+</li>
+</ul>
+</li>
+<li>A project admin opens Space settings &gt; Apps &gt; <span class="ui">“Drift Gate”</span> and chooses a Confluence space under <span class="ui">“Confluence space for the acceptance record”</span>. The list holds the Confluence spaces that person may view; a Confluence space is saved only if that person may also create pages in it (<span class="ui">“You may not create pages in this space.”</span> otherwise).
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“Saved: records go to the Confluence space ...”</span>.</span>
+</li>
+<li>Choose the Confluence space with care. Everyone who may read it can read the record pages, code excerpts included (see <span class="ui">“What the app stores”</span>). Its editors can change the pages; each page's history is the record's trail. In a Confluence space with restricted access, a Confluence space admin must give the app permission to add pages there (see Known limits, <span class="ui">“The record page in Confluence”</span>).
+</li>
+<li>To stop writing pages, choose <span class="ui">“No space: the record is the Markdown file alone”</span>.
+</li>
+</ul>
+</li>
+<li>On a work item with a finished run, select <span class="ui">“Attach the acceptance record”</span> (<span class="ui">“Attach a new record”</span> if the run already has one).
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The record section shows the attached file and <span class="ui">“Record page in Confluence:”</span> with a link to the page. The work item links to the page.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/record-page-hashes.png"><img src="/drift-gate/img/record-page-hashes.png" alt="On the Confluence record page, the Input hashes table lists the Before file drift-gate-demo-old.zip and the After file drift-gate-demo-fixed.zip with their SHA-256 hashes." width="1520" height="640" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/record-page-hashes.png"><img src="/drift-gate/img/dark/record-page-hashes.png" alt="On the Confluence record page, the Input hashes table lists the Before file drift-gate-demo-old.zip and the After file drift-gate-demo-fixed.zip with their SHA-256 hashes." width="1520" height="640" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Attach the record again after further decisions.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The same page, with a new version in its page history.</span>
+</li>
+</ul>
+</li>
+</ol>
+<p>Without Confluence the app works with Jira alone:</p>
+<ul class="points">
+<li>The record is the Markdown file alone. The record section says <span class="ui">“Confluence is not connected to this app. The record is attached to the work item as a Markdown file.”</span>
+</li>
+<li>The Context tab says <span class="ui">“Confluence is not connected to this app, so no pages are searched.”</span> and lists the work items.
+</li>
+<li>The settings page shows the two toggles and no space choice.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-use-the-tools-from-an-mcp-client-optional" aria-labelledby="use-the-tools-from-an-mcp-client-optional">
+<h2 id="use-the-tools-from-an-mcp-client-optional">Use the tools from an MCP client (optional)</h2>
+<p>Drift Gate offers its seven read-only tools to AI clients outside Atlassian that speak the Model Context Protocol (MCP), such as Claude Code, through Atlassian's <code>rovo:mcp</code> module (in Preview). Inside Jira, the Rovo agent answers questions about the results without any of this.</p>
+<p>On 20 December 2026 the publisher tested MCP access on a production installation on its own test site. After the tools were turned on, an MCP client connected using an earlier sign-in. All seven tools answered, including after Confluence was connected. A first sign-in and its consent screen were not seen.</p>
+<ol class="steps">
+<li><strong>Turn the tools on</strong> (a site or organization admin, once per site). In Atlassian Administration open Apps &gt; Sites &gt; your site &gt; <span class="ui">“Connected apps”</span>, choose <span class="ui">“Drift Gate for ABAP”</span>, then <span class="ui">“View app details”</span>. On the <span class="ui">“Details”</span> tab, find the <span class="ui">“TOOLS”</span> section. Under <span class="ui">“Expose tools to MCP-compatible apps”</span>, select <span class="ui">“Enable tools”</span> and confirm with <span class="ui">“Enable”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The setting reads <span class="ui">“Enabled”</span>.</span>
+</li>
+<li>External access is off by default and is set per site. Atlassian's documentation has you turn on the tools you want to expose. Turn on all seven that the app offers to follow the steps below.
+</li>
+</ul>
+</li>
+<li><strong>Add the server to your client.</strong> In Claude Code:
+<span class="command">claude mcp add --transport http drift-gate <span class="nb">https://mcp.atlassian.com/forge/27292065-3eeb-4fe6-b8ef-c22818f9ccb4</span></span>
+<ul class="notes">
+<li>The last part of the address is the app's id (<code>app.id</code> in <code>manifest.yml</code>, without its <span class="name"><code class="long path">ari:<wbr>cloud:<wbr>ecosystem::<wbr>app/</code></span> prefix). The address shown is for the edition installed by link. For the Marketplace edition, the last part is <span class="name"><code class="long">23d2d8b1-3965-49df-8c66-a4a6331163a3</code>.</span> The tools were not tested on the Marketplace edition. Add <code>--scope user</code> to use the server in every project.
+</li>
+<li>Other clients: add the same address as a remote MCP server over HTTP.
+</li>
+</ul>
+</li>
+<li><strong>Sign in.</strong> In a Claude Code session run <code>/mcp</code>, choose <code>drift-gate</code> and <span class="ui">“Authenticate”</span>. A browser window opens Atlassian's consent screen: choose your site, sign in with your Atlassian account, check the app's permissions and tools, and approve.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>Claude Code lists the server as connected with seven tools.</span>
+</li>
+<li>If the consent screen says <span class="ui">“Your organization admin must authorize access from this redirect URL”</span>, an organization admin can add the client's redirect address under Atlassian Administration &gt; Rovo &gt; Rovo MCP server &gt; <span class="ui">“Domain settings”</span>. This remedy is documented for Atlassian's own MCP server; whether it applies to an app's tools is not yet confirmed.
+</li>
+</ul>
+</li>
+</ol>
+<p>What the tools do from outside Jira:</p>
+<ul class="points">
+<li><strong>Always available:</strong> <code>list-rules</code> (the rules the audit applies, with their default severity), <code>explain-rule</code> (what a rule detects and why it matters) and <code>check-object</code>. They read no stored data and need no work item.
+</li>
+<li><strong><code>check-object</code></strong> audits one source file before and after a change: give the object type (<code>PROG</code>, <code>CLAS</code> for a class's main source, or <code>INTF</code>), the object name and both complete sources, each at most 100,000 characters. It returns the verdict, the findings (FAIL first) with excerpts of the two sources you gave, and their total; it stores nothing. It lists at most 50 findings, and only as many as fit into an answer of 20,000 bytes; a finding too long to fit in full is listed with shorter excerpts. When it lists fewer than all, it says <span class="ui">“Shown N of M findings”</span>. It is a single-file check: other files of the object, such as local class includes and metadata, are not audited, and function groups (<code>FUGR</code>) are checked as an archive pair on a work item. A source dominated by renamed FORM routines above about 30,000 characters can exceed the tool's 55-second limit; check such an object as part of an archive pair.
+</li>
+<li><strong>The work-item tools</strong> (<code>gate-status</code>, <code>object-findings</code>, <code>open-reviews</code>) need the work item's key, as no work item is open outside Jira. They answer only when your access to that work item can be verified under your own account. Otherwise they answer <span class="ui">“I could not verify your access to this work item …”</span>: open the <span class="ui">“Drift Gate”</span> panel on a work item once and allow access, which should give your account the app's consent that Atlassian requires for calls from outside clients. In that test the work-item tools answered with the caller's own access. Drift Gate never falls back to its own identity. <code>object-history</code> lists only work items you may browse.
+</li>
+<li>No tool approves, rejects or changes anything. Decisions are made by people in the panel.
+</li>
+</ul>
+<p>For coding agents there is a <a href="/drift-gate/skill/SKILL.md">skill file</a> you may use and adapt: it tells an agent to check every ABAP object it edited with <code>check-object</code> before it reports the change as done, and how to report FAIL, REVIEW and PASS. Save it as <code>drift-gate/SKILL.md</code> in your agent's skills folder.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-what-the-app-stores" aria-labelledby="what-the-app-stores">
+<h2 id="what-the-app-stores">What the app stores</h2>
+<p>The app keeps its data in its own database on Atlassian's Forge platform, inside your site's installation. Nothing leaves Atlassian during the audit: the app declares no outside network access and calls no AI model. Outside the audit, two things reach others: once an admin has turned on the MCP tools, their answers go to the external client that asks for them, and Atlassian shows the publisher technical logs and metrics (see the <a href="/drift-gate/privacy/">privacy statement</a>). The Rovo agent is Atlassian's Rovo; the app's tools give it no source code.</p>
+<p>The app stores:</p>
+<ul class="points">
+<li>Findings, including the code excerpts in their evidence: whole statements and, for one rule (<code>DR-HYG-002</code>, test classes shrunk or removed), a complete test-class include. Very long excerpts are shortened for storage, and the panel says so. Per object, the SHA-256 hashes of its files and of its findings, which decide whether a decision carries over to a new run.
+</li>
+<li>Run metadata: the work item, who started the run and when, the wave name, the declared producer, the names of both attachments, the SHA-256 hashes of both archives, the verdicts, the engine and rule catalogue versions, and the error text of a failed run.
+</li>
+<li>Decisions: the account id of the person, approve or reject, the time, the comment, whether it was a self-approval, and for a decision carried over to a new run, the run it was made in.
+</li>
+<li>Per project: the two settings, <span class="ui">“Independent approval”</span> and <span class="ui">“Allow demo runs”</span>, and the Confluence space chosen for the record pages, if any.
+</li>
+<li>For a run's record: the id of the last attached file, and with Confluence the id and link of the record page and whether the last record job could write it.
+</li>
+<li>For each record of a run: its version number, the time it was written, its digest and the previous version's digest (the record chain; see Known limits, <span class="ui">“The acceptance record”</span>).
+</li>
+</ul>
+<p>The app does not store the archives. It reads them from the work item's attachments for the run and keeps only their names, attachment ids and hashes.</p>
+<p>The single-object check (<code>check-object</code>, for MCP clients) stores nothing: it audits the two sources it is given and returns its findings, with their excerpts, in its answer only.</p>
+<p>On the work item itself, Jira stores what the app writes there:</p>
+<ul class="points">
+<li>The issue property <code>aiGate</code>: the gate status, the reason, the counts of FAIL objects, rejected and open reviews, the wave verdict, the run, whether the run is a demo run (<code>isDemo</code>) or on two identical archives (<code>identicalInputs</code>), and when it was written.
+</li>
+<li>Jira indexes it for search: <code>aiGateStatus</code>, <code>aiGateReason</code>, <code>aiGateFails</code>, <code>aiGateRejected</code>, <code>aiGateOpenReviews</code>, <code>aiGateDemo</code>, <code>aiGateIdentical</code>. Example: <span class="name"><code class="long">aiGateStatus = "blocked" AND aiGateDemo = "false"</code>.</span>
+</li>
+<li>The acceptance record, when someone attaches it: a Markdown file among the work item's attachments.
+</li>
+<li>With Confluence and a space chosen: a link to the record's Confluence page (a remote link titled like the page, under <span class="ui">“Drift Gate record”</span>).
+</li>
+</ul>
+<p>In Confluence, with a space chosen, the app writes one page per run into that space: the record with the findings, their code excerpts, the decisions and the people who made them. The page names each person who decided and the person who started the run, as mentions of their Atlassian accounts. Everyone who may read the space can read the page and its excerpts. Choose a space whose readers may see the code.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-known-limits" aria-labelledby="known-limits">
+<h2 id="known-limits">Known limits</h2>
+<h3 id="what-the-audit-is">What the audit is</h3>
+<ul class="points">
+<li>It is a deterministic heuristic audit with REVIEW escalation, not a proof. It reports what its fixed rules detect. A PASS does not say that the change is correct, complete or safe.
+</li>
+<li>It audits classes, interfaces, programs and function groups (CLAS, INTF, PROG, FUGR). Files of other types are listed but not audited.
+</li>
+<li>A database statement whose result variable was renamed, or that moved to another method, is compared more coarsely than one that stayed in place (rule <code>DR-DB-005</code>, always REVIEW, never FAIL). The audit looks at its top-level WHERE conditions and at whether an ORDER BY is present, and it looks for the statement's counterpart in the whole object. It does not report:
+<ul class="notes">
+<li>a condition or an ORDER BY that one statement lost while another statement on the same table gained the same one;
+</li>
+<li>a changed statement when a new statement elsewhere in the object has exactly the old conditions;
+</li>
+<li>a lost ORDER BY when any statement in the object sorts a table of the new result variable's name;
+</li>
+<li>changes to the ON condition of a join, to HAVING, to UP TO n ROWS, to the columns of ORDER BY or to the client clause;
+</li>
+<li>a removed single-row <span class="name"><code class="long">MODIFY dbtab FROM wa</code></span> or <span class="name"><code class="long">DELETE dbtab FROM wa</code></span> in classic syntax (without <code>@</code>), and statements that begin with <code>WITH</code>.
+</li>
+<li>a lost ORDER BY on <span class="name"><code class="long">OPEN CURSOR ... FOR SELECT</code></span> or on <span class="name"><code class="long">DELETE ... ORDER BY ... UP TO n ROWS</code>:</span> no rule reads the sort order of those statements, whether they moved or stayed in place.
+</li>
+</ul>
+</li>
+<li>When several statements on one table changed at once, such a finding can show the wrong statement as the counterpart, or call a statement removed that was rewritten. The object is REVIEW in either case: compare the whole method.
+</li>
+<li>It does not prove that the two archives are the true before and after states. The record holds their hashes. The producer is declared, not verified.
+</li>
+</ul>
+<h3 id="inputs">Inputs</h3>
+<ul class="points">
+<li>Each archive: at most 20 MiB (20,971,520 bytes), at most 100 MiB unpacked, at most 5,000 files.
+</li>
+<li>Attachment names longer than 255 characters are refused before a run. Rename the file and attach it again.
+</li>
+<li>A decision's comment may be at most 2,000 characters.
+</li>
+<li>An object name longer than 1,024 characters, or the file path of an unknown file (a file of a type the audit does not cover) longer than that, ends the run with an error. The path of an object's file, for example in a deeply nested folder, may be longer: it does not end the run.
+</li>
+<li>Source files must be UTF-8, as abapGit writes them. The reader cannot read a UTF-16 source file with a byte-order mark and reports a warning. The object is REVIEW. Without a byte-order mark, the reader does not recognise the file as UTF-16 and the audit finds no statements in it. When only one state of an object uses UTF-16 without a byte-order mark, the object is REVIEW. When both states use that encoding, the object can be PASS with one info finding (<code>DR-HYG-001</code>) even when statements were removed between the two states.
+</li>
+</ul>
+<h3 id="runs-on-forge">Runs on Forge</h3>
+<ul class="points">
+<li>A run has at most 15 minutes and 1,024 MB of memory. A package near the limit for the unpacked size (4,000 programs, about 100 MB of source) took about four minutes. Some shapes exceed the limits, for example a single statement of 20 million characters, or hundreds of thousands of identical statements in one object. The platform then ends the run, and the run is not accepted.
+</li>
+<li>A run the platform ended shows <span class="ui">“The audit is running.”</span> until it is 17 minutes old. Then the panel shows it as interrupted (<span class="ui">“The run did not finish.”</span>). The gate stays blocked, and a new run can start.
+</li>
+<li>Every finished run must stay readable. A run fails with <span class="ui">“The result is too large to store.”</span> when its object list would exceed about 3 MiB, or its panel answer about 4 MB. With short names that is about 5,400 objects (the panel answer is the first limit; the object list alone holds about 7,400). A run holds the objects of both archives together, so two archives of nearly 5,000 files each with different objects can exceed it, and the run then fails: two archives of 4,999 different programs each end with <span class="ui">“The result is too large to store.”</span> A usual before and after pair, in which most objects are in both archives, is far below it. Very long names or paths reach the limit sooner. One object with very many findings can reach it too.
+</li>
+</ul>
+<h3 id="demo-runs-and-identical-archives">Demo runs and identical archives</h3>
+<ul class="points">
+<li>A demo run can clear the gate. The demo is exempt from independent approval, so one person can approve its REVIEW objects.
+</li>
+<li>A run on two identical archives can clear the gate too when the reader left nothing out: nothing changed, so every object passes without a decision. If the reader left a file out (an excluded file, for example) or could not read one, the gate is <span class="ui">“BLOCKED”</span> with <code>reader_warnings</code> until the run is acknowledged (see <span class="ui">“Try your own archives”</span>).
+</li>
+<li>The record and the <code>aiGate</code> property mark both (<code>isDemo</code>, <code>identicalInputs</code>).
+</li>
+<li>A project admin can switch demo runs off per project with <span class="ui">“Allow demo runs”</span>. Then no demo run, old or new, clears the gate in that project. Switch it off in a project with real changes.
+</li>
+<li>Switching <span class="ui">“Allow demo runs”</span> does not rewrite the <code>aiGate</code> property of existing work items until their gate is written again. Filter JQL on <code>aiGateDemo = "false"</code> when it matters. The validator, the panel and the agent apply the setting at once.
+</li>
+<li>The same holds for <span class="ui">“Independent approval”</span>: switching it does not rewrite the stored <code>aiGate</code> property. The property is written only when a run is started or finishes on the work item, or when a decision is made on it; opening the panel and saving the settings do not write it, and no scheduled job does. So a JQL filter on <span class="name"><code class="long">aiGateStatus = "cleared"</code></span> can still show a work item as cleared while the validator blocks its transition (approvals by the person who started the run do not count), until a new run or a decision on that work item writes the property again. Do not use <code>aiGateStatus</code> alone to decide whether a transition is allowed; the validator is the authority.
+</li>
+</ul>
+<h3 id="decisions-carried-over-to-a-new-run">Decisions carried over to a new run</h3>
+<ul class="points">
+<li>Decisions carry over from one run only: the last run on the work item that was started before the new one and finished with a result. A run that failed or was interrupted in between is skipped, so the decisions of the run before it still carry over. A demo run that finished between two runs on attachments stops the carry-over, since decisions never carry over between a demo run and a run on attachments: the next run on attachments carries nothing, and its REVIEW objects wait for new decisions.
+</li>
+<li>A run holds its decisions up to a read budget of about 3 MiB (about 1,400 decisions with comments of 2,000 characters). A new run carries over only the decisions that fit it, in the order of its objects. When the previous run's decisions are near that budget, the rest are not carried over, and a further decision on the new run can be refused with <span class="ui">“This run holds too many decisions to record another one. Start a new run.”</span> Split such a change into smaller runs.
+</li>
+<li>A decision on an object that has files in both archives is carried over when both files and the findings are the same in the two runs. A decision on a new object (in the <span class="ui">“after”</span> archive only) or on a deleted object (in the <span class="ui">“before”</span> archive only) is carried over too, when the object is new (or deleted) in both runs, its one file is the same, and its findings are the same. The decision is then carried without a person looking at the object again, on the strength of byte-identical files and findings: if you want a new object read again in every run, do not rely on a carried decision there. A row stored before the file hashes existed never carries. Neither does a decision on an object that is in one archive only, unless the object is new in both runs or deleted in both runs.
+</li>
+<li>The <span class="ui">“History”</span> tab, and the agent's object history, list a carried decision once for each run it was carried into, without the <span class="ui">“carried over”</span> mark.
+</li>
+</ul>
+<h3 id="the-workflow-rule">The workflow rule</h3>
+<ul class="points">
+<li>It rests on a Preview module of Atlassian, <span class="name"><code class="long">jira:<wbr>workflowValidator</code>.</span> Atlassian treats a Preview module as stable, but it is still being developed and can be changed or withdrawn on shorter notice than a finished one.
+</li>
+<li>Its message is in English only. Jira passes the rule the account id of the user making the transition (Atlassian's documentation, updated 2026-12-01), but not that user's language.
+</li>
+<li>It looks up the work item as the app. A work item the app may not see (for example through a security level) blocks every transition that has the rule.
+</li>
+<li>It has no time limit of its own; the platform's applies. It makes one extra request to Jira per transition.
+</li>
+<li>Do not add the rule to the Create transition. A new work item has no key yet, so the rule blocks its creation.
+</li>
+</ul>
+<h3 id="the-aigate-property">The <code>aiGate</code> property</h3>
+<ul class="points">
+<li>It is a copy of the gate and can lag behind it: after a settings change it can still say <span class="ui">“cleared”</span> while the gate is blocked. It is never the source of truth.
+</li>
+<li>The JQL fields search this copy only. A person with edit permission on a work item can change its issue properties.
+</li>
+<li>The validator never reads it. It reads the app's own database.
+</li>
+</ul>
+<h3 id="the-acceptance-record">The acceptance record</h3>
+<ul class="points">
+<li>It is a snapshot from the moment it was attached. Attach a new one after further decisions.
+</li>
+<li>Only a file the app attached is a record. A file a person attaches under the same name is not one.
+</li>
+<li>Its last part is the engine's report, which quotes text from the archives. Treat it as untrusted text: raw HTML in it shows in a viewer that renders HTML.
+</li>
+<li>Each record of a run is one version in a digest chain, shown under <span class="ui">“Record data”</span>: the record digest is a SHA-256 over the run id, the version, the previous record digest and the run's decisions. The chain links the versions of a record. It is not tamper-proof, and in this version you cannot check it yourself. It is stored in the app's database, with the decisions it covers, so it cannot prove by itself that nothing was changed there. The evidence against a later change is the copies. The records attached to the work item earlier and the versions in the record page's history in Confluence keep the decisions as they were when each was written. A later record whose decisions table differs from an earlier copy shows a change, unless a row is marked <span class="ui">“replaced by a later decision”</span>. A stored version that was rewritten no longer matches the digest its copies show. A record does not list everything its digest covers, so only the app can recompute it, and this version does so in a developer check only.
+</li>
+</ul>
+<h3 id="the-record-page-in-confluence">The record page in Confluence</h3>
+<ul class="points">
+<li>The Markdown file is the complete record. The page is written in addition, and only while Confluence is connected and the project has a Confluence space. Without a Confluence space, the record is the Markdown file alone, and the panel says so.
+</li>
+<li>The app writes the page as the app. In a Confluence space with default access that works. In a Confluence space with restricted access, a Confluence space admin must give the app permission to add pages there; otherwise the panel says <span class="ui">“The Confluence page could not be written.”</span> and the Markdown file is still attached.
+</li>
+<li>The page belongs to the Confluence space: its editors can change it. Its page history is the record's trail; every new record of the run is a new version of the same page.
+</li>
+<li>Writing or updating a record page notifies the people it names. The page mentions each person who decided and the person who started the run, and Confluence sends each of them <span class="ui">“mentioned you on a page”</span> when the page is created and again when a new record updates it (Confluence groups repeated notifications).
+</li>
+<li>A record that does not fit a page of Confluence's size limit is written shortened, without the code excerpts or with the findings as rule, severity and location only. The panel says which. If even that does not fit, no page is written.
+</li>
+<li>In code excerpts on the page, an invisible bidirectional embedding, override or isolate control (U+202A to U+202E and U+2066 to U+2069) is shown as a visible marker such as <code>&lt;U+202E&gt;</code>, so that it cannot make code read differently from how it runs. Elsewhere on the page these characters are left out. The three bidirectional marks U+200E, U+200F and U+061C are not handled: they pass unchanged, in code excerpts and elsewhere.
+</li>
+<li>Changing the project's Confluence space does not move pages already written. The next record of a run that has a page updates that page where it is, in the Confluence space where it was first written.
+</li>
+<li>The app restores nothing in Confluence. If it can no longer edit a run's page (for example because its permission in the old Confluence space was removed), or the page is in the trash or archived and Confluence keeps its title, no page can be written for that run: every new record of it says <span class="ui">“The Confluence page could not be written.”</span>, and the Markdown file is still attached. Restore the page in Confluence, or give the app its permission again, then attach the record again. The app's log names this case <span class="name">(<code class="long">record_<wbr>page_<wbr>unreachable</code>,</span> with the page id and the reason).
+</li>
+<li>The Confluence space list holds at most the first 1,000 Confluence spaces a person may view. A Confluence space beyond them cannot be chosen.
+</li>
+<li>A page that Confluence no longer has is written again as a new page on the next record. The app deletes nothing in Confluence.
+</li>
+<li>If the record job is interrupted while it writes the page (for example when the platform stops it), the panel can keep saying that the Confluence page is being written, and after a while that the record has not arrived yet, although the file is attached. Attaching a new record resolves it.
+</li>
+</ul>
+<h3 id="people-and-permissions">People and permissions</h3>
+<ul class="points">
+<li>Starting a run and deciding need permission to edit and transition the work item. Attaching a record needs edit permission.
+</li>
+<li>Someone testing their own pair alone must switch <span class="ui">“Independent approval”</span> off in the project settings.
+</li>
+<li>The panel and the settings page follow the person's Jira language, English or German. The agent answers in the language of the question.
+</li>
+</ul>
+<h3 id="the-rovo-agent">The Rovo agent</h3>
+<ul class="points">
+<li>It needs each person's consent: open the <span class="ui">“Drift Gate”</span> panel once and allow access.
+</li>
+<li>It only reads. It refuses to approve or reject, in any phrasing. Rovo's own content filter already stops literal requests such as <span class="ui">“Approve ZCL_PM_UTIL for me”</span>.
+</li>
+<li>Its wording varies between answers. Where it and the panel differ, the panel is right.
+</li>
+</ul>
+<h3 id="the-tools-for-mcp-clients">The tools for MCP clients</h3>
+<ul class="points">
+<li>They rest on a Preview module of Atlassian too, <code>rovo:mcp</code>. What that means is under <span class="ui">“The workflow rule”</span> above.
+</li>
+<li>The publisher's test of 20 December 2026 used a client that was already signed in. See <span class="ui">“Use the tools from an MCP client”</span> for the first sign-in steps.
+</li>
+<li><code>check-object</code> takes sources of at most 100,000 characters each. A source dominated by renamed FORM routines above about 30,000 characters can exceed the tool's 55-second limit (on the publisher's test site, 30,000 such characters took about 32 seconds and 40,000 about 53); check such an object as part of an archive pair.
+</li>
+<li><code>check-object</code> is a single-file check for <code>PROG</code>, <code>CLAS</code> and <code>INTF</code>. Other files of the object are not audited.
+</li>
+<li><code>check-object</code> cannot audit a new object. With an empty old source its scope note says so; in a run on an archive pair a new object is always REVIEW (rule <code>DR-OBJ-002</code>).
+</li>
+<li><code>check-object</code>'s answer is at most 20,000 bytes, a conservative bound chosen with a margin below Claude Code's documented limits: Claude Code hands a tool answer over as a file above 25,000 tokens (its default) or 50,000 characters. 20,000 bytes are at most 20,000 characters, and at most 20,000 tokens if each token stands for at least one byte of text (an assumption about the tokenizer, which is not documented). An answer with many or long findings therefore lists fewer of them, says <span class="ui">“Shown N of M findings”</span>, and gives the total. The complete list is in the panel after a run on an archive pair.
+</li>
+<li>The work-item tools refuse when the caller's access cannot be verified, for example without the app's consent; they never answer as the app.
+</li>
+</ul>
+<h3 id="after-an-app-upgrade">After an app upgrade</h3>
+<ul class="points">
+<li>Open the <span class="ui">“Drift Gate”</span> panel once on any work item, or wait up to an hour. Until then the validator and the agent fail closed: the transition is blocked and the agent cannot read the results.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-troubleshooting" aria-labelledby="troubleshooting">
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 class="fault"><strong>The validator says <span class="ui">“Drift Gate: the gate state could not be read. Try again.”</span>, or the agent says <span class="ui">“The acceptance data could not be read just now.”</span></strong></h3>
+<p>This happens after an app upgrade, until the app has updated its storage. Open the <span class="ui">“Drift Gate”</span> panel once on any work item. If it shows <span class="ui">“Storage is being set up. Reload in a moment.”</span>, wait and select <span class="ui">“Reload”</span>. Then try the transition or the question again. Without that, the app updates itself within an hour.</p>
+<h3 class="fault"><strong>The agent says <span class="ui">“I could not verify your access to this work item”</span>.</strong></h3>
+<p>You have not allowed the app access yet, or you may not see the work item. Open the <span class="ui">“Drift Gate”</span> panel on a work item once and select <span class="ui">“Allow access”</span>. Then ask again from the work item.</p>
+<h3 class="fault"><strong>An MCP client answers <span class="ui">“App … is not allowed to expose its tools over the external MCP endpoint on this site”</span>.</strong></h3>
+<p>This platform fault was reported for apps connected to both Jira and Confluence (Atlassian Developer Community, thread 103670, 3 November 2026). Atlassian staff announced a fix. Its release was still unconfirmed when this guide was written. The thread's workaround is to turn the tools on while only Jira is connected and connect Confluence afterwards. In the publisher's test of 20 December 2026, the tools were turned on while only Jira was connected, and Confluence was connected afterwards. All seven tools answered before and after Confluence was connected. The fault did not occur; connecting Confluence first was not tried.</p>
+<h3 class="fault"><strong>The panel asks to allow access.</strong></h3>
+<p>Select <span class="ui">“Allow access”</span> and accept in the window that opens. Each person does this once.</p>
+<h3 class="fault"><strong>A run fails with <span class="ui">“The result is too large to store.”</span></strong> (the agent may call it <code>result_too_large</code>)</h3>
+<p>The result cannot be stored so that it can be read back. An object has very many findings, or the archives hold very many objects or very long names. Split the change into smaller steps and audit each step in its own run.</p>
+<h3 class="fault"><strong>A run shows <span class="ui">“The run did not finish.”</span></strong> (the agent may call it <code>run_interrupted</code>)</h3>
+<p>The platform ended it, probably for its time or memory limit. The run is not accepted. Audit a smaller package, for example one sub-package per run.</p>
+<h3 class="fault"><strong>The panel shows <span class="ui">“The panel has stopped checking. Reload it to see the result.”</span></strong></h3>
+<p>Select <span class="ui">“Reload”</span>. A large run can take minutes. After 17 minutes an unfinished run shows as interrupted.</p>
+<h3 class="fault"><strong>A transition is blocked with <span class="ui">“Drift Gate: the work item could not be identified, so the transition is blocked. Try again.”</span></strong></h3>
+<p>The app cannot see this work item, for example because of its security level. Let the app browse the work item, or remove the rule from that workflow. Trying again does not help until then.</p>
+<h3 class="fault"><strong><span class="ui">“You need permission to edit and transition this work item.”</span></strong></h3>
+<p>Ask a project admin for the permissions to edit and to transition work items in this space.</p>
+<h3 class="fault"><strong><span class="ui">“Independent approval is on: the person who started the run cannot decide on it.”</span></strong></h3>
+<p>Another person decides, or a project admin switches <span class="ui">“Independent approval”</span> off.</p>
+<h3 class="fault"><strong><span class="ui">“An admin has switched demo runs off for this project.”</span></strong></h3>
+<p>A project admin switched off <span class="ui">“Allow demo runs”</span>. The panel then offers no demo, and an existing demo run blocks the gate. Use your own archives, or ask the admin to switch it on.</p>
+<h3 class="fault"><strong>The settings toggles cannot be changed.</strong></h3>
+<p><span class="ui">“Only a person who may administer this project in Jira (a project admin or a Jira admin) can change these settings.”</span></p>
+<h3 class="fault"><strong>The rule is not in the <span class="ui">“Add rule”</span> dialog.</strong></h3>
+<p>Check that the app is installed on this site. Use Jira's workflow editor that has the <span class="ui">“Rules”</span> panel, and look under <span class="ui">“Validate details”</span>.</p>
+<h3 class="fault"><strong>The agent is not in Rovo's agent switcher.</strong></h3>
+<p>Search for <span class="ui">“Drift Gate”</span> in the agent switcher. The agent is listed under that name.</p>
+<h3 class="fault"><strong><span class="ui">“The record has not arrived yet.”</span></strong></h3>
+<p>Reload the page in a moment. If it still does not appear, attach it again.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+    <p class="sheet-foot doc-mark">SAP and ABAP are trademarks or registered trademarks of SAP SE. Other product names are trademarks of their respective owners. Drift Gate is an independent app.</p>
+  </article>
+
+  <aside class="read-aside">
+    <div class="doc-rail">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Contents</h2>
+      <ol id="tocList">
+          <li><a href="#sec-what-you-need">What you need</a></li>
+          <li><a href="#sec-install">Install</a></li>
+          <li><a href="#sec-two-minute-tour-demo-run">Two-minute tour (demo run)</a></li>
+          <li><a href="#sec-block-a-workflow-transition">Block a workflow transition</a></li>
+          <li><a href="#sec-try-your-own-archives">Try your own archives</a></li>
+          <li><a href="#sec-connect-confluence-optional">Connect Confluence (optional)</a></li>
+          <li><a href="#sec-use-the-tools-from-an-mcp-client-optional">Use the tools from an MCP client (optional)</a></li>
+          <li><a href="#sec-what-the-app-stores">What the app stores</a></li>
+          <li><a href="#sec-known-limits">Known limits</a></li>
+          <li><a href="#sec-troubleshooting">Troubleshooting</a></li>
+      </ol>
+    </nav>
+    <section class="doc-more" aria-labelledby="more-title">
+      <h2 class="toc-title" id="more-title">With this guide</h2>
+<ul class="plates">
+<li><a href="/drift-gate/functional-specification/"><span>Functional specification</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/technical-specification/"><span>Technical specification</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/privacy/"><span>Privacy statement</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/terms/"><span>Terms of use</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </section>
+    </div>
+  </aside>
+  </div>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

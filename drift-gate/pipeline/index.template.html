@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline step — Drift Gate for ABAP</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="A pipeline step for Drift Gate for ABAP that builds two archives from two git commits and attaches them to a Jira work item.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content" class="read doc doc-noplate">
+  <header class="read-head">
+    <h1>Attach two commits to a Jira work item</h1>
+    <p class="lead">A step for your own pipeline: it builds the two archives from two commits of a git repository and attaches them to a Jira work item.</p>
+    <p class="read-result">The step does not start the run. A person does that in the panel, as the <a href="/drift-gate/#sec-try-your-own-archives">setup guide</a> describes. The app itself makes no outbound request.</p>
+  </header>
+
+  <article class="sheet read-sheet doc-sheet">
+    <div class="doc-intro doc-downloads">
+<ul class="plates">
+<li><a href="drift-gate-attach.mjs"><span>The step</span><strong>drift-gate-attach.mjs</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="github-actions.yml"><span>Example for GitHub Actions</span><strong>github-actions.yml</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="bitbucket-pipelines.yml"><span>Example for Bitbucket Pipelines</span><strong>bitbucket-pipelines.yml</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="README.md"><span>This text as a file</span><strong>README.md</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </div>
+    <div class="doc-intro">
+<p>If your package is in a git repository in abapGit's format, run <a href="drift-gate-attach.mjs">drift-gate-attach.mjs</a> in your pipeline or on your own server. You need Node 20 or later, git and a local checkout with both commits. No packages to install. Check that everyone who can read the work item may see the <strong>whole repository</strong> at both revisions, including files outside the package.</p>
+<pre class="field">node docs/pipeline/drift-gate-attach.mjs --before main --after HEAD --issue TEAM-123 --dry-run</pre>
+<p>Use full or short commit IDs, branches or tags. The two revisions must resolve to different commits. Supply <code>--repo FOLDER</code> to work outside the checkout (default is the current folder) and <code>--name NAME</code> to replace the repository folder name in the filenames. Use <code>--help</code> for usage. A dry run builds both ZIPs in memory and prints their names and sizes without a request.</p>
+<p>Git reads your user and system settings, including <code>safe.directory</code>, to find the checkout and resolve both commits. The step ignores those settings when building the ZIPs.</p>
+<p>For an upload, set these three environment variables and repeat the command without <code>--dry-run</code>. Each Jira request can take up to five minutes.</p>
+<ul class="points">
+<li><code>JIRA_BASE_URL</code> is your HTTPS site address, for example <span class="name"><code class="long path">https://<wbr>&lt;site&gt;.<wbr>atlassian.<wbr>net</code>.</span>
+</li>
+<li><code>JIRA_EMAIL</code> is the e-mail address of an account that can view the work item and add attachments.
+</li>
+<li><code>JIRA_API_TOKEN</code> is that account's API token. Store it as a secret. The step reads it only from the environment, sends it to your site using HTTP Basic authentication over HTTPS and never prints it or passes it to git. It does not follow redirects.
+</li>
+</ul>
+<p>The step runs <code>git archive</code> against the local objects with archive exclusions and file conversions disabled. It refuses either ZIP over 20 MiB before contacting Jira. It only lists attachments and adds files. If a filename and size already match, the step says so and skips that file. This makes a retry after a partial upload possible. A match does not establish that the contents are the same. Use a fresh <code>--name</code> if in doubt.</p>
+<p>The step starts no run, makes no decision, writes no comment and changes no field. Open the <span class="ui">“Drift Gate”</span> panel on the work item, choose the files ending in <code>-before.zip</code> and <code>-after.zip</code> and start the run. Check the commits yourself. The record shows the hashes of the audited files, but cannot establish that they are the true before and after states.</p>
+
+    </div>
+<section class="chapter" id="sec-pull-request-examples" aria-labelledby="pull-request-examples">
+<h2 id="pull-request-examples">Pull request examples</h2>
+<p>These are samples to adapt. They have not been run on GitHub or Bitbucket. Use only trusted branches and reviewed pipeline code with access to secrets. A pull request that can change the pipeline could expose the token or send code to the wrong work item. Keep the step at <span class="name"><code class="long path">docs/<wbr>pipeline/<wbr>drift-gate-attach.<wbr>mjs</code></span> and include the work item key in the source branch name, for example <span class="name"><code class="long path">feature/<wbr>TEAM-123-orders</code>.</span> Both examples take the first key and fetch full history.</p>
+<ul class="points">
+<li>Copy <a href="github-actions.yml">github-actions.yml</a> into <code>.github/workflows/</code>. Set the three repository secrets above. The workflow uses the pull request's base and head commits and reads the script from the base commit.
+</li>
+<li>Adapt <a href="bitbucket-pipelines.yml">bitbucket-pipelines.yml</a> at the repository root for Bitbucket Cloud. Set all three as secured repository variables. The pipeline uses the merge base with the destination branch and the source commit.
+</li>
+</ul>
+</section>
+<section class="chapter" id="sec-on-a-server-without-node" aria-labelledby="on-a-server-without-node">
+<h2 id="on-a-server-without-node">On a server without Node</h2>
+<p>For one file, set <code>commit</code> and <code>issue</code> below and use the same environment variables. Run in the checkout with shell tracing off. Check the ZIP size and contents before uploading. Plain <code>git archive</code> honours the repository's export attributes. This manual upload does no duplicate check.</p>
+<pre class="field">set -eu
+commit=main
+issue=TEAM-123
+id=$(git rev-parse --verify "$commit^{commit}")
+file="package-$(printf '%.7s' "$id")-before.zip"
+git archive --format=zip --output="$file" "$id"
+test "$(wc -c &lt; "$file")" -le 20971520
+auth=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | base64 | tr -d '\r\n')
+printf 'Authorization: Basic %s\n' "$auth" |
+  curl --proto '=https' --fail --silent --show-error --output /dev/null \
+    --header @- --header 'X-Atlassian-Token: no-check' --form "file=@$file" \
+    "${JIRA_BASE_URL%/}/rest/api/3/issue/$issue/attachments"
+unset auth</pre>
+<p>Repeat with the other commit and <code>-after.zip</code> in the filename.</p>
+</section>
+    <p class="sheet-foot doc-mark">SAP and ABAP are trademarks or registered trademarks of SAP SE. Other product names are trademarks of their respective owners. Drift Gate is an independent app.</p>
+  </article>
+
+  <aside class="read-aside">
+    <div class="doc-rail">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Contents</h2>
+      <ol id="tocList">
+          <li><a href="#sec-pull-request-examples">Pull request examples</a></li>
+          <li><a href="#sec-on-a-server-without-node">On a server without Node</a></li>
+      </ol>
+    </nav>
+    <section class="doc-more" aria-labelledby="more-title">
+      <h2 class="toc-title" id="more-title">Drift Gate for ABAP</h2>
+<ul class="plates">
+<li><a href="/drift-gate/"><span>Setup guide</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/samples/"><span>Sample archives</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </section>
+    </div>
+  </aside>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

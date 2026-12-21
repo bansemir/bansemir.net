@@ -220,7 +220,16 @@ var PAGES = {
     toolkit: { de: "/de/toolkit/", en: "/en/toolkit/" },
     casestudy: { de: "/case-study/", en: "/case-study/en/" },
     impressum: { de: "/legal/impressum.html" },
-    datenschutz: { de: "/legal/datenschutz.html" }
+    datenschutz: { de: "/legal/datenschutz.html" },
+    // Drift Gate for ABAP: Anleitung und Rechtstexte der Jira-App (englisch zuerst,
+    // weil Marketplace und Installationslink auf die englischen Seiten zeigen).
+    driftgate: { en: "/drift-gate/", de: "/drift-gate/de/" },
+    dgprivacy: { en: "/drift-gate/privacy/", de: "/drift-gate/de/datenschutz/" },
+    dgterms: { en: "/drift-gate/terms/", de: "/drift-gate/de/nutzungsbedingungen/" },
+    dgsamples: { en: "/drift-gate/samples/", de: "/drift-gate/de/" },
+    dgpipeline: { en: "/drift-gate/pipeline/", de: "/drift-gate/de/" },
+    dgfunctional: { en: "/drift-gate/functional-specification/", de: "/drift-gate/de/funktionale-spezifikation/" },
+    dgtechnical: { en: "/drift-gate/technical-specification/", de: "/drift-gate/de/technische-spezifikation/" }
 };
 
 var templates = [
@@ -233,7 +242,19 @@ var templates = [
     { tpl: "templates/case-study.html", page: "casestudy", lang: "de", out: "case-study/index.html", content: "content/casestudy-de.json" },
     { tpl: "templates/case-study.html", page: "casestudy", lang: "en", out: "case-study/en/index.html", content: "content/casestudy-en.json" },
     { tpl: "legal/impressum.template.html", page: "impressum", lang: "de", out: "legal/impressum.html" },
-    { tpl: "legal/datenschutz.template.html", page: "datenschutz", lang: "de", out: "legal/datenschutz.html" }
+    { tpl: "legal/datenschutz.template.html", page: "datenschutz", lang: "de", out: "legal/datenschutz.html" },
+    { tpl: "drift-gate/index.template.html", page: "driftgate", lang: "en", out: "drift-gate/index.html" },
+    { tpl: "drift-gate/privacy/index.template.html", page: "dgprivacy", lang: "en", out: "drift-gate/privacy/index.html" },
+    { tpl: "drift-gate/terms/index.template.html", page: "dgterms", lang: "en", out: "drift-gate/terms/index.html" },
+    { tpl: "drift-gate/samples/index.template.html", page: "dgsamples", lang: "en", out: "drift-gate/samples/index.html" },
+    { tpl: "drift-gate/pipeline/index.template.html", page: "dgpipeline", lang: "en", out: "drift-gate/pipeline/index.html" },
+    { tpl: "drift-gate/functional-specification/index.template.html", page: "dgfunctional", lang: "en", out: "drift-gate/functional-specification/index.html" },
+    { tpl: "drift-gate/technical-specification/index.template.html", page: "dgtechnical", lang: "en", out: "drift-gate/technical-specification/index.html" },
+    { tpl: "drift-gate/de/index.template.html", page: "driftgate", lang: "de", out: "drift-gate/de/index.html" },
+    { tpl: "drift-gate/de/datenschutz/index.template.html", page: "dgprivacy", lang: "de", out: "drift-gate/de/datenschutz/index.html" },
+    { tpl: "drift-gate/de/nutzungsbedingungen/index.template.html", page: "dgterms", lang: "de", out: "drift-gate/de/nutzungsbedingungen/index.html" },
+    { tpl: "drift-gate/de/funktionale-spezifikation/index.template.html", page: "dgfunctional", lang: "de", out: "drift-gate/de/funktionale-spezifikation/index.html" },
+    { tpl: "drift-gate/de/technische-spezifikation/index.template.html", page: "dgtechnical", lang: "de", out: "drift-gate/de/technische-spezifikation/index.html" }
 ];
 
 // <!--#include name--> setzt templates/partials/name.html ein.

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nutzungsbedingungen – Drift Gate für ABAP</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="Nutzungsbedingungen für Drift Gate für ABAP: was die App tut, wo ihre Grenzen liegen und wofür Sie verantwortlich sind.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/drift-gate/terms/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/drift-gate/de/nutzungsbedingungen/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/drift-gate/terms/">
+<!--#include head-->
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content" class="read read-single doc">
+  <article class="sheet read-sheet legal doc-legal">
+<h1>Drift Gate für ABAP: <span class="h1-line">Nutzungsbedingungen</span></h1>
+<p class="subtitle">Gültig ab dem 21. Dezember 2026</p>
+<h2 id="was-die-app-tut">Was die App tut</h2>
+<p>Drift Gate für ABAP (in Jira als <span class="ui">„Drift Gate for ABAP“</span> aufgeführt) vergleicht zwei abapGit-Exporte eines SAP-ABAP-Pakets an einem Jira-Vorgang. Es führt ein deterministisches Heuristik-Audit mit REVIEW-Eskalation durch. Regelbasiert, deterministisch, läuft ohne LLM – mit KI gebaut.</p>
+<p>Drift Gate meldet, was seine Regeln erkennen. Ein PASS bedeutet, dass die Regeln nichts zu melden gefunden haben. Die Änderung kann dennoch fehlerhaft, unvollständig oder unsicher sein. Der Rovo-Agent erklärt Ergebnisse. Er entscheidet nie, gibt nie frei und ändert nie ein Urteil.</p>
+<p>Wenn die Workflow-Regel eingerichtet ist, sperrt das Gate den Übergang, bis ein Lauf ohne FAIL-Objekt festgehalten ist und identifizierte Personen alle erforderlichen Entscheidungen als Freigaben festgehalten haben. Ein Lauf der mitgelieferten Demo zählt als Lauf, solange ein Projektadministrator Demoläufe nicht ausgeschaltet hat. Das Abnahmeprotokoll zeigt die Hashwerte der geprüften Archive. Es belegt nicht, dass die beiden Archive die tatsächlichen Vorher- und Nachher-Stände sind.</p>
+<p>SAP und ABAP sind Marken der SAP SE. Drift Gate ist ein unabhängiges Projekt.</p>
+<h2 id="ihre-verantwortung">Ihre Verantwortung</h2>
+<p>Sie entscheiden, ob Sie jedes REVIEW-Objekt freigeben oder ablehnen und ob Sie die Änderung abnehmen. Prüfen Sie die Eingaben, sehen Sie die Befunde durch und testen Sie die Änderung, bevor Sie sich darauf verlassen.</p>
+<p>Sie müssen die Rechte haben, den Code, den Sie bereitstellen, hochzuladen und zu verarbeiten. Sie steuern den Zugriff auf Ihrer Site. Beschränken Sie Jira-Vorgänge, Anhänge, Confluence-Bereiche und MCP-Tools auf autorisierte Benutzer und Clients. Abnahmeprotokolle können Code-Auszüge enthalten.</p>
+<h2 id="preis-und-verfuegbarkeit">Preis und Verfügbarkeit</h2>
+<p>Der Herausgeber stellt Drift Gate kostenlos und ohne Service-Level bereit. Es gibt keine Zusage zu Verfügbarkeit oder Reaktionszeiten.</p>
+<h2 id="haftung">Haftung</h2>
+<p>Der Herausgeber schließt die Haftung für einfache Fahrlässigkeit aus, soweit dies gesetzlich zulässig ist. Die Haftung für Vorsatz und grobe Fahrlässigkeit bleibt unberührt.</p>
+<h2 id="aenderungen-und-anwendbares-recht">Änderungen und anwendbares Recht</h2>
+<p>Der Herausgeber kann diese Bedingungen aktualisieren, indem er auf dieser Seite eine überarbeitete Fassung mit einem neuen Gültigkeitsdatum veröffentlicht. Änderungen gelten für die Nutzung ab diesem Datum. Für diese Bedingungen gilt das Recht der Bundesrepublik Deutschland.</p>
+<h2 id="kontakt">Kontakt</h2>
+<p>Bei Fragen oder für Support senden Sie eine E-Mail an <a href="mailto:{{EMAIL}}">{{EMAIL}}</a> oder schreiben Sie an {{NAME}}, {{ADDRESS}}.</p>
+<p class="sheet-foot"><a class="link-arrow" href="/drift-gate/de/">Zurück zur Anleitung<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+  </article>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

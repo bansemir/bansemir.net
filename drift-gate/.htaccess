@@ -1,0 +1,5 @@
+# Drift Gate for ABAP: downloads next to the guide.
+# nosniff is set site-wide, so the skill file needs a type a browser shows as text.
+<IfModule mod_mime.c>
+    AddType "text/plain; charset=utf-8" .md
+</IfModule>

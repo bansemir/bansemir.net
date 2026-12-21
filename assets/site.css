@@ -16,8 +16,6 @@
   --board:#cbd0cc;
   --holes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect x='11' y='11' width='6' height='6' rx='1' fill='%23a9aea9'/%3E%3C/svg%3E");
   --plate:#171817;
-  --term:#33ff33;
-  --term-dim:#2aae2a;
   --plate-ink:#f2f2ec;
   --plate-ink-2:#b4b7af;
   --plate-seam:rgba(242,242,236,.14);
@@ -132,11 +130,10 @@ p,dd{text-wrap:pretty}
 .sign::before,.sign::after{content:"";position:absolute;top:50%;width:.4375rem;height:.4375rem;margin-top:-.21875rem;border-radius:50%;background:var(--rivet)}
 .sign::before{left:.6875rem}
 .sign::after{right:.6875rem}
-.sign-mark{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:1.25rem;line-height:1;letter-spacing:-.01em;color:color-mix(in srgb,var(--term) 50%,transparent);text-decoration:none;white-space:nowrap;transition:color .16s var(--lift)}
+.sign-mark{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:1.25rem;line-height:1;letter-spacing:-.01em;color:var(--plate-ink);text-decoration:none;white-space:nowrap}
 .sign-mark::before{content:">_";content:">_" / "";margin-right:.5em;color:var(--rivet)}
-.sign-mark span{color:color-mix(in srgb,var(--term-dim) 50%,transparent);transition:color .16s var(--lift)}
-.sign-mark:hover,.sign-mark:focus-visible{color:var(--term)}
-.sign-mark:hover span,.sign-mark:focus-visible span{color:var(--term-dim)}
+.sign-mark span{color:var(--plate-ink-2);transition:color .16s var(--lift)}
+.sign-mark:hover span,.sign-mark:focus-visible span{color:var(--plate-ink)}
 .sign-nav{display:flex;gap:clamp(1rem,2.4vw,2.25rem)}
 .sign-nav a{position:relative;padding:.625rem 0;font-family:var(--font-label);font-weight:600;font-size:1.1875rem;line-height:1;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--plate-ink-2);white-space:nowrap}
 .sign-nav a:hover,.sign-nav a[aria-current]{color:var(--plate-ink)}
@@ -461,6 +458,184 @@ h1 .role-line{color:var(--ink-2)}
 .legal p,.legal address,.legal ul{margin-top:.75rem;max-width:33em;font-style:normal}
 .legal ul{padding-left:1.25rem}
 
+/* ---- Anleitung: Arbeitsanweisung am Platz (Drift Gate for ABAP) ---- */
+/* Schritte tragen ein graviertes Nummernschild, "Erwartet" ist ein Schild-Etikett vor seiner Zeile,
+   Bildschirmtexte stehen in Anfuehrungszeichen in 600, woertliche Namen auf einem Tintenhauch. */
+.doc h1{overflow-wrap:break-word;hyphens:auto}
+.doc-legal h1 .h1-line,.doc-ref h1 .h1-line{display:block}
+/* Text laeuft bis zum Rand des Blatts: die Anleitungsseiten setzen keine eigene Zeilenbreite. */
+.doc .read-head .lead,.doc .read-head .read-result,.doc-intro>p,.doc .chapter p,.doc-legal p,.doc-legal address,.doc-legal ul{max-width:none}
+.doc-intro>p+p{margin-top:.875rem}
+.doc-intro>pre+p,.doc-intro>p+pre,.doc-intro>p+ul,.doc-intro>ul+p{margin-top:.875rem}
+.doc-downloads+.doc-intro{margin-top:1.5rem}
+.doc .chapter>h2{font-family:var(--font-label);font-weight:700;font-size:clamp(1.625rem,1.3rem + 1vw,2.125rem);line-height:1.1;letter-spacing:.005em}
+.doc .chapter h3{margin-top:2.25rem;font-family:var(--font-label);font-weight:700;font-size:1.375rem;line-height:1.15;letter-spacing:.01em}
+.doc .chapter h3.fault{margin-top:1.75rem;font-family:var(--font-text);font-weight:400;font-size:1.125rem;line-height:1.4;letter-spacing:0;text-wrap:pretty}
+.doc .chapter h3.fault strong,.doc .chapter h3.fault strong .ui{font-weight:700}
+.doc .chapter h3.fault+p{margin-top:.375rem}
+.doc .ui{font-weight:600}
+.doc code{padding:.0625rem .3125rem;border-radius:.125rem;background:color-mix(in srgb,var(--ink) 9%,transparent);font-family:var(--font-text);font-weight:600;font-size:.9375em;letter-spacing:.03em;font-variant-ligatures:none;white-space:nowrap}
+.doc code.long{white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.doc .name{display:inline-block;max-width:100%;vertical-align:baseline}
+.doc td .name{display:inline}
+.doc .command,.doc pre.field{display:block;margin-top:.625rem;padding:.75rem 1rem;border-radius:.125rem;background:var(--field);box-shadow:inset 0 0 0 .125rem var(--ink);font-family:var(--font-text);font-weight:600;font-size:.875rem;line-height:1.6;letter-spacing:.04em;font-variant-ligatures:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.doc .steps{list-style:none;padding:0;margin-top:1.25rem;display:grid;gap:1.125rem;counter-reset:step}
+.doc .steps>li{position:relative;min-height:2rem;padding-left:3rem;counter-increment:step}
+.doc .steps .command{margin-left:-3rem}
+.doc .command .nb{white-space:nowrap}
+.doc .steps>li::before{content:counter(step);position:absolute;left:0;top:-.0625rem;display:grid;place-items:center;width:2rem;height:2rem;border-radius:.1875rem;background:var(--plate);color:var(--plate-ink);font-family:var(--font-label);font-weight:700;font-size:1.125rem;line-height:1}
+.doc .points,.doc .notes{list-style:none;padding:0;display:grid}
+.doc .points{margin-top:.875rem;gap:.5rem}
+.doc .notes{margin-top:.5rem;gap:.375rem}
+.doc .points>li,.doc .notes>li{position:relative;padding-left:1.125rem}
+.doc .notes>li{color:var(--ink-2)}
+.doc .points>li::before,.doc .notes>li::before{content:"";position:absolute;left:0;top:.7em;width:.375rem;height:.375rem;background:var(--ink-3)}
+.doc .notes>li.expect{display:grid;grid-template-columns:5.25rem minmax(0,1fr);column-gap:.75rem;align-items:baseline;padding-left:0;color:var(--ink)}
+.doc .notes>li.expect::before{content:none}
+.doc .expect-label{font-family:var(--font-label);font-weight:600;font-size:var(--fs-plate);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.doc .table-wrap{margin-top:1.25rem;overflow-x:auto;container-type:inline-size}
+.doc table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);line-height:1.45}
+.doc th,.doc td{padding:.5rem 1rem .5rem 0;text-align:left;vertical-align:top}
+.doc th{vertical-align:bottom;border-bottom:.125rem solid var(--ink);font-family:var(--font-label);font-weight:600;font-size:var(--fs-plate);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:var(--ink-3)}
+.doc th.wrap{white-space:normal}
+.doc .num{width:1%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.doc td a{white-space:nowrap}
+.doc td{border-bottom:.0625rem solid var(--rule)}
+.doc td code,.doc td code.long{display:inline;max-width:none;padding:0;background:none;line-height:inherit;white-space:nowrap;overflow-wrap:normal}
+.doc td code wbr{display:none}
+.doc td code.path{white-space:normal}
+.doc td code.path wbr{display:inline}
+.doc td code.xlong{display:inline-block;min-width:10rem;white-space:normal;overflow-wrap:anywhere}
+@container (max-width:39.1rem){
+  .doc td code.long{white-space:normal}
+  .doc td code wbr{display:inline}
+}
+.doc blockquote{margin-top:1rem;padding:1rem 1.25rem;box-shadow:inset 0 0 0 .0625rem var(--rule);color:var(--ink-2)}
+.doc blockquote p{margin-top:0}
+.doc-contents{display:none;margin-bottom:1.75rem;border-top:.0625rem solid var(--rule);border-bottom:.0625rem solid var(--rule)}
+.doc-contents summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3rem;cursor:pointer;list-style:none;font-family:var(--font-label);font-weight:700;font-size:1.125rem;letter-spacing:.08em;text-transform:uppercase}
+.doc-contents summary::-webkit-details-marker{display:none}
+.doc-contents summary .icon{flex:none;transition:transform .16s var(--lift)}
+.doc-contents[open] summary .icon{transform:rotate(180deg)}
+.doc-contents ol{list-style:none;padding:0 0 .5rem;counter-reset:chapter}
+.doc-contents li{counter-increment:chapter}
+.doc-contents a{display:flex;align-items:center;gap:.75rem;min-height:2.75rem;padding-block:.5rem;font-size:var(--fs-sm);line-height:1.35;text-decoration:none;color:var(--ink-2);border-top:.0625rem solid var(--rule)}
+.doc-contents a::before{content:counter(chapter);min-width:1.25rem;font-weight:600;color:var(--ink-3)}
+.doc-contents a:hover{color:var(--ink)}
+.doc-more{background-color:var(--board);box-shadow:0 0 0 1rem var(--board)}
+.doc-rail{display:grid;gap:1.75rem}
+.doc .chapter-up{display:none}
+.doc .chapter-up .icon{transform:rotate(-90deg)}
+.doc .chapter-up .link-arrow:hover .icon{transform:rotate(-90deg) translateX(.25rem)}
+.doc-more .plates{margin-top:.75rem}
+.doc-downloads .plates{margin-top:0}
+.doc-legal .numbers{margin-top:.875rem;padding-left:1.5rem;display:grid;gap:.5rem}
+.doc-legal .numbers>li{padding-left:.25rem}
+.doc .doc-mark{font-size:var(--fs-sm);line-height:1.5;color:var(--ink-3)}
+/* Zeichnung im Blatt: Schilder (dunkel) fuer das, was in der App laeuft, Felder mit Tintenrand fuer alles ausserhalb. */
+/* the landing page of an app: the toolkit page's intro and its panel "Background", then the guide as a sheet with a title */
+/* a long label wraps in the narrow rail instead of running out of its button */
+.kit-head.land .btn{white-space:normal;text-align:center;padding-block:.625rem}
+.read.doc-landing{grid-template-areas:"sheet sheet aside"}
+.doc-guide-title{margin-bottom:1.5rem}
+@media (max-width:70rem){
+  .read.doc-landing{grid-template-areas:"sheet" "close"}
+}
+/* a picture of the app: at most its natural size on a double-density screen, with a thin outline and a white margin inside it,
+   so that text at the picture's edge does not touch the outline */
+.doc-shot{margin:1.25rem 0 0}
+.doc-shot a{display:block;max-width:50rem}
+.doc-shot.is-narrow a{max-width:27.5rem}
+.doc-shot img{display:block;box-sizing:border-box;width:100%;height:auto;padding:clamp(.625rem,1.5vw,1.125rem);border:.0625rem solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:.125rem;background:#fff}
+/* a picture that exists in both themes: the night theme shows the one taken in the product's dark theme */
+.doc-shot .shot-night{display:none}
+.doc-shot .shot-night img{background:#1f1f21}
+[data-theme="dark"] .doc-shot.has-dark .shot-day{display:none}
+[data-theme="dark"] .doc-shot.has-dark .shot-night{display:block}
+.doc .notes>li.shot{padding-left:0}
+.doc .notes>li.shot::before{content:none}
+.doc .notes>li.shot .doc-shot{margin-top:.25rem}
+.doc .notes>li.shot+li.shot{margin-top:.5rem}
+.doc-figure{margin-top:1.5rem;container-type:inline-size}
+.doc-figure-scroll{overflow-x:auto}
+.doc-figure svg{display:block;width:100%;height:auto}
+.doc-figure .fig-wide{min-width:40rem}
+.doc-figure .fig-narrow{display:none;max-width:24rem;margin-inline:auto}
+.fig-narrow .fig-out-text text,.fig-narrow .fig-plate-text text{font-size:14px}
+.fig-narrow .fig-frame-label{font-size:13px}
+@container (max-width:39.99rem){
+  .doc-figure .fig-wide{display:none}
+  .doc-figure .fig-narrow{display:block}
+}
+.doc-figure figcaption{margin-top:.625rem;font-size:var(--fs-sm);line-height:1.45;color:var(--ink-3)}
+.fig-frame{fill:none;stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:6 5}
+.fig-frame-label{font-family:var(--font-label);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;fill:var(--ink-3)}
+.fig-line path{fill:none;stroke:var(--ink);stroke-width:2}
+.fig-head{fill:var(--ink)}
+.fig-out rect{fill:var(--field);stroke:var(--ink);stroke-width:2}
+.fig-ext rect{fill:var(--field);stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4}
+.fig-plate rect{fill:var(--plate)}
+.fig-out-text text,.fig-plate-text text{font-family:var(--font-text);font-weight:600;font-size:15px;text-anchor:middle}
+.fig-out-text text{fill:var(--ink)}
+.fig-plate-text text{fill:var(--plate-ink)}
+.doc-legal .numbers>li::marker{font-weight:600;color:var(--ink-3)}
+@media (max-width:70rem){
+  .doc-contents{display:block}
+  .doc .read-aside,.doc .doc-rail{display:contents}
+  .doc .chapter-up{display:block;margin-top:1.75rem}
+  .doc .read-aside .nameplate{grid-area:aside}
+  .doc .doc-more{grid-area:close}
+  .doc-noplate{grid-template-areas:"head" "sheet" "close"}
+  .doc .read-aside .nameplate-rows{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:1rem}
+}
+@media (max-width:60rem){
+  .doc .read-aside .nameplate-rows{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:48rem){
+  .doc .read-head{display:flex;flex-direction:column}
+  .doc .read-head h1{font-size:clamp(2.125rem,10.5vw,2.75rem)}
+  .doc .read-head .read-result{order:1;margin-top:1.25rem}
+  .doc-legal h1,.doc-ref h1{font-size:clamp(2.125rem,9.5vw,2.75rem)}
+  .doc td>span{overflow-wrap:anywhere}
+  .doc .chapter>h2{font-size:1.875rem}
+  .doc .chapter h3{font-size:1.3125rem}
+  .doc .chapter h3.fault{font-size:1.0625rem}
+  .doc .steps>li{padding-left:2.625rem}
+  .doc .steps .command{margin-left:-2.625rem}
+  .doc .command .nb{white-space:normal}
+  .doc .notes>li.expect{grid-template-columns:minmax(0,1fr)}
+  .doc .expect-label{line-height:1.3}
+  .doc .plates a{grid-template-columns:minmax(0,1fr) 1.125rem;column-gap:1rem;row-gap:.125rem}
+  .doc .plates a span:first-child{grid-column:1}
+  .doc .plates strong{grid-column:1;text-align:left;overflow-wrap:break-word}
+  .doc .plates .icon{grid-column:2;grid-row:1 / span 2}
+  .doc .table-wrap{overflow-x:visible}
+  .doc table,.doc tbody,.doc td{display:block}
+  .doc thead{position:absolute;width:.0625rem;height:.0625rem;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .doc tr{display:flex;flex-direction:column;padding:.75rem 0;border-bottom:.0625rem solid var(--rule)}
+  .doc tbody tr:first-child{border-top:.125rem solid var(--ink)}
+  .doc td{display:grid;grid-template-columns:7.5rem minmax(0,1fr);column-gap:.75rem;align-items:baseline;padding:.125rem 0;border-bottom:0}
+  .doc td::before{content:attr(data-label);font-family:var(--font-label);font-weight:600;font-size:var(--fs-plate);line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+  .doc td.wide,.doc td.wide::before{display:block}
+  .doc td.head{order:-1;display:block;padding-bottom:.25rem;font-weight:600}
+  .doc td.head::before{content:none}
+  .doc td:empty{display:none}
+  .doc td code,.doc td code.long,.doc td code.xlong{display:inline;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .doc td code wbr{display:inline}
+  .doc td a{white-space:normal}
+  .doc .num{width:auto;text-align:left}
+}
+@media (min-width:70.0625rem){
+  .doc .read-aside{position:static;align-self:stretch;align-content:start}
+  .doc-rail{position:sticky;top:6.25rem}
+}
+@media (min-width:70.0625rem) and (max-height:54rem){
+  .doc-rail{max-height:calc(100vh - 7.25rem);overflow-y:auto}
+}
+@media print{
+  .doc .read-aside,.doc-contents,.doc .read-head .actions,.doc .chapter-up{display:none}
+}
+
 /* ---- Fuß ---- */
 .site-foot{padding:0 var(--page-x) 2rem}
 .foot-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 2rem;max-width:var(--max);margin:0 auto;padding:1rem 1.5rem;border-radius:.1875rem;background:var(--plate);color:var(--plate-ink-2);font-family:var(--font-label);font-weight:600;font-size:1rem;letter-spacing:.06em;text-transform:uppercase}
@@ -506,6 +681,25 @@ h1 .role-line{color:var(--ink-2)}
   .trial{align-items:start}
   .match-grid{grid-template-columns:minmax(0,1fr)}
   .read-single .read-sheet{grid-column:auto}
+}
+
+/* ---- Stationsschild zwischen Phone und Schreibtisch ---- */
+/* Von 68rem abwaerts ruecken Abstaende und Schrift des Schilds stufenlos zusammen, damit eine Zeile reicht;
+   unter 54rem bekommt die Navigation eine eigene Zeile, der Knopf bleibt oben. Ab 68rem gelten die Grundwerte. */
+@media (min-width:48.0625rem) and (max-width:67.9375rem){
+  .sign{gap:clamp(1rem,7.4286vw - 3.0114rem,2.75rem);padding-left:clamp(1.5rem,3.5714vw - .4286rem,2rem);padding-right:clamp(1.5rem,1.7857vw + .5357rem,1.75rem)}
+  .sign-mark{font-size:clamp(1.0625rem,.3393rem + 1.3393vw,1.25rem)}
+  .sign-nav{gap:clamp(.875rem,5.4071vw - 2.0448rem,2.25rem)}
+  .sign-nav a{font-size:clamp(1rem,.2768rem + 1.3393vw,1.1875rem)}
+  .sign-tools{gap:clamp(.625rem,2.6786vw - .8214rem,1rem)}
+  .sign-cta{padding:0 clamp(.75rem,2.6786vw - .6964rem,1.125rem);font-size:clamp(1rem,.7589rem + .4464vw,1.0625rem)}
+}
+@media (min-width:48.0625rem) and (max-width:53.9375rem){
+  html{scroll-padding-top:9rem}
+  .sign{flex-wrap:wrap;row-gap:0}
+  .sign::before,.sign::after{top:1.875rem}
+  .sign-nav{order:3;width:100%;gap:clamp(1.25rem,3vw,2rem);border-top:.0625rem solid var(--plate-seam)}
+  .sign-nav a{padding:.5rem 0}
 }
 
 /* ---- Phone ---- */

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms of use — Drift Gate for ABAP</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="Terms of use for Drift Gate for ABAP: what the app does, its limits and your responsibilities.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/drift-gate/terms/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/drift-gate/de/nutzungsbedingungen/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/drift-gate/terms/">
+<!--#include head-->
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content" class="read read-single doc">
+  <article class="sheet read-sheet legal doc-legal">
+<h1>Drift Gate for ABAP: <span class="h1-line">Terms of use</span></h1>
+<p class="subtitle">Effective 21 December 2026</p>
+<h2 id="what-the-app-does">What the app does</h2>
+<p>Drift Gate for ABAP compares two abapGit exports of an SAP ABAP package on a Jira work item. It performs a deterministic heuristic audit with REVIEW escalation. Rule-based, deterministic, runs without an LLM — built with AI.</p>
+<p>Drift Gate reports what its rules detect. A PASS means the rules found nothing to report. The change may still be incorrect, incomplete or unsafe. The Rovo agent explains results. It never decides, approves or changes a verdict.</p>
+<p>With the workflow rule in place, the gate blocks the transition until there is a recorded run with no failed object and identified people have recorded all required decisions as approvals. A run of the bundled demo counts as a run unless a project admin has switched demo runs off. The acceptance record shows the hashes of the archives audited. It does not establish that the two archives are the true before and after states.</p>
+<p>SAP and ABAP are trademarks of SAP SE. Drift Gate is an independent project.</p>
+<h2 id="your-responsibilities">Your responsibilities</h2>
+<p>You decide whether to approve or reject each REVIEW object and whether to accept the change. Check the inputs, review the findings and test the change before relying on it.</p>
+<p>You must have the rights to upload and process the code you supply. You control access on your site. Restrict Jira work items, attachments, Confluence spaces and MCP tools to authorised users and clients. Acceptance records can contain code excerpts.</p>
+<h2 id="price-and-availability">Price and availability</h2>
+<p>The publisher provides Drift Gate free of charge and without a service level. There is no commitment to uptime or response times.</p>
+<h2 id="liability">Liability</h2>
+<p>The publisher excludes liability for ordinary negligence to the extent permitted by law. Liability for intent and gross negligence remains unaffected.</p>
+<h2 id="changes-and-governing-law">Changes and governing law</h2>
+<p>The publisher may update these terms by posting a revised version on this page with a new effective date. Changes apply to use from that date. These terms are governed by the law of the Federal Republic of Germany.</p>
+<h2 id="contact">Contact</h2>
+<p>For questions or support, email <a href="mailto:{{EMAIL}}">{{EMAIL}}</a> or write to {{NAME}}, {{ADDRESS}}.</p>
+<p class="sheet-foot"><a class="link-arrow" href="/drift-gate/">Back to the setup guide<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+  </article>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

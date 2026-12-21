@@ -20,8 +20,6 @@ colors:
   go: "#17804d"
   go-hover: "#116a3f"
   go-ink: "#ffffff"
-  terminal: "#33ff33"
-  terminal-dim: "#2aae2a"
   night-board: "#2c3033"
   night-board-hole: "#1a1d1f"
   night-plate: "#111213"
@@ -174,6 +172,16 @@ components:
     rounded: "{rounded.item}"
     padding: "0.875rem 1rem"
     height: "10rem"
+  step-plate:
+    backgroundColor: "{colors.plate}"
+    textColor: "{colors.plate-ink}"
+    rounded: "{rounded.plate}"
+    size: "2rem"
+  command-field:
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.item}"
+    padding: "0.75rem 1rem"
   footer-plate:
     backgroundColor: "{colors.plate}"
     textColor: "{colors.plate-ink-muted}"
@@ -192,7 +200,7 @@ The site is a 5S shadow board for one consultant's workstation. A light-grey pow
 
 The world is a workshop, not an office. Material honesty rules every surface: the board is perforated, labels are engraved black plates in condensed caps, the toolkit area is marked off with signal-yellow floor tape, availability hangs as a green tag with a punched hole, reading text sits on smooth board panels or on paper sheets clipped to the wall. It rejects the CV page (portrait hero, stat band, card rows), the SaaS toolkit landing, the corporate SAP look, agency marketing, developer costume (terminal, monospace, syntax colours) and the dark dashboard of the previous Leitstand system.
 
-Scope: the static pages only (start, profile with Profil-Abgleich, toolkit, case study, legal; DE and EN from shared templates in `templates/` and the legal templates). The SAPUI5 app under `/app/` keeps `sap_horizon` and is outside this system. All styling lives in `assets/site.css`; theme switching in `assets/theme-init.js` and `assets/landing.js`.
+Scope: the static pages only (start, profile with Profil-Abgleich, toolkit, case study, legal; DE and EN from shared templates in `templates/` and the legal templates). The pages for the Jira app "Drift Gate for ABAP" under `/drift-gate/` (setup guide in EN and DE, sample archives, privacy statement and terms of use in EN and DE) belong to the static pages; their templates are generated from the app's documents and they are reachable by address only, without a navigation entry. The SAPUI5 app under `/app/` keeps `sap_horizon` and is outside this system. All styling lives in `assets/site.css`; theme switching in `assets/theme-init.js` and `assets/landing.js`.
 
 **Key Characteristics:**
 - Light-grey perforated board (day shift) by default, anthracite board (night shift) on system dark or toggle, same roles in both.
@@ -235,7 +243,7 @@ Night shift swaps values, never roles: board #2c3033 with holes #1a1d1f, plate #
 
 **Label Font:** Barlow Condensed (600, 700), fallback "Arial Narrow", sans-serif. The engraved voice of the wall: plates, nav, name, status, buttons, section titles.
 
-**Wordmark Font:** "Courier New" bold, fallback Courier, monospace (user decision 2026-12-12: the wordmark "bansemir.net" in the sign is set like code; 1.25rem, 1.0625rem on phones; terminal green #33ff33 for "bansemir", dimmed #2aae2a for ".net", on the black sign plate in both shifts. The wordmark text sits at 50 % alpha so it only glows through the plate and comes up to full strength on hover and keyboard focus; its ">_" prompt is painted in rivet grey like the rivet before it and stays that way. Terminal green belongs to the wordmark only and never signals status or action; that stays with signal green). System font, not self-hosted; the only monospace on the static pages.
+**Wordmark Font:** "Courier New" bold, fallback Courier, monospace (user decision 2026-12-12: the wordmark "bansemir.net" in the sign is set like code; 1.25rem, 1.0625rem on phones. User decision 2026-12-21: the wordmark takes the colours of the plate it is engraved in, in both shifts: "bansemir" in plate ink, ".net" in muted plate ink, which comes up to plate ink on hover and keyboard focus; its ">_" prompt is painted in rivet grey like the rivet before it and stays that way. The earlier terminal green at 50 % alpha is gone: it reached only 2.4:1 on the plate and put a second green beside the booking action). System font, not self-hosted; the only monospace on the static pages.
 **Text Font:** Barlow (400, 600, 700), fallback system-ui, sans-serif. Reading text, role line, leads, facts values.
 
 Both are self-hosted from `assets/fonts/` (latin and latin-ext subsets, OFL). Body text uses tabular numerals throughout (`font-variant-numeric: tabular-nums`); headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
@@ -260,6 +268,10 @@ A 90rem (`--max`) wall with page padding clamp(1.25rem, 3vw, 2.5rem), column gap
 - **Start, first viewport:** two columns (minmax(0, 33rem) person and facts | toolkit zone) filling `100svh - 4.5rem`. The start wall is a 6-column grid: MII → DM spans 3 columns and 2 rows, the next two span 3 columns, the remaining six span 2.
 - **Toolkit bench:** a taped zone holding a 2-column wall (first tool spans both, 16:7.5) beside a sticky stage (top 6.25rem) in a minmax(0, 25rem) | 1fr grid.
 - **Reading pages:** a 47rem sheet beside a 21rem sticky aside with TOC; legal pages use the single column.
+- **Guide pages** (`.doc`, the Drift Gate pages): the reading-page grid as it is. Text on these pages sets no measure of its own (owner's decision, 2026-12-21): paragraphs, lists, steps, commands, fault headings and quotes run to the sheet's inner edge, and the head's lead and result line run to the head's edge, so a line ends where the panel ends. Guide and sample archives put the sheet in the two main tracks and a rail in the third; privacy and terms use the single column like the other legal pages. In the rail the black data plate scrolls away with the page, while the contents list and the "With this guide" link plates below it stay (sticky at 6.25rem, 1.75rem apart; in windows lower than 54rem this part scrolls in itself). At 70rem and below the rail dissolves into the page order: head, data plate (rows in three columns, two from 60rem down), sheet, link plates at the end; the contents list moves into the sheet as a closed accordion row at its top, and every chapter ends with a "Contents" link back to it. A page without a data plate (`.doc-noplate`, the sample archives) runs head, sheet, link plates. Measures on the sheet: paragraphs, bullets and fault headings 33em, steps 36.5em, the command field 38.75rem, lead and result line in the head 60ch. Print drops the rail, the contents row, the head actions and the "Contents" links.
+- **Pictures of the app on guide pages** (`.doc-shot`): a screenshot stands alone, as a paragraph or as a sub-item of a step that holds nothing else. It is shown at most at half its pixel width (50rem; 27.5rem for a narrow one), with a thin ink outline and a white margin inside it (0.625rem to 1.125rem, so that text at the picture's edge does not touch the outline) on a white ground in both themes, and links to its own file so that it can be opened at full size. No caption; the alternative text says what it shows. Where the same picture exists in the product's dark theme, the page carries both (`.shot-day`, `.shot-night`) and the night theme shows the dark one, on the dark theme's own ground. The files live in `drift-gate/img/` and are copied there by the page builder.
+- **Landing page of an app** (the Drift Gate guide, `.read.doc-landing`): it opens as the toolkit page does, with the intro (`.kit-head.land`: title, bold line, the story in two columns from 70rem, the result line; in the rail the nameplate in the toolkit's two-column form and the two buttons, whose labels may wrap) and the panel "Background" (`.essays`). The guide follows as a sheet with its own title (`.doc-guide-title`) and keeps the contents rail; the page has one h1, the app's name.
+- **Station sign between phone and desk** (48rem to 68rem): the sign needs about 950 px for its one row, so below 68rem its gaps, side padding, wordmark (1.25rem down to 1.0625rem), nav type (1.1875rem down to 1rem) and CTA padding close up steplessly with the window; below 54rem the nav takes a row of its own under a seam, the CTA stays in the first row, the rivets sit on the first row and `scroll-padding-top` is 9rem. From 68rem up the base values apply unchanged.
 - **Breakpoints:** tablet at 70rem (columns stack, the start wall moves below the person, the toolkit wall goes to 4 columns, stage and TOC become static, the TOC hides); phone at 48rem (sign wraps with nav on its own row, sign CTA hides, start wall rehangs in 2 columns with the first tool spanning both, buttons wrap, the green action bar appears).
 
 ### Named Rules
@@ -328,6 +340,23 @@ Black link plates (min-height 3.5rem): muted condensed label left, value right, 
 ### Profil-Abgleich
 A white field with a 2 px ink inset (3 px on focus) for pasted requirements, condensed labels, a legend of lamps (filled green hit, green ring basic, grey dash none), and result rows: requirement, lamp, evidence, with small black rule plates; hit rows get a 9 % green tint. Skill levels show as a 3rem meter bar. New rows enter with the 320 ms row animation.
 
+### Work Instruction (guide pages)
+The parts of a work instruction that hangs at the tool's place: operations to carry out, each followed by the state the reader must see. They live inside `.doc` on a sheet and are used on the Drift Gate guide and its sibling pages (sample archives, privacy, terms; EN and DE), and on later pages of the same kind: instructions a reader follows with the product open beside the page. They speak the wall's two voices only and add no colour; every value is an existing token, so the night shift needs nothing of its own.
+- **Heads:** chapter heads are h2 in the chapter-head size (Barlow Condensed 700, clamp(1.625rem, 1.3rem + 1vw, 2.125rem), 1.1; 1.875rem on phones); sub-heads are h3 in Barlow Condensed 700 at 1.375rem (1.3125rem on phones), line-height 1.15, 0.01em, 2.25rem above. Chapters keep the reading page's 3.25rem distance. On phones the page title runs at clamp(2.125rem, 10.5vw, 2.75rem) and may hyphenate; legal titles at clamp(2.125rem, 9.5vw, 2.75rem) with the document name on its own line (`.h1-line`).
+- **Steps** (`ol.steps`): one operation per item, 1.125rem apart, text indented 3rem (2.625rem on phones). The number is a small engraved plate: 2rem square, plate black with plate ink, 3 px corners, Barlow Condensed 700 at 1.125rem, set from a CSS counter. The plate is flat and carries no rivet.
+- **Notes under a step** (`ul.notes`): square bullets, text in muted ink, .375rem apart. An **Expected** row (`li.expect`) has no bullet: its label (Barlow Condensed 600 caps, .9375rem, 0.06em, quiet ink) sits in a 5.25rem column in front of its line, which is set in full ink; on phones the label stands above the line.
+- **Bullets** (`ul.points`): the board's square hole as a marker, .375rem square in quiet ink, text indented 1.125rem, items .5rem apart.
+- **On-screen text** (`.ui`): exactly what the product shows or the reader types in a dialog, in typographic quotation marks at weight 600. No tint, no box.
+- **Literal names** (`code`): identifiers, permissions, file and rule names in Barlow 600 at .9375em with 0.03em tracking and ligatures off, on a 9 % ink tint with 2 px corners (padding .0625rem .3125rem). A name stays whole unless it is wider than its line: short names never break; a long one (`code.long`, marked by the converter from its estimated width) stands in a box (`.name`, inline-block) together with the bracket before it and the punctuation after it; the box moves to the next line as a whole, and only a name wider than its line wraps inside it as text, at its joints (`<wbr>` after `/ _ . : =`), with the tint on every line and the mark after its last word. In table cells names lose the tint and stay on one line; a path (`code.path`) may wrap at a joint, a hash (`code.xlong`) anywhere, and an object name wraps at a joint only where the table would otherwise scroll sideways (container narrower than 39.1rem) and in the stacked records on phones.
+- **Command** (`.command`, `pre.field`): text the reader copies whole, in a white field with a 2 px ink inset outline, the Abgleich field's frame: Barlow 600 at .875rem, line-height 1.6, 0.04em, padding .75rem 1rem, 2 px corners, as wide as the text column. Inside a step it starts at the step plate's left edge, not at the text indent. Line breaks are kept and long addresses wrap.
+- **Fault heading** (`h3.fault`, troubleshooting chapter): the symptom as a full sentence in Barlow at 1.125rem (1.0625rem on phones), line-height 1.4, bold 700, 1.75rem above, the remedy .375rem below. It is a sentence quoting messages, so it stays in the reading face; it is the only heading on these pages outside Barlow Condensed.
+- **Quotation** (`blockquote`): text taken over word for word from another source, in muted ink inside a 1 px rule outline (padding 1rem 1.25rem), without fill.
+- **Tables:** small text (.9375rem, 1.45); column heads as condensed caps labels in quiet ink over a 2 px ink line, rows divided by 1 px rules, figures (`.num`) right-aligned in tabular numerals. Verdict words (PASS, REVIEW, FAIL) are plain text. On phones each row becomes a stacked record: the column heads are hidden visually, every cell shows its label (from `data-label`) in a 7.5rem column in front of its value, the cell marked `.head` comes first at weight 600 without a label, a `.wide` cell puts its label above its value, empty cells drop out, and the first record carries the 2 px ink line.
+- **Contents row** (`details.doc-contents`, 70rem and below): one row between two 1 px rules at the top of the sheet, "Contents" in Barlow Condensed 700 caps at 1.125rem with 0.08em (the rail title's style), 3rem high, with the essays' chevron turning in 160 ms. Open, it lists the chapters numbered as in the rail, each row at least 2.75rem high. The rail's own list marks the chapter in view, as on the case study.
+- **"Contents" link** (`.chapter-up`, 70rem and below): an arrow link with the arrow pointing up at the end of each chapter, 1.75rem below it, leading back to the contents row.
+- **Link plates** ("With this guide", `.doc-more`): three evidence plates for the sample archives and the two legal pages, on a smooth board panel under the rail title style; download plates on the samples page use the same plate. On phones a plate stacks label above value with the arrow at the right.
+- **Numbered lists on legal pages** (`ol.numbers`): plain numerals at weight 600 in quiet ink, items .5rem apart. Step plates do not appear on legal pages.
+
 ### Footer Plate and Action Bar
 The footer is a black plate in muted condensed caps with legal and repo links. On phones, after the page's own booking action leaves the viewport, a black action bar slides up from the bottom with a green lamp, the status and a green booking button.
 
@@ -344,11 +373,17 @@ Every focusable element shows a 3 px solid focus ring offset 4 px: ink on board 
 - **Do** define every colour for both shifts in `:root` and `[data-theme="dark"]` and keep focus rings visible (3 px, ink on board, plate ink on plates).
 - **Do** keep motion to transform lifts around 160 ms on `cubic-bezier(.2,.7,.2,1)` and honour `prefers-reduced-motion`.
 - **Do** keep MII → DM first and largest on the wall.
+- **Do** build a guide page from the work-instruction parts: a step plate (2rem, plate black) for every operation the reader carries out, an "Expected" row for the state the reader must see afterwards, quotation marks at weight 600 for on-screen text, the 9 % ink tint for literal names, the white field with the 2 px ink outline for a command.
+- **Do** give every table cell on a guide page its `data-label`, so the table can become stacked records on phones.
 
 ### Don't:
 - **Don't** use green for links, icons, decoration or success states unrelated to availability or booking, and don't use yellow outside the toolkit tape.
 - **Don't** add rivets to anything but the station sign.
 - **Don't** add static drop shadows, gradients, glass or glows; the lift shadow belongs to lifted items only.
 - **Don't** introduce monospace (the Courier New wordmark is the single exception), terminal styling, syntax colours, SAP Fiori styling or another typeface on the static pages.
+- **Don't** set names, commands or code in monospace on guide pages; literal names stay in Barlow 600 on the ink tint.
+- **Don't** colour verdicts, results or notes: PASS, REVIEW and FAIL are plain text, and there are no tinted callout boxes, badges or status colours on guide pages.
+- **Don't** use step plates for anything but operations to carry out: no plates on lists of facts, requirements, limits or legal clauses (square bullets or plain numerals there).
+- **Don't** give a guide page a documentation shell (tree navigation at the left, tabs, search); it stays a sheet beside a rail.
 - **Don't** add small uppercase kicker lines above headings; condensed caps belong on plates and labels, not as decoration over titles.
 - **Don't** rebuild the wall as a card grid, carousel or stat band, and don't use corner radii larger than 4 px outside rivets, lamps and the tag hole.

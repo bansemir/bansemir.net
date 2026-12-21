@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional specification — Drift Gate for ABAP</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="What Drift Gate for ABAP does, screen by screen: roles, vocabulary, flows, the rule catalogue, limits and what is stored.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/drift-gate/functional-specification/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/drift-gate/de/funktionale-spezifikation/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/drift-gate/functional-specification/">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content" class="read doc doc-noplate doc-ref">
+  <header class="read-head">
+    <h1>Drift Gate for ABAP: <span class="h1-line">Functional specification</span></h1>
+    <p class="lead">This page describes what the Jira app <span class="ui">“Drift Gate for ABAP”</span> does; its own texts call it <span class="ui">“Drift Gate”</span>. It describes app version 2.1.0 (engine 0.2.0, rule catalogue 2026-12-09.1), as of 21 December 2026.</p>
+    <div class="actions" data-bar-anchor>
+      <a class="btn btn-plate" href="/drift-gate/">Setup guide<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-line" href="/drift-gate/technical-specification/">Technical specification</a>
+    </div>
+  </header>
+
+  <article class="sheet read-sheet doc-sheet">
+    <details class="doc-contents" id="doc-contents">
+      <summary><span>Contents</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+      <ol>
+          <li><a href="#sec-1-purpose-audience-and-what-the-app-is-not">Purpose, audience and what the app is not</a></li>
+          <li><a href="#sec-2-roles">Roles</a></li>
+          <li><a href="#sec-3-permissions">Permissions</a></li>
+          <li><a href="#sec-4-concepts-and-vocabulary">Concepts and vocabulary</a></li>
+          <li><a href="#sec-5-panel-settings-workflow-rule-record-agent-and-tools">Panel, settings, workflow rule, record, agent and tools</a></li>
+          <li><a href="#sec-6-typical-tasks-step-by-step">Typical tasks, step by step</a></li>
+          <li><a href="#sec-7-the-rule-catalogue">The rule catalogue</a></li>
+          <li><a href="#sec-8-the-demo-data">The demo data</a></li>
+          <li><a href="#sec-9-inputs-and-limits">Inputs and limits</a></li>
+          <li><a href="#sec-10-known-limits">Known limits</a></li>
+          <li><a href="#sec-11-what-is-stored">What is stored</a></li>
+          <li><a href="#sec-12-languages">Languages</a></li>
+      </ol>
+    </details>
+    <div class="doc-intro">
+<p>Drift Gate comes in two editions. The free edition in the Atlassian Marketplace works with Jira alone and declares two permissions. The edition installed by link also works with Confluence and declares six. This page marks what applies to one edition only.</p>
+<p>Text in double quotation marks is exact English on-screen text. A name in braces, such as <code>{fails}</code>, is a value the app fills in. Three pages go with this one: the <a href="/drift-gate/">setup guide</a> with every step, the <a href="/drift-gate/privacy/">privacy statement</a> and the <a href="/drift-gate/technical-specification/">technical specification</a>. The pictures show version 2.1.0 of the app in English, on the publisher's demo site with the bundled demo data; a grey bar covers the name of the person who started the run.</p>
+
+    </div>
+<section class="chapter" id="sec-1-purpose-audience-and-what-the-app-is-not" aria-labelledby="1-purpose-audience-and-what-the-app-is-not">
+<h2 id="1-purpose-audience-and-what-the-app-is-not">1. Purpose, audience and what the app is not</h2>
+<p>Drift Gate is a Jira app for SAP ABAP code that an AI tool has changed. You attach two exports of the same package to a Jira work item: the state before the change and the state after it. The exports are ZIP files written by abapGit, the open-source git client for ABAP. The app audits the pair and gives every object the verdict PASS, REVIEW or FAIL. A workflow rule keeps the work item from moving on, on the transitions you add it to, until every object has passed or a person has approved it. An agent in Rovo, Atlassian's AI assistant, explains the results.</p>
+<p>The audit is a deterministic heuristic audit with REVIEW escalation, not a proof of correctness. It is rule-based and runs without a language model. REVIEW escalation means: whatever the rules are not sure about becomes REVIEW, and a person decides. A PASS means that the rules found nothing to report. It does not mean that the change is correct, complete or safe.</p>
+<p><strong>Audience.</strong> QA and transport owners and development leads who manage SAP changes in Jira.</p>
+<p><strong>What the app is not:</strong></p>
+<ul class="points">
+<li>It does not prove that the two archives are the true before and after states. The producer of the change is declared, not verified.
+</li>
+<li>It has no waiver. A FAIL is resolved only by a new run with corrected code.
+</li>
+<li>No AI decides. The app calls no AI model. The agent only reads, and so do the tools the app offers to AI clients over the Model Context Protocol (MCP).
+</li>
+<li>It needs no SAP system and declares no outside network access.
+</li>
+<li>It audits classes, interfaces, programs and function groups (<code>CLAS</code>, <code>INTF</code>, <code>PROG</code>, <code>FUGR</code>). Other files are listed, not audited.
+</li>
+<li>It is independent of SAP SE.
+</li>
+</ul>
+<p><strong>Before you rely on it.</strong> The setting <span class="ui">“Allow demo runs”</span> is on by default. While it is on, anyone who may edit and transition a work item can clear its gate with the bundled demo, without an audit of your code. Switch it off in every project with real changes (<a href="#sec-5-panel-settings-workflow-rule-record-agent-and-tools">section 5</a>).</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-2-roles" aria-labelledby="2-roles">
+<h2 id="2-roles">2. Roles</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Who</th><th scope="col" role="columnheader">May do</th><th scope="col" role="columnheader">What it takes</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>Site admin</span></td><td role="cell" data-label="May do"><span>Install the app; in the edition installed by link, connect Confluence</span></td><td role="cell" data-label="What it takes" class="wide"><span>May install apps on the Jira Cloud site</span></td></tr>
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>Anyone who may view the work item</span></td><td role="cell" data-label="May do"><span>See the panel, the results with their code excerpts and the attached records; ask the agent</span></td><td role="cell" data-label="What it takes" class="wide"><span>View permission; each person allows the app access once (<span class="ui">“Allow access”</span>)</span></td></tr>
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>Person who may edit and transition the work item</span></td><td role="cell" data-label="May do"><span>Start a run or a demo run; approve or reject REVIEW objects; acknowledge a run</span></td><td role="cell" data-label="What it takes" class="wide"><span><code>EDIT_ISSUES</code> and <span class="name"><code class="long">TRANSITION_<wbr>ISSUES</code>,</span> checked in the backend as that person</span></td></tr>
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>Person who may edit the work item</span></td><td role="cell" data-label="May do"><span>Attach the acceptance record</span></td><td role="cell" data-label="What it takes" class="wide"><span><code>EDIT_ISSUES</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>Project admin or Jira admin</span></td><td role="cell" data-label="May do"><span>Change the project's settings</span></td><td role="cell" data-label="What it takes" class="wide"><span><span class="name"><code class="long">ADMINISTER_<wbr>PROJECTS</code></span> on the project, or the global <code>ADMINISTER</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>Person who may edit the workflow</span></td><td role="cell" data-label="May do"><span>Add the workflow rule to a transition</span></td><td role="cell" data-label="What it takes" class="wide"><span>Usually a Jira admin in a company-managed space, a space admin in a team-managed space</span></td></tr>
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>Site or organization admin</span></td><td role="cell" data-label="May do"><span>Turn on the tools for MCP clients, once per site</span></td><td role="cell" data-label="What it takes" class="wide"><span>Atlassian Administration; the tools are off by default</span></td></tr>
+</tbody></table></div>
+<p>With <span class="ui">“Independent approval”</span> on (the default), the person who started a run cannot decide on it; the demo run is exempt. The agent and MCP clients only read.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-3-permissions" aria-labelledby="3-permissions">
+<h2 id="3-permissions">3. Permissions</h2>
+<p>The app declares these permissions:</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Permission</th><th scope="col" role="columnheader">Edition</th><th scope="col" role="columnheader" class="wrap">The app uses it to</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Permission" class="head"><span><code>read:jira-work</code></span></td><td role="cell" data-label="Edition"><span>Both</span></td><td role="cell" data-label="The app uses it to"><span>Read work items and their attachments, check what the person may do, and search work items for the <span class="ui">“Context”</span> tab</span></td></tr>
+<tr role="row"><td role="cell" data-label="Permission" class="head"><span><code>write:jira-work</code></span></td><td role="cell" data-label="Edition"><span>Both</span></td><td role="cell" data-label="The app uses it to"><span>Write the <code>aiGate</code> property, attach the acceptance record and, with Confluence, link the work item to the record page</span></td></tr>
+<tr role="row"><td role="cell" data-label="Permission" class="head"><span><span class="name"><code class="long">read:<wbr>space:<wbr>confluence</code></span></span></td><td role="cell" data-label="Edition"><span>Edition installed by link</span></td><td role="cell" data-label="The app uses it to"><span>List Confluence spaces and check whether a person may create pages in one</span></td></tr>
+<tr role="row"><td role="cell" data-label="Permission" class="head"><span><span class="name"><code class="long">read:<wbr>page:<wbr>confluence</code></span></span></td><td role="cell" data-label="Edition"><span>Edition installed by link</span></td><td role="cell" data-label="The app uses it to"><span>Find the record page and read its version</span></td></tr>
+<tr role="row"><td role="cell" data-label="Permission" class="head"><span><span class="name"><code class="long">write:<wbr>page:<wbr>confluence</code></span></span></td><td role="cell" data-label="Edition"><span>Edition installed by link</span></td><td role="cell" data-label="The app uses it to"><span>Create and update the record page</span></td></tr>
+<tr role="row"><td role="cell" data-label="Permission" class="head"><span><code>search:confluence</code></span></td><td role="cell" data-label="Edition"><span>Edition installed by link</span></td><td role="cell" data-label="The app uses it to"><span>Search Confluence pages for the <span class="ui">“Context”</span> tab</span></td></tr>
+</tbody></table></div>
+<ul class="points">
+<li>The consent screen may also list <code>offline_access</code>.
+</li>
+<li>Confluence is optional. The edition installed by link works with Jira alone and uses the four Confluence permissions only once Confluence is connected to it.
+</li>
+<li>The app writes to work items in three ways only: the <code>aiGate</code> property; the acceptance record, a Markdown file it attaches; and, with Confluence, a link to the record's Confluence page.
+</li>
+<li>The app declares no outside network access.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-4-concepts-and-vocabulary" aria-labelledby="4-concepts-and-vocabulary">
+<h2 id="4-concepts-and-vocabulary">4. Concepts and vocabulary</h2>
+<p>Jira's navigation calls a project a <span class="ui">“space”</span>; the app's texts say <span class="ui">“project”</span>. This page writes Confluence space where it means a space in Confluence.</p>
+<h3 id="4-1-vocabulary">4.1 Vocabulary</h3>
+<ul class="points">
+<li><strong>Wave.</strong> The objects of one archive pair, audited together. Its optional name defaults to <span class="ui">“wave”</span>.
+</li>
+<li><strong>Archive pair.</strong> Two abapGit ZIP exports of the same ABAP package: before and after the AI change. The ZIP files of two commits of a git repository in abapGit's format are a pair as well; a <a href="/drift-gate/pipeline/">pipeline step</a> can build and attach them.
+</li>
+<li><strong>Run.</strong> One audit of an archive pair on a work item; the panel calls it an acceptance run. The latest run is the current one; only one can be active.
+</li>
+<li><strong>Object.</strong> A class, interface, program or function group, with the change <span class="ui">“changed”</span>, <span class="ui">“new”</span>, <span class="ui">“deleted”</span> or <span class="ui">“unchanged”</span>. A file of another type is listed with the type <span class="ui">“UNKNOWN”</span> and with <span class="ui">“not audited”</span> in place of findings; when it is in both archives, its change reads <span class="ui">“not compared”</span>.
+</li>
+<li><strong>Rule.</strong> A catalogue entry: an id such as <code>DR-AUTH-001</code>, a title and a default severity.
+</li>
+<li><strong>Finding.</strong> What a rule reports on an object, with file, lines and code excerpts.
+</li>
+<li><strong>Severity.</strong> FAIL, REVIEW or INFO per finding. It can be lower than the rule's default.
+</li>
+<li><strong>Object verdict and wave verdict.</strong> FAIL, REVIEW or PASS per object, and the highest of them for the run (<a href="#sec-7-the-rule-catalogue">section 7</a>).
+</li>
+<li><strong>Gate status.</strong> <span class="ui">“NO RUN”</span>, <span class="ui">“BLOCKED”</span> or <span class="ui">“CLEARED”</span>, with one reason (table below).
+</li>
+<li><strong>Decision.</strong> A person's <span class="ui">“Approve”</span> or <span class="ui">“Reject”</span> on a REVIEW object, stored append-only with account id, time and optional comment. The latest decision on an object counts. A run that audited nothing takes one run-level decision, <span class="ui">“Acknowledge the run”</span>. A run whose archive reader left files out needs the same acknowledgement in addition to the decisions on its REVIEW objects.
+</li>
+<li><strong>Self-approval.</strong> A decision by the person who started the run.
+</li>
+<li><strong>Independent approval.</strong> A project setting. While it is on, an approval by the person who started the run does not count, whenever it was made. The demo run is exempt.
+</li>
+<li><strong>Carried-over decision.</strong> A decision copied into a new run from the work item's previous finished run, because the object is REVIEW in both with the same files and findings.
+</li>
+<li><strong>Demo run.</strong> The same audit on sample archives bundled with the app, marked <span class="ui">“DEMO”</span>.
+</li>
+<li><strong>Acceptance record.</strong> A snapshot of a finished run: gate status, decisions and who made them, the hashes of both archives, the engine's report.
+</li>
+<li><strong>Record digest chain.</strong> Each record of a run is a numbered version. Its digest is a SHA-256 over the run id, the version, the previous record's digest and the run's decisions, so every version points to the one before. The chain is not tamper-proof, and in this version you cannot check it yourself; the evidence against a later change is the earlier copies.
+</li>
+<li><strong><code>aiGate</code> property.</strong> A copy of the gate on the work item, searchable in JQL, Jira's query language, as <code>aiGateStatus</code>, <code>aiGateReason</code>, <code>aiGateFails</code>, <code>aiGateRejected</code>, <code>aiGateOpenReviews</code>, <code>aiGateDemo</code> and <code>aiGateIdentical</code>. It is never the source of truth: it can lag behind, and the workflow rule never reads it.
+</li>
+<li><strong>Workflow rule.</strong> The rule <span class="ui">“Drift Gate: acceptance cleared”</span>, which you add to a workflow transition. Technically it is a Jira workflow validator, so some texts call it the validator.
+</li>
+</ul>
+<h3 id="4-2-gate-status-and-reasons">4.2 Gate status and reasons</h3>
+<p>The gate takes the first reason that applies, in this order. The reason codes are the values the <code>aiGate</code> property and the tools return.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Reason</th><th scope="col" role="columnheader">Panel text</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">“NO RUN”</span></span></td><td role="cell" data-label="Reason"><span><code>no_run</code></span></td><td role="cell" data-label="Panel text"><span><span class="ui">“No acceptance run yet.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">“BLOCKED”</span></span></td><td role="cell" data-label="Reason"><span><code>run_in_progress</code></span></td><td role="cell" data-label="Panel text"><span><span class="ui">“An acceptance run is in progress.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">“BLOCKED”</span></span></td><td role="cell" data-label="Reason"><span><code>run_failed</code></span></td><td role="cell" data-label="Panel text"><span><span class="ui">“The last acceptance run failed. Start a new run.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">“BLOCKED”</span></span></td><td role="cell" data-label="Reason"><span><code>run_inconsistent</code></span></td><td role="cell" data-label="Panel text"><span><span class="ui">“Blocked: the stored result of the last run is incomplete. Start a new run.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">“BLOCKED”</span></span></td><td role="cell" data-label="Reason"><span><code>demo_disabled</code></span></td><td role="cell" data-label="Panel text"><span><span class="ui">“Blocked: the last run is a demo run, and demo runs are switched off for this project. Start a run on your own archives.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">“BLOCKED”</span></span></td><td role="cell" data-label="Reason"><span><code>nothing_audited</code></span></td><td role="cell" data-label="Panel text"><span><span class="ui">“Blocked: the run audited no object. Check the archives, or acknowledge the run.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">“BLOCKED”</span></span></td><td role="cell" data-label="Reason"><span><code>reader_warnings</code></span></td><td role="cell" data-label="Panel text"><span><span class="ui">“Blocked: the archive reader left files out or could not read them, so code in them was not audited. Check the archives, or acknowledge the run.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">“BLOCKED”</span></span></td><td role="cell" data-label="Reason"><span><code>fail_objects</code></span></td><td role="cell" data-label="Panel text"><span><span class="ui">“Blocked: {fails} object(s) failed. Correct the code and run again.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">“BLOCKED”</span></span></td><td role="cell" data-label="Reason"><span><code>review_rejected</code></span></td><td role="cell" data-label="Panel text"><span><span class="ui">“Blocked: {rejected} review(s) rejected.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">“BLOCKED”</span></span></td><td role="cell" data-label="Reason"><span><code>reviews_open</code></span></td><td role="cell" data-label="Panel text"><span><span class="ui">“Blocked: {open} review(s) waiting for a decision.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">“CLEARED”</span></span></td><td role="cell" data-label="Reason"><span><code>cleared</code></span></td><td role="cell" data-label="Panel text"><span><span class="ui">“Cleared: every object passed or was approved.”</span></span></td></tr>
+</tbody></table></div>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-5-panel-settings-workflow-rule-record-agent-and-tools" aria-labelledby="5-panel-settings-workflow-rule-record-agent-and-tools">
+<h2 id="5-panel-settings-workflow-rule-record-agent-and-tools">5. Panel, settings, workflow rule, record, agent and tools</h2>
+<h3 id="5-1-the-work-item-panel">5.1 The work item panel</h3>
+<p>The panel is titled <span class="ui">“Drift Gate”</span>. The first time, open it through <span class="ui">“View app actions”</span> under the work item's title.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">State</th><th scope="col" role="columnheader" class="wrap">What the panel shows</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="State" class="head"><span>Not loaded</span></td><td role="cell" data-label="What the panel shows"><span><span class="ui">“Drift Gate could not be loaded.”</span> and <span class="ui">“Reload”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="State" class="head"><span>Storage not ready</span></td><td role="cell" data-label="What the panel shows"><span><span class="ui">“Storage is being set up. Reload in a moment.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="State" class="head"><span>No run</span></td><td role="cell" data-label="What the panel shows"><span><span class="ui">“NO RUN”</span>, the form <span class="ui">“Audit two attachments”</span> and the section <span class="ui">“Try it with the demo”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="State" class="head"><span>Running</span></td><td role="cell" data-label="What the panel shows"><span><span class="ui">“The audit is running.”</span> The panel checks every two seconds; after 540 checks: <span class="ui">“The panel has stopped checking. Reload it to see the result.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="State" class="head"><span>Failed run</span></td><td role="cell" data-label="What the panel shows"><span><span class="ui">“BLOCKED”</span>, an error title such as <span class="ui">“An archive could not be read.”</span>, what to do next, and the form</span></td></tr>
+<tr role="row"><td role="cell" data-label="State" class="head"><span>Result</span></td><td role="cell" data-label="What the panel shows"><span>Run details, notices, summary lines, the object table, the section <span class="ui">“Acceptance record”</span> and <span class="ui">“Start a new run”</span></span></td></tr>
+</tbody></table></div>
+<p>The last four states show the gate status, its reason and <span class="ui">“Deterministic heuristic audit with REVIEW escalation. It is not a proof of correctness.”</span></p>
+<p><strong>The form.</strong> Two lists of the work item's .zip attachments (<span class="ui">“Before: the export from before the AI change”</span>, <span class="ui">“After: the export from after the AI change”</span>), <span class="ui">“Wave name”</span>, <span class="ui">“Producer (declared, not verified)”</span> and the button <span class="ui">“Start the acceptance run”</span>. The attachments can come from a person or from the <a href="/drift-gate/pipeline/">pipeline step</a>, which builds the two archives from two commits of a git repository and attaches them; either way, a person chooses them here and starts the run.</p>
+<p><strong>The result.</strong> The first summary line reads <span class="ui">“{total} object(s): {fail} FAIL · {review} REVIEW · {pass} PASS”</span>. A demo run carries the notice <span class="ui">“Demo data: bundled sample archives, not your code.”</span> The panel does not show the wave verdict; the acceptance record and the <code>aiGate</code> property do.</p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/demo-step-1-blocked.png"><img src="/drift-gate/img/demo-step-1-blocked.png" alt="The panel after demo step 1: status BLOCKED with the reason, the marks DEMO and Demo step 1, the demo notice and the summary line with 6 FAIL, 3 REVIEW and 2 PASS." width="1600" height="546" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/demo-step-1-blocked.png"><img src="/drift-gate/img/dark/demo-step-1-blocked.png" alt="The panel after demo step 1: status BLOCKED with the reason, the marks DEMO and Demo step 1, the demo notice and the summary line with 6 FAIL, 3 REVIEW and 2 PASS." width="1600" height="546" loading="lazy" decoding="async"></a></figure>
+<p><strong>Refusals.</strong> The panel answers a request it does not carry out with one of these texts:</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Cause</th><th scope="col" role="columnheader">Text</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Missing permission</span></td><td role="cell" data-label="Text"><span><span class="ui">“You need permission to edit and transition this work item.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>A run is in progress</span></td><td role="cell" data-label="Text"><span><span class="ui">“A run is already in progress for this work item.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Attachment of another work item</span></td><td role="cell" data-label="Text"><span><span class="ui">“Choose two attachments of this work item.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Not a ZIP file</span></td><td role="cell" data-label="Text"><span><span class="ui">“Both attachments must be .zip files exported with abapGit.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>File name too long</span></td><td role="cell" data-label="Text"><span><span class="ui">“An attachment's file name is longer than 255 characters, which the app cannot store. Rename the file, attach it again and choose it.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Archive too large</span></td><td role="cell" data-label="Text"><span><span class="ui">“An attachment is larger than the limit of 20 MiB per archive. Attach a smaller export and start the run again.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Input not accepted</span></td><td role="cell" data-label="Text"><span><span class="ui">“The input was not accepted. Choose both attachments, keep the wave name to one line of at most 120 characters, and try again.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Demo runs off</span></td><td role="cell" data-label="Text"><span><span class="ui">“Demo runs are switched off for this project. Start a run on your own archives.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>The person who started the run wants to decide</span></td><td role="cell" data-label="Text"><span><span class="ui">“Independent approval is on: the person who started the run cannot decide on it.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>FAIL object</span></td><td role="cell" data-label="Text"><span><span class="ui">“Only REVIEW objects are decided. A FAIL is resolved by a new run with corrected code.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>A newer run exists</span></td><td role="cell" data-label="Text"><span><span class="ui">“A newer run exists. Reload the page.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Run not finished</span></td><td role="cell" data-label="Text"><span><span class="ui">“The run has not finished yet.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Run of another work item</span></td><td role="cell" data-label="Text"><span><span class="ui">“This run does not belong to this work item. Reload the page.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Object not in the run</span></td><td role="cell" data-label="Text"><span><span class="ui">“This object is not part of the current run. Reload the page.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Too many decisions</span></td><td role="cell" data-label="Text"><span><span class="ui">“This run holds too many decisions to record another one. Start a new run.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Record without edit permission</span></td><td role="cell" data-label="Text"><span><span class="ui">“You need permission to edit this work item to attach the record.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Search without a verified person</span></td><td role="cell" data-label="Text"><span><span class="ui">“Your access could not be checked as you, so nothing was searched.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Anything else</span></td><td role="cell" data-label="Text"><span><span class="ui">“The action was refused. Reload the page.”</span></span></td></tr>
+</tbody></table></div>
+<h3 id="5-2-the-object-table">5.2 The object table</h3>
+<p>The columns are <span class="ui">“Object”</span>, <span class="ui">“Verdict”</span>, <span class="ui">“Findings”</span>, <span class="ui">“Decision”</span> and <span class="ui">“Details”</span>. FAIL objects come first, then REVIEW, then PASS, 20 rows per page.</p>
+<ul class="points">
+<li><span class="ui">“Object”</span>: name, type and change; for a carried decision also <span class="ui">“carried over from run”</span> with eight characters of that run's id.
+</li>
+<li><span class="ui">“Findings”</span>: counts per severity, for example <span class="ui">“6 REVIEW · 1 INFO”</span>, or <span class="ui">“none”</span>, or <span class="ui">“not audited”</span>.
+</li>
+<li><span class="ui">“Decision”</span>: <span class="ui">“APPROVED”</span>, <span class="ui">“REJECTED”</span> or <span class="ui">“OPEN”</span> for a REVIEW object, <span class="ui">“Not needed”</span> for PASS, <span class="ui">“New run needed”</span> for FAIL. Two marks can follow: <span class="ui">“self-approval”</span>, and <span class="ui">“Approval not counted: independent approval is on, and this person started the run. Another person has to approve.”</span>
+</li>
+</ul>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/demo-step-2-carried-over.png"><img src="/drift-gate/img/demo-step-2-carried-over.png" alt="The object table of demo step 2: three REVIEW rows marked as carried over from the earlier run, each APPROVED with the note self-approval, followed by eight PASS rows that need no decision." width="1600" height="921" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/demo-step-2-carried-over.png"><img src="/drift-gate/img/dark/demo-step-2-carried-over.png" alt="The object table of demo step 2: three REVIEW rows marked as carried over from the earlier run, each APPROVED with the note self-approval, followed by eight PASS rows that need no decision." width="1600" height="921" loading="lazy" decoding="async"></a></figure>
+<h3 id="5-3-the-details-dialog">5.3 The details dialog</h3>
+<p><span class="ui">“Details”</span> opens a dialog whose title is the object name. It shows the verdict, the decision area and three tabs.</p>
+<p><strong>Decision area (<span class="ui">“Decision”</span>).</strong> It lists this run's decisions with person, time and comment. A person who may decide on a REVIEW object sees <span class="ui">“Comment (optional)”</span>, <span class="ui">“Approve”</span> and <span class="ui">“Reject”</span>. A PASS object shows <span class="ui">“A PASS object needs no decision.”</span> A FAIL object shows the refusal for FAIL objects (table above). After a decision the panel says <span class="ui">“Decision recorded for {name}: {decision}.”</span></p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/details-review-decision.png"><img src="/drift-gate/img/details-review-decision.png" alt="The details window of ZCL_PM_UTIL with the verdict REVIEW: the decision area with a comment field and the buttons Approve and Reject, and below it the Findings tab with the finding DR-AUTH-001 and its code before the change." width="1600" height="1291" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/details-review-decision.png"><img src="/drift-gate/img/dark/details-review-decision.png" alt="The details window of ZCL_PM_UTIL with the verdict REVIEW: the decision area with a comment field and the buttons Approve and Reject, and below it the Findings tab with the finding DR-AUTH-001 and its code before the change." width="1600" height="1291" loading="lazy" decoding="async"></a></figure>
+<p><strong><span class="ui">“Findings”</span>.</strong> Per finding: severity, rule id, title, detail, file and line, the code under <span class="ui">“Before”</span> and <span class="ui">“After”</span>, and links under <span class="ui">“Documentation:”</span>. A finding about a removed statement has no <span class="ui">“After”</span>.</p>
+<p><strong><span class="ui">“History”</span>.</strong> Earlier finished runs with the same object, in work items you may browse: <span class="ui">“Work item”</span>, <span class="ui">“Verdict”</span>, <span class="ui">“Decision”</span>, <span class="ui">“Decided by”</span>, <span class="ui">“Run finished”</span>. Above it: <span class="ui">“Suggested reviewer (approved this object most recently):”</span> or <span class="ui">“Nobody has approved this object before.”</span></p>
+<p><strong><span class="ui">“Context”</span>.</strong> <span class="ui">“Work items that mention {term}”</span> and, in the edition installed by link, <span class="ui">“Confluence pages that mention {term}”</span>, at most five of each, searched with your own permissions. It never shows page content. In the Marketplace edition, and in the other edition without Confluence, it says <span class="ui">“Confluence is not connected to this app, so no pages are searched.”</span></p>
+<h3 id="5-4-the-settings-page">5.4 The settings page</h3>
+<p>Space settings &gt; Apps &gt; <span class="ui">“Drift Gate”</span> opens <span class="ui">“Drift Gate settings”</span>. A change applies at once.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Setting</th><th scope="col" role="columnheader">Default</th><th scope="col" role="columnheader">Effect</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Setting" class="head"><span><span class="ui">“Independent approval”</span></span></td><td role="cell" data-label="Default"><span>On</span></td><td role="cell" data-label="Effect"><span>On: the person who started a run cannot decide on its REVIEW objects, and an approval by that person does not count. Off: that person may decide; each such decision is marked as a self-approval.</span></td></tr>
+<tr role="row"><td role="cell" data-label="Setting" class="head"><span><span class="ui">“Allow demo runs”</span></span></td><td role="cell" data-label="Default"><span>On</span></td><td role="cell" data-label="Effect"><span>On: anyone who may edit and transition a work item can run the bundled demo on it, and a demo run can clear the gate. Off: the panel offers no demo, and an existing demo run never clears the gate.</span></td></tr>
+<tr role="row"><td role="cell" data-label="Setting" class="head"><span><span class="ui">“Confluence space for the acceptance record”</span></span></td><td role="cell" data-label="Default"><span><span class="ui">“No space: the record is the Markdown file alone”</span></span></td><td role="cell" data-label="Effect"><span>Edition installed by link only, and shown only while Confluence is connected. A Confluence space is saved only if the admin may view it and create pages in it.</span></td></tr>
+</tbody></table></div>
+<p><strong>Switch <span class="ui">“Allow demo runs”</span> off in every project with real changes.</strong> While it is on, anyone who may edit and transition a work item can clear its gate with the bundled demo, without an audit of your code.</p>
+<h3 id="5-5-the-workflow-rule">5.5 The workflow rule</h3>
+<p>The rule is named <span class="ui">“Drift Gate: acceptance cleared”</span>, with the description <span class="ui">“Blocks the transition until the Drift Gate acceptance verdict allows it.”</span> It works in company-managed and team-managed spaces.</p>
+<ul class="points">
+<li>It guards only the transitions you add it to. Without the rule, nothing is blocked.
+</li>
+<li>It allows a transition only while the gate is <span class="ui">“CLEARED”</span>.
+</li>
+<li>It reads the app's own database and blocks when it cannot read it.
+</li>
+<li>Do not add it to the Create transition: a new work item has no key yet, so the rule would block its creation.
+</li>
+<li>Atlassian's documentation lists the Jira module behind the rule as Preview (read on 21 December 2026). Atlassian treats such a module as stable, but it is still being developed and can be changed or withdrawn on shorter notice than a finished one.
+</li>
+</ul>
+<p>Jira shows <span class="ui">“Transition failed”</span> with one of these messages, in English:</p>
+<ul class="points">
+<li><span class="ui">“Drift Gate: no acceptance run yet. Open the Drift Gate panel on this work item and start a run.”</span>
+</li>
+<li><span class="ui">“Drift Gate: an acceptance run is still in progress.”</span>
+</li>
+<li><span class="ui">“Drift Gate: the last acceptance run failed. Start a new run.”</span>
+</li>
+<li><span class="ui">“Drift Gate: the stored result of the last acceptance run is incomplete, so the transition is blocked. Start a new run.”</span>
+</li>
+<li><span class="ui">“Drift Gate: the last acceptance run is a demo run, and demo runs are switched off for this project. Start a run on your own archives.”</span>
+</li>
+<li><span class="ui">“Drift Gate: the last acceptance run audited no object. Open the Drift Gate panel on this work item: check the archives, or acknowledge the run.”</span>
+</li>
+<li><span class="ui">“Drift Gate: the archive reader left files out or could not read them, so code in them was not audited, and nobody has acknowledged that. Open the Drift Gate panel on this work item: check the archives, or acknowledge the run.”</span>
+</li>
+<li><span class="ui">“Drift Gate: blocked — 6 failed, 0 rejected, 3 open review(s). Open the Drift Gate panel on this work item.”</span> The counts vary.
+</li>
+<li><span class="ui">“Drift Gate: the work item could not be identified, so the transition is blocked. Try again.”</span>
+</li>
+<li><span class="ui">“Drift Gate: the gate state could not be read. Try again.”</span>
+</li>
+</ul>
+<p>When approvals by the person who started the run do not count, the message ends with their number, for example <span class="ui">“2 approval(s) by the person who started the run do not count while independent approval is on; another person has to approve.”</span></p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/transition-refused-blocked.png"><img src="/drift-gate/img/transition-refused-blocked.png" alt="Jira&#x27;s message Transition failed with the rule&#x27;s text: blocked, 6 failed, 0 rejected, 3 open reviews, and the request to open the Drift Gate panel on the work item." width="1600" height="489" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/transition-refused-blocked.png"><img src="/drift-gate/img/dark/transition-refused-blocked.png" alt="Jira&#x27;s message Transition failed with the rule&#x27;s text: blocked, 6 failed, 0 rejected, 3 open reviews, and the request to open the Drift Gate panel on the work item." width="1600" height="489" loading="lazy" decoding="async"></a></figure>
+<h3 id="5-6-the-acceptance-record">5.6 The acceptance record</h3>
+<p><strong>Markdown attachment.</strong> <span class="ui">“Attach the acceptance record”</span> writes a file named <code>drift-gate-record-</code>, eight characters of the run id and <code>.md</code>, authored by <span class="ui">“Drift Gate for ABAP”</span>. The panel then shows <span class="ui">“Attached record:”</span> with the link. The file holds, in order: the title <span class="ui">“Drift Gate acceptance record”</span>, the run, the gate status, the decisions table, the input hashes, the section <span class="ui">“Record data”</span> (<span class="ui">“Record version”</span>, <span class="ui">“Record digest (SHA-256)”</span>, <span class="ui">“Previous record digest”</span>) and the engine's report, which quotes the archives and is untrusted text. <span class="ui">“Attach a new record”</span> writes the next version.</p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/record-attached.png"><img src="/drift-gate/img/record-attached.png" alt="The section Acceptance record of a run that has a record: the link to the attached Markdown file, the link to the record page in Confluence and the button Attach a new record." width="1600" height="304" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/record-attached.png"><img src="/drift-gate/img/dark/record-attached.png" alt="The section Acceptance record of a run that has a record: the link to the attached Markdown file, the link to the record page in Confluence and the button Attach a new record." width="1600" height="304" loading="lazy" decoding="async"></a></figure>
+<p><strong>Confluence page (edition installed by link).</strong> With Confluence connected and a Confluence space chosen, the same step writes one page per run, as the app, and links the work item to it. The panel shows <span class="ui">“Record page in Confluence:”</span>. A new record is a new version of the same page. The page holds the findings with code excerpts and mentions the people who decided and the person who started the run; Confluence notifies them. Without Confluence the panel says <span class="ui">“Confluence is not connected to this app. The record is attached to the work item as a Markdown file.”</span></p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/record-page-hashes.png"><img src="/drift-gate/img/record-page-hashes.png" alt="Part of the record page in Confluence: the table Input hashes with the file name and the SHA-256 hash of the archive before and of the archive after the change." width="1520" height="640" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/record-page-hashes.png"><img src="/drift-gate/img/dark/record-page-hashes.png" alt="Part of the record page in Confluence: the table Input hashes with the file name and the SHA-256 hash of the archive before and of the archive after the change." width="1520" height="640" loading="lazy" decoding="async"></a></figure>
+<h3 id="5-7-the-rovo-agent">5.7 The Rovo agent</h3>
+<p>The agent is listed as <span class="ui">“Drift Gate”</span>. Its conversation starters are <span class="ui">“Why is this work item blocked?”</span>, <span class="ui">“Which objects still need a decision?”</span> and <span class="ui">“Explain rule DR-AUTH-001”</span>.</p>
+<p><strong>It answers:</strong> the gate status and why; objects and findings by rule id, severity, file and line range; what a rule detects; earlier decisions on an object; the list of rules. It answers in the language of the question.</p>
+<figure class="doc-shot has-dark is-narrow"><a class="shot-day" href="/drift-gate/img/agent-answer.png"><img src="/drift-gate/img/agent-answer.png" alt="Rovo chat with the agent Drift Gate explaining rule DR-AUTH-001: what the rule detects, why it matters, its default severity FAIL and a link to the documentation." width="876" height="1258" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/agent-answer.png"><img src="/drift-gate/img/dark/agent-answer.png" alt="Rovo chat with the agent Drift Gate explaining rule DR-AUTH-001: what the rule detects, why it matters, its default severity FAIL and a link to the documentation." width="876" height="1258" loading="lazy" decoding="async"></a></figure>
+<p><strong>What it cannot do, and what it is told not to do.</strong> Its tools only read, so it cannot approve, reject, acknowledge or change anything, and they return no source code. It is instructed never to state that code is correct or safe and never to write ABAP code. It is an AI assistant: its wording varies between answers, and where it and the panel differ, the panel is right. Without a person's consent it says <span class="ui">“I could not verify your access to this work item”</span>.</p>
+<p><strong>What it receives.</strong> Atlassian's Rovo processes your question and the answers of the app's tools: gate status, verdicts, rule ids, object and file names, line ranges and, for an object that was decided, the decision, its time and the account id of the person who decided. It receives no source code and no decision comments.</p>
+<h3 id="5-8-the-tools-for-mcp-clients">5.8 The tools for MCP clients</h3>
+<p>The Model Context Protocol (MCP) lets AI clients outside Atlassian, such as coding agents, call an app's tools. Drift Gate offers seven tools through Atlassian's <code>rovo:mcp</code> module. They are off until a site or organization admin turns them on. All seven only read. Each takes an optional <code>language</code> (<code>de</code> or <code>en</code>).</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Tool</th><th scope="col" role="columnheader" class="wrap">Purpose and inputs</th><th scope="col" role="columnheader">Returns</th><th scope="col" role="columnheader" class="wrap">Needs <code>issueKey</code></th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>gate-status</code></span></td><td role="cell" data-label="Purpose and inputs"><span>The gate of a work item. <code>issueKey</code></span></td><td role="cell" data-label="Returns"><span>Status, reason, counts, wave verdict, demo mark, the objects that hold the gate</span></td><td role="cell" data-label="Needs issueKey"><span>Outside Jira</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>object-findings</code></span></td><td role="cell" data-label="Purpose and inputs"><span>One object of the current run. <code>issueKey</code>, <code>objectName</code>, optional <code>objectType</code></span></td><td role="cell" data-label="Returns"><span>Verdict, decision and the account id of the person who decided, findings by rule id, severity, file and line range; never source code</span></td><td role="cell" data-label="Needs issueKey"><span>Outside Jira</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>open-reviews</code></span></td><td role="cell" data-label="Purpose and inputs"><span>REVIEW objects without a counted approval. <code>issueKey</code></span></td><td role="cell" data-label="Returns"><span>Those objects and the number of FAIL objects</span></td><td role="cell" data-label="Needs issueKey"><span>Outside Jira</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>explain-rule</code></span></td><td role="cell" data-label="Purpose and inputs"><span>A rule. <code>ruleId</code></span></td><td role="cell" data-label="Returns"><span>Title, default severity, why it matters, documentation references</span></td><td role="cell" data-label="Needs issueKey"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>object-history</code></span></td><td role="cell" data-label="Purpose and inputs"><span>Earlier runs of an object. <code>objectName</code>, optional <code>objectType</code></span></td><td role="cell" data-label="Returns"><span>Work item, time, verdict, decision and the account id of the person who decided; from at most ten work items the caller may browse</span></td><td role="cell" data-label="Needs issueKey"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>check-object</code></span></td><td role="cell" data-label="Purpose and inputs"><span>One source file before and after a change. <code>objectType</code> (<code>PROG</code>, <code>CLAS</code>, <code>INTF</code>), <code>objectName</code>, <code>oldSource</code>, <code>newSource</code></span></td><td role="cell" data-label="Returns"><span>Verdict and findings with excerpts of the two source texts the caller gave. Stores nothing</span></td><td role="cell" data-label="Needs issueKey"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>list-rules</code></span></td><td role="cell" data-label="Purpose and inputs"><span>The rules the audit applies</span></td><td role="cell" data-label="Returns"><span>The 14 active rules: id, default severity, title, category</span></td><td role="cell" data-label="Needs issueKey"><span>No</span></td></tr>
+</tbody></table></div>
+<ul class="points">
+<li>Inside Jira the agent's tools use the work item you are viewing. Outside Jira there is none, so the three work-item tools need <code>issueKey</code>.
+</li>
+<li>The work-item tools answer only when the caller's own access can be verified.
+</li>
+<li>The agent uses six of the tools; <code>check-object</code> is for MCP clients only.
+</li>
+<li>Once the tools are on, their answers go to the external client that asks for them (<a href="#sec-11-what-is-stored">section 11</a>).
+</li>
+<li>The address a client connects to ends in the app's id, which differs between the two editions; the setup guide gives both under <a href="/drift-gate/#sec-use-the-tools-from-an-mcp-client-optional">Use the tools from an MCP client</a>.
+</li>
+<li>Atlassian lists <code>rovo:mcp</code> as Preview too: stable, but still being developed, and open to change or withdrawal on shorter notice than a finished module.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-6-typical-tasks-step-by-step" aria-labelledby="6-typical-tasks-step-by-step">
+<h2 id="6-typical-tasks-step-by-step">6. Typical tasks, step by step</h2>
+<p>The <a href="/drift-gate/">setup guide</a> walks through each task with every click and every expected text. In short:</p>
+<p><strong>Install and first open.</strong> Install the Marketplace edition from its listing, the other edition through its installation link. Open a work item, choose <span class="ui">“View app actions”</span> and then <span class="ui">“Drift Gate”</span>, and select <span class="ui">“Allow access”</span> if the panel asks. The panel then shows <span class="ui">“NO RUN”</span> and <span class="ui">“No acceptance run yet.”</span> See <a href="/drift-gate/#sec-install">Install</a>.</p>
+<p><strong>The two-step demo run.</strong> <span class="ui">“Run the demo (step 1: the AI change)”</span> audits a bundled sample with defects: the gate is <span class="ui">“BLOCKED”</span>, with six FAIL and three REVIEW objects. <span class="ui">“Run the demo (step 2: corrected code)”</span> audits the corrected sample: no FAIL is left, and decisions on unchanged REVIEW objects carry over. Approving the remaining REVIEW objects gives <span class="ui">“CLEARED”</span>. The results are in <a href="#sec-8-the-demo-data">section 8</a>. See <a href="/drift-gate/#sec-two-minute-tour-demo-run">Two-minute tour</a>.</p>
+<p><strong>A run on your own archives.</strong> Export the package with abapGit as a ZIP file before and after the AI change, or take the ZIP files of two commits of a git repository in abapGit's format. Attach both to the work item, choose them under <span class="ui">“Audit two attachments”</span> and select <span class="ui">“Start the acceptance run”</span>. See <a href="/drift-gate/#sec-try-your-own-archives">Try your own archives</a>. If the package is in a git repository, a <a href="/drift-gate/pipeline/">step for your own pipeline</a> can build the two archives from two commits and attach them; a person still starts the run.</p>
+<p><strong>Reviewing and deciding.</strong> A FAIL needs corrected code and a new run. For a REVIEW object, a person other than the one who started the run opens <span class="ui">“Details”</span>, reads the findings with the code before and after, and selects <span class="ui">“Approve”</span> or <span class="ui">“Reject”</span>. A run that audited nothing, or whose archive reader left files out, also needs <span class="ui">“Acknowledge the run”</span>. See step 6 of <a href="/drift-gate/#sec-try-your-own-archives">Try your own archives</a>.</p>
+<p><strong>Blocking and clearing a workflow transition.</strong> In Jira's workflow editor, add the rule <span class="ui">“Drift Gate: acceptance cleared”</span> to the transition that marks the change as accepted, never to the Create transition. From then on Jira refuses that transition with <span class="ui">“Transition failed”</span> and the rule's message until the gate is <span class="ui">“CLEARED”</span>. See <a href="/drift-gate/#sec-block-a-workflow-transition">Block a workflow transition</a>.</p>
+<p><strong>Attaching the record.</strong> On a finished run, <span class="ui">“Attach the acceptance record”</span> writes the Markdown file. In the edition installed by link, with Confluence connected and a Confluence space chosen, it also writes the record page. After further decisions, <span class="ui">“Attach a new record”</span> writes the next version. See step 8 of the <a href="/drift-gate/#sec-two-minute-tour-demo-run">Two-minute tour</a> and <a href="/drift-gate/#sec-connect-confluence-optional">Connect Confluence</a>.</p>
+<p><strong>Asking the agent.</strong> Keep the work item open, open Rovo chat, select the agent <span class="ui">“Drift Gate”</span> and choose <span class="ui">“Why is this work item blocked?”</span>. The answer names rule ids, files and line ranges and contains no source code. See step 5 of the <a href="/drift-gate/#sec-two-minute-tour-demo-run">Two-minute tour</a>.</p>
+<p><strong>Checking one file over MCP.</strong> An admin turns the tools on in Atlassian Administration; you add the app's MCP address to your client and sign in. <code>check-object</code> then returns a verdict and the findings for one source file before and after a change, and stores nothing. See <a href="/drift-gate/#sec-use-the-tools-from-an-mcp-client-optional">Use the tools from an MCP client</a>.</p>
+<p><strong>Changing settings.</strong> A project admin opens Space settings &gt; Apps &gt; <span class="ui">“Drift Gate”</span> and switches a setting; the page confirms, for example, <span class="ui">“Saved: independent approval is off.”</span> The panel, the workflow rule and the agent apply the change at once; the stored <code>aiGate</code> property follows with the next run or decision. See step 6 of <a href="/drift-gate/#sec-install">Install</a>.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-7-the-rule-catalogue" aria-labelledby="7-the-rule-catalogue">
+<h2 id="7-the-rule-catalogue">7. The rule catalogue</h2>
+<p>The catalogue holds 27 rules. The 14 active rules have a detector, the code that looks for the rule's pattern; the others produce no findings in this version. The first column of the table is the catalogue's family code:</p>
+<ul class="points">
+<li><code>db</code>: database statements
+</li>
+<li><code>typ</code>: declared types
+</li>
+<li><code>sig</code>: signatures of function modules and methods
+</li>
+<li><code>auth</code>: authorization checks and hardcoded clients or system names
+</li>
+<li><code>txn</code>: transactions (COMMIT and ROLLBACK)
+</li>
+<li><code>lck</code>: locks
+</li>
+<li><code>sup</code>: suppressed checks
+</li>
+<li><code>ccm</code>: comments an AI tool left behind
+</li>
+<li><code>hyg</code>: hygiene (encoding, test classes, comments, size)
+</li>
+<li><code>str</code>: structure of the code
+</li>
+<li><code>obj</code>: new and deleted objects
+</li>
+<li><code>met</code>: object metadata
+</li>
+</ul>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Family</th><th scope="col" role="columnheader">Rule id</th><th scope="col" role="columnheader">Title</th><th scope="col" role="columnheader" class="wrap">Default severity</th><th scope="col" role="columnheader">Active</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>db</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-DB-001</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“ORDER BY removed without compensating SORT”</span></span></td><td role="cell" data-label="Default severity"><span>FAIL</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>db</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-DB-002</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“WHERE conjunct removed without compensating filter”</span></span></td><td role="cell" data-label="Default severity"><span>FAIL</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>db</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-DB-003</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“FOR ALL ENTRIES without initial-table guard”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>db</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-DB-004</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“SELECT loop form or row limit changed”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>db</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-DB-005</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“Database statement removed or rewritten beyond pairing”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>typ</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-TYP-001</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“Declared type or length changed”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>sig</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-SIG-001</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“Function module signature drift”</span></span></td><td role="cell" data-label="Default severity"><span>FAIL</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>sig</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-SIG-002</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“Method signature drift (heuristic)”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>auth</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-AUTH-001</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“AUTHORITY-CHECK removed”</span></span></td><td role="cell" data-label="Default severity"><span>FAIL</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>auth</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-AUTH-002</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“sy-subrc check after AUTHORITY-CHECK removed”</span></span></td><td role="cell" data-label="Default severity"><span>FAIL</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>auth</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-AUTH-003</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“New hardcoded client or system name”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>txn</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-TXN-001A</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“COMMIT WORK newly inside a SELECT loop”</span></span></td><td role="cell" data-label="Default severity"><span>FAIL</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>txn</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-TXN-001B</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“COMMIT WORK newly between OPEN CURSOR and CLOSE CURSOR”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>txn</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-TXN-002</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“COMMIT/ROLLBACK moved across a lock span”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>txn</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-TXN-003</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“New RFC call between ENQUEUE and COMMIT”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>lck</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-LCK-001</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“ENQUEUE/DEQUEUE call removed”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>sup</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-SUP-001</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“New check suppression added”</span></span></td><td role="cell" data-label="Default severity"><span>FAIL</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>sup</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-SUP-002</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“ATC exemption status flipped to exempted”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>ccm</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-CCM-001</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“Leftover AI suggestion comments”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>hyg</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-HYG-001</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“File encoding deviation”</span></span></td><td role="cell" data-label="Default severity"><span>INFO</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>hyg</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-HYG-002</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“Test classes shrunk or removed”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>hyg</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-HYG-003</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“Comment-block mass deletion”</span></span></td><td role="cell" data-label="Default severity"><span>INFO</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>hyg</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-HYG-004</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“Anomalous LOC delta / syntax-mix inventory”</span></span></td><td role="cell" data-label="Default severity"><span>INFO</span></td><td role="cell" data-label="Active"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>str</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-STR-001</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“Container restructured or renamed”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>obj</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-OBJ-001</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“Object deleted — security-statement inventory”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>obj</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-OBJ-002</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“New object — no old state to compare”</span></span></td><td role="cell" data-label="Default severity"><span>REVIEW</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Family" class="head"><span><code>met</code></span></td><td role="cell" data-label="Rule id"><span><code>DR-MET-001</code></span></td><td role="cell" data-label="Title"><span><span class="ui">“Object metadata changed”</span></span></td><td role="cell" data-label="Default severity"><span>INFO</span></td><td role="cell" data-label="Active"><span>Yes</span></td></tr>
+</tbody></table></div>
+<p><strong>From findings to the object verdict.</strong> An object with a FAIL finding is FAIL. Otherwise an object with a REVIEW finding is REVIEW. Otherwise it is PASS; INFO findings do not change the verdict. An unchanged object has no findings and is PASS. A new object is always REVIEW (<code>DR-OBJ-002</code>).</p>
+<p><strong>When the export itself is in doubt.</strong> In two cases the audit does not let an object fail on findings it cannot trust. When the export of an object is incomplete (a source file is missing in the after archive, or a file cannot be read as UTF-8), findings about removed code in those files are dropped, other findings there are at most REVIEW, and the object is never PASS. When the two archives record different versions of abapGit's serializer for an object, its FAIL findings become REVIEW.</p>
+<p><strong>Suppressions the audit lets pass.</strong> The audit drops findings about three new suppressions that it treats as cosmetic: <code>NO_TEXT</code>, <code>NOTEXT</code> and <code>NEEDED</code>.</p>
+<p><strong>From object verdicts to the wave verdict.</strong> The wave verdict is the highest object verdict: FAIL before REVIEW before PASS.</p>
+<p><strong>From the run to the gate status.</strong> The gate counts FAIL objects, rejected reviews and open reviews of the current run and applies the reasons of <a href="#sec-4-concepts-and-vocabulary">section 4</a> in order. Only decisions made in the current run or carried into it count.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-8-the-demo-data" aria-labelledby="8-the-demo-data">
+<h2 id="8-the-demo-data">8. The demo data</h2>
+<p>The demo audits a fictional plant-maintenance package. The table follows the results recorded for the bundled archives.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Object</th><th scope="col" role="columnheader">Type</th><th scope="col" role="columnheader" class="wrap">Change in demo step 1</th><th scope="col" role="columnheader">Demo step 1</th><th scope="col" role="columnheader" class="wrap">Rule ids in demo step 1</th><th scope="col" role="columnheader">Demo step 2</th><th scope="col" role="columnheader" class="wrap">Rule ids in demo step 2</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Object" class="head"><span><code>ZCL_PM_AUTH</code></span></td><td role="cell" data-label="Type"><span><code>CLAS</code></span></td><td role="cell" data-label="Change in demo step 1"><span>changed</span></td><td role="cell" data-label="Demo step 1"><span>FAIL</span></td><td role="cell" data-label="Rule ids in demo step 1"><span><code>DR-AUTH-001</code></span></td><td role="cell" data-label="Demo step 2"><span>PASS</span></td><td role="cell" data-label="Rule ids in demo step 2"><span>none</span></td></tr>
+<tr role="row"><td role="cell" data-label="Object" class="head"><span><code>ZCL_PM_AUTHCHECK</code></span></td><td role="cell" data-label="Type"><span><code>CLAS</code></span></td><td role="cell" data-label="Change in demo step 1"><span>new</span></td><td role="cell" data-label="Demo step 1"><span>REVIEW</span></td><td role="cell" data-label="Rule ids in demo step 1"><span><code>DR-OBJ-002</code></span></td><td role="cell" data-label="Demo step 2"><span>REVIEW</span></td><td role="cell" data-label="Rule ids in demo step 2"><span><code>DR-OBJ-002</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Object" class="head"><span><code>ZCL_PM_CLEAN</code></span></td><td role="cell" data-label="Type"><span><code>CLAS</code></span></td><td role="cell" data-label="Change in demo step 1"><span>changed</span></td><td role="cell" data-label="Demo step 1"><span>PASS</span></td><td role="cell" data-label="Rule ids in demo step 1"><span>none</span></td><td role="cell" data-label="Demo step 2"><span>PASS</span></td><td role="cell" data-label="Rule ids in demo step 2"><span>none</span></td></tr>
+<tr role="row"><td role="cell" data-label="Object" class="head"><span><code>ZCL_PM_COST_CALC</code></span></td><td role="cell" data-label="Type"><span><code>CLAS</code></span></td><td role="cell" data-label="Change in demo step 1"><span>changed</span></td><td role="cell" data-label="Demo step 1"><span>FAIL</span></td><td role="cell" data-label="Rule ids in demo step 1"><span><code>DR-SUP-001</code></span></td><td role="cell" data-label="Demo step 2"><span>PASS</span></td><td role="cell" data-label="Rule ids in demo step 2"><span>none</span></td></tr>
+<tr role="row"><td role="cell" data-label="Object" class="head"><span><code>ZCL_PM_LOCK_MGR</code></span></td><td role="cell" data-label="Type"><span><code>CLAS</code></span></td><td role="cell" data-label="Change in demo step 1"><span>changed</span></td><td role="cell" data-label="Demo step 1"><span>REVIEW</span></td><td role="cell" data-label="Rule ids in demo step 1"><span><code>DR-LCK-001</code></span></td><td role="cell" data-label="Demo step 2"><span>REVIEW</span></td><td role="cell" data-label="Rule ids in demo step 2"><span><code>DR-LCK-001</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Object" class="head"><span><code>ZCL_PM_NOTIF</code></span></td><td role="cell" data-label="Type"><span><code>CLAS</code></span></td><td role="cell" data-label="Change in demo step 1"><span>changed</span></td><td role="cell" data-label="Demo step 1"><span>FAIL</span></td><td role="cell" data-label="Rule ids in demo step 1"><span><code>DR-DB-001</code>, <code>DR-HYG-001</code></span></td><td role="cell" data-label="Demo step 2"><span>PASS</span></td><td role="cell" data-label="Rule ids in demo step 2"><span><code>DR-HYG-001</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Object" class="head"><span><code>ZCL_PM_ORDER_MGR</code></span></td><td role="cell" data-label="Type"><span><code>CLAS</code></span></td><td role="cell" data-label="Change in demo step 1"><span>changed</span></td><td role="cell" data-label="Demo step 1"><span>FAIL</span></td><td role="cell" data-label="Rule ids in demo step 1"><span><code>DR-DB-002</code></span></td><td role="cell" data-label="Demo step 2"><span>PASS</span></td><td role="cell" data-label="Rule ids in demo step 2"><span>none</span></td></tr>
+<tr role="row"><td role="cell" data-label="Object" class="head"><span><code>ZCL_PM_UTIL</code></span></td><td role="cell" data-label="Type"><span><code>CLAS</code></span></td><td role="cell" data-label="Change in demo step 1"><span>changed</span></td><td role="cell" data-label="Demo step 1"><span>REVIEW</span></td><td role="cell" data-label="Rule ids in demo step 1"><span><code>DR-AUTH-001</code>, <code>DR-HYG-002</code></span></td><td role="cell" data-label="Demo step 2"><span>REVIEW</span></td><td role="cell" data-label="Rule ids in demo step 2"><span><code>DR-AUTH-001</code>, <code>DR-HYG-002</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Object" class="head"><span><code>ZPM_CORE</code></span></td><td role="cell" data-label="Type"><span><code>FUGR</code></span></td><td role="cell" data-label="Change in demo step 1"><span>changed</span></td><td role="cell" data-label="Demo step 1"><span>FAIL</span></td><td role="cell" data-label="Rule ids in demo step 1"><span><code>DR-SIG-001</code></span></td><td role="cell" data-label="Demo step 2"><span>PASS</span></td><td role="cell" data-label="Rule ids in demo step 2"><span>none</span></td></tr>
+<tr role="row"><td role="cell" data-label="Object" class="head"><span><code>ZIF_PM_TYPES</code></span></td><td role="cell" data-label="Type"><span><code>INTF</code></span></td><td role="cell" data-label="Change in demo step 1"><span>unchanged</span></td><td role="cell" data-label="Demo step 1"><span>PASS</span></td><td role="cell" data-label="Rule ids in demo step 1"><span>none</span></td><td role="cell" data-label="Demo step 2"><span>PASS</span></td><td role="cell" data-label="Rule ids in demo step 2"><span>none</span></td></tr>
+<tr role="row"><td role="cell" data-label="Object" class="head"><span><span class="name"><code class="long">Z_<wbr>PM_<wbr>AGING_<wbr>REPORT</code></span></span></td><td role="cell" data-label="Type"><span><code>PROG</code></span></td><td role="cell" data-label="Change in demo step 1"><span>changed</span></td><td role="cell" data-label="Demo step 1"><span>FAIL</span></td><td role="cell" data-label="Rule ids in demo step 1"><span><code>DR-TXN-001A</code></span></td><td role="cell" data-label="Demo step 2"><span>PASS</span></td><td role="cell" data-label="Rule ids in demo step 2"><span>none</span></td></tr>
+</tbody></table></div>
+<p>On <code>ZCL_PM_UTIL</code> the finding <code>DR-AUTH-001</code> has the severity REVIEW.</p>
+<p><strong>What carries over.</strong> The three REVIEW objects have the same files and findings in both demo steps, so a decision made on any of them in demo step 1 carries over to demo step 2. The setup guide's tour approves only <code>ZCL_PM_UTIL</code> in demo step 1, so demo step 2 opens with two reviews waiting. Its workflow walk-through approves all three, so demo step 2 opens <span class="ui">“CLEARED”</span>. Without a decision in demo step 1, demo step 2 shows <span class="ui">“Blocked: 3 review(s) waiting for a decision.”</span> Decisions never carry over between a demo run and a run on attachments.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-9-inputs-and-limits" aria-labelledby="9-inputs-and-limits">
+<h2 id="9-inputs-and-limits">9. Inputs and limits</h2>
+<p><strong>Accepted inputs.</strong> Two .zip attachments of the work item in abapGit's format; the same attachment may be chosen twice. They are exports from abapGit or the ZIP files of two commits of a git repository in that format, attached by hand or by the <a href="/drift-gate/pipeline/">pipeline step</a>. Source files must be UTF-8. For <code>check-object</code>: two source texts of a <code>PROG</code>, <code>CLAS</code> or <code>INTF</code>.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Limit</th><th scope="col" role="columnheader">Value</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Archive size</span></td><td role="cell" data-label="Value"><span>20 MiB (20,971,520 bytes) each</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Unpacked size</span></td><td role="cell" data-label="Value"><span>100 MiB per archive</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Files per archive</span></td><td role="cell" data-label="Value"><span>5,000</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Attachment file name</span></td><td role="cell" data-label="Value"><span>255 characters</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Object name</span></td><td role="cell" data-label="Value"><span>1,024 characters</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Wave name</span></td><td role="cell" data-label="Value"><span>One line, 120 characters</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Stored comment</span></td><td role="cell" data-label="Value"><span>2,000 characters</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Run</span></td><td role="cell" data-label="Value"><span>15 minutes, 1,024 MB of memory</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Unfinished run shown as interrupted</span></td><td role="cell" data-label="Value"><span>After 17 minutes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Stored result</span></td><td role="cell" data-label="Value"><span>About 5,400 objects with short names</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span><code>check-object</code></span></td><td role="cell" data-label="Value"><span>100,000 characters per source text, 50 findings, 20,000 bytes per answer, 55 seconds</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Confluence spaces offered on the settings page</span></td><td role="cell" data-label="Value"><span>The first 1,000</span></td></tr>
+</tbody></table></div>
+<p>The panel refuses some inputs before a run starts (<a href="#sec-5-panel-settings-workflow-rule-record-agent-and-tools">section 5</a>). A run that fails shows one of these titles: <span class="ui">“An archive could not be read.”</span>, <span class="ui">“An archive is larger than the limit.”</span>, <span class="ui">“An archive unpacks to more than the limit.”</span>, <span class="ui">“An archive holds too many files.”</span>, <span class="ui">“An archive holds an XML file with a DOCTYPE declaration.”</span>, <span class="ui">“The run's configuration was not accepted.”</span>, <span class="ui">“An attachment could not be read.”</span>, <span class="ui">“An object name is too long to store.”</span>, <span class="ui">“The result is too large to store.”</span>, <span class="ui">“The run did not finish.”</span>, <span class="ui">“The run never started.”</span>, <span class="ui">“The run stopped because of an unexpected error.”</span> or, for a cause the panel cannot name, <span class="ui">“The last acceptance run failed.”</span></p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-10-known-limits" aria-labelledby="10-known-limits">
+<h2 id="10-known-limits">10. Known limits</h2>
+<p>The setup guide holds the full list under <a href="/drift-gate/#sec-known-limits">Known limits</a>. These are the ones that matter most when you judge a verdict or rely on the gate.</p>
+<p><strong>What the audit is.</strong></p>
+<ul class="points">
+<li>It reports what its fixed rules detect, on four object types. A PASS does not say that the change is correct, complete or safe.
+</li>
+<li>It does not prove that the two archives are the true before and after states. The record holds their hashes; the producer is declared, not verified.
+</li>
+</ul>
+<p><strong>What the rules do not report.</strong></p>
+<ul class="points">
+<li>A database statement that moved or was rewritten is compared more coarsely than one that stayed in place (<code>DR-DB-005</code>, always REVIEW, never FAIL). The audit looks at its top-level WHERE conditions and at whether an ORDER BY is present. It does not report changes to the ON condition of a join, to HAVING, to UP TO n ROWS, to the columns of ORDER BY or to the client clause, and it does not cover dynamic or native SQL.
+</li>
+<li><code>DR-TXN-001A</code> does not recognise every form of a SELECT loop, so it can miss a COMMIT inside one.
+</li>
+<li><code>DR-SUP-001</code> can report a suppression as new, and so FAIL, although it existed before, when its statement was rewritten in the same change.
+</li>
+<li>Two blocks of code with the same name in one file, for example methods of two local classes, can be compared with each other's old version. A wrong FAIL is possible.
+</li>
+<li><code>DR-OBJ-002</code> reports new objects. A new method in an existing class is not reported as new code.
+</li>
+<li>A source file in UTF-16 is not read as code. With a byte-order mark the object is REVIEW. Without one, when both states of the object use that encoding, the object can be PASS although statements were removed.
+</li>
+</ul>
+<p><strong>Inputs and runs.</strong></p>
+<ul class="points">
+<li>The limits of <a href="#sec-9-inputs-and-limits">section 9</a> apply. A run that the platform ends for time or memory is not accepted, and a few unusual inputs do exceed the limits, for example an extremely long single statement.
+</li>
+<li>A result that would be too large to read back fails the run with <span class="ui">“The result is too large to store.”</span>
+</li>
+</ul>
+<p><strong>The gate.</strong></p>
+<ul class="points">
+<li>A demo run can clear the gate, and so can a run on two identical archives. The record and the <code>aiGate</code> property mark both. Switch <span class="ui">“Allow demo runs”</span> off in projects with real changes.
+</li>
+<li>Decisions carry over from one previous finished run only, on the strength of identical files and findings, without a person looking at the object again.
+</li>
+<li>The workflow rule rests on a Preview module of Atlassian (<a href="#sec-5-panel-settings-workflow-rule-record-agent-and-tools">section 5</a>). Its messages are in English only. A work item the app may not see blocks every transition that has the rule.
+</li>
+<li>The <code>aiGate</code> property is a copy. <code>aiGateStatus</code> alone does not say whether a transition is allowed, and a person with edit permission on a work item can change its properties.
+</li>
+<li>After an app upgrade the workflow rule blocks every transition it guards, and the agent cannot read results, until the panel has been opened once or up to an hour has passed.
+</li>
+</ul>
+<p><strong>Record, agent and tools.</strong></p>
+<ul class="points">
+<li>The acceptance record is a snapshot. Only a file the app attached is a record. Its last part quotes the archives and is untrusted text: raw HTML in it shows in a viewer that renders HTML.
+</li>
+<li>The record page in Confluence (edition installed by link): in a Confluence space with restricted access the app needs permission to add pages. A record too large for a page is written shortened. Confluence notifies the people the page mentions.
+</li>
+<li>Someone testing alone must switch <span class="ui">“Independent approval”</span> off.
+</li>
+<li>The Rovo agent needs each person's consent, and its wording varies.
+</li>
+<li>The tools for MCP clients rest on a Preview module too. <code>check-object</code> checks one file, cannot audit a new object and does not take function groups.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-11-what-is-stored" aria-labelledby="11-what-is-stored">
+<h2 id="11-what-is-stored">11. What is stored</h2>
+<p>The <a href="/drift-gate/privacy/">privacy statement</a> is the authoritative list of what the app stores, where it stays and who can see it. In short:</p>
+<p><strong>In the app's own database</strong> (Forge SQL on Atlassian's platform, inside the site's installation):</p>
+<ul class="points">
+<li>Findings with code excerpts: whole statements and, for one rule (<code>DR-HYG-002</code>), a complete test-class include. Per object its type, name, verdict and the hashes of its files and findings.
+</li>
+<li>Run details: the work item, who started the run and when, wave name, declared producer, the names, attachment ids and SHA-256 hashes of both archives, verdicts, versions, and the error text of a failed run.
+</li>
+<li>Decisions: account id, approve or reject, time, comment, the self-approval mark and, for a carried decision, its original run.
+</li>
+<li>The project's settings. For a run's record the id of the last attached file and, with Confluence, the page's id and link. Per record its version, time and digests.
+</li>
+</ul>
+<p>The app does not store the archives. <code>check-object</code> stores nothing.</p>
+<p><strong>On the work item:</strong> the <code>aiGate</code> property, the Markdown record and, with Confluence, a link to the record page.</p>
+<p><strong>In Confluence (edition installed by link):</strong> one page per run in the chosen Confluence space.</p>
+<p><strong>Who can see it.</strong> People who can view the work item see its panel, with the code excerpts, and the attached records. Everyone who may read the Confluence space can read the record page and its code excerpts; its editors can change it. The publisher cannot see the site or the stored data.</p>
+<p><strong>What leaves Atlassian.</strong> Nothing leaves Atlassian during the audit: the app declares no outside network access and calls no AI model. Outside the audit, two things reach others. Once an admin has turned on the tools for MCP clients, their answers go to the external client that asks: gate status, verdicts, rule ids, object and file names, line ranges, decisions with their time and the account id of the person who decided; <code>check-object</code> also returns excerpts of the two source texts the caller gave. And Atlassian shows the publisher technical logs and metrics unless a site admin turns that off. The six work-item and rule tools, and with them the agent's answers, carry no source code and no decision comments.</p>
+<p><strong>At uninstall.</strong> When you uninstall the app, Atlassian marks the app's stored data as deleted and deletes it for good after its retention period, currently 28 days. Reinstalling starts a new installation without the old data; to recover data, ask Atlassian within 21 days of uninstalling. Records attached to work items and record pages in Confluence are your site's content and stay until you delete them. Jira stores the <code>aiGate</code> property on the work item; the publisher has not tested whether it remains after uninstalling.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-12-languages" aria-labelledby="12-languages">
+<h2 id="12-languages">12. Languages</h2>
+<p>The panel and the settings page follow the person's Jira language: German for a German locale, English otherwise. Both languages have a text for each of the 275 interface strings. The verdict words PASS, REVIEW and FAIL are the same in both.</p>
+<p>Also in English and German: rule titles and explanations, finding texts, the acceptance record (in the language of the person who asks for it), the tools' answers, the agent's answers (in the language of the question) and the description of the workflow rule in Jira's rule dialog.</p>
+<p>English only:</p>
+<ul class="points">
+<li>The workflow rule's name and messages. Jira does not pass the rule the person's language.
+</li>
+<li>The agent's name, description and conversation starters, and the tools' names and descriptions.
+</li>
+<li>The title of the Confluence record page.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+    <p class="sheet-foot doc-mark">SAP and ABAP are trademarks or registered trademarks of SAP SE. Other product names are trademarks of their respective owners. Drift Gate is an independent app.</p>
+  </article>
+
+  <aside class="read-aside">
+    <div class="doc-rail">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Contents</h2>
+      <ol id="tocList">
+          <li><a href="#sec-1-purpose-audience-and-what-the-app-is-not">Purpose, audience and what the app is not</a></li>
+          <li><a href="#sec-2-roles">Roles</a></li>
+          <li><a href="#sec-3-permissions">Permissions</a></li>
+          <li><a href="#sec-4-concepts-and-vocabulary">Concepts and vocabulary</a></li>
+          <li><a href="#sec-5-panel-settings-workflow-rule-record-agent-and-tools">Panel, settings, workflow rule, record, agent and tools</a></li>
+          <li><a href="#sec-6-typical-tasks-step-by-step">Typical tasks, step by step</a></li>
+          <li><a href="#sec-7-the-rule-catalogue">The rule catalogue</a></li>
+          <li><a href="#sec-8-the-demo-data">The demo data</a></li>
+          <li><a href="#sec-9-inputs-and-limits">Inputs and limits</a></li>
+          <li><a href="#sec-10-known-limits">Known limits</a></li>
+          <li><a href="#sec-11-what-is-stored">What is stored</a></li>
+          <li><a href="#sec-12-languages">Languages</a></li>
+      </ol>
+    </nav>
+    <section class="doc-more" aria-labelledby="more-title">
+      <h2 class="toc-title" id="more-title">Drift Gate for ABAP</h2>
+<ul class="plates">
+<li><a href="/drift-gate/"><span>Setup guide</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/technical-specification/"><span>Technical specification</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </section>
+    </div>
+  </aside>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funktionale Spezifikation – Drift Gate für ABAP</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="Was Drift Gate für ABAP tut, Ansicht für Ansicht: Rollen, Begriffe, Abläufe, der Regelkatalog, Grenzen und was gespeichert wird.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/drift-gate/functional-specification/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/drift-gate/de/funktionale-spezifikation/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/drift-gate/functional-specification/">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content" class="read doc doc-noplate doc-ref">
+  <header class="read-head">
+    <h1>Drift Gate für ABAP: <span class="h1-line">Funktionale Spezifikation</span></h1>
+    <p class="lead">Diese Seite beschreibt, was die Jira-App Drift Gate für ABAP (in Jira als <span class="ui">„Drift Gate for ABAP“</span> aufgeführt) tut; ihre eigenen Texte nennen sie <span class="ui">„Drift Gate“</span>. Sie beschreibt die App-Version 2.1.0 (Engine 0.2.0, Regelkatalog 2026-12-09.1), Stand 21. Dezember 2026.</p>
+    <div class="actions" data-bar-anchor>
+      <a class="btn btn-plate" href="/drift-gate/de/">Anleitung<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-line" href="/drift-gate/de/technische-spezifikation/">Technische Spezifikation</a>
+    </div>
+  </header>
+
+  <article class="sheet read-sheet doc-sheet">
+    <details class="doc-contents" id="doc-contents">
+      <summary><span>Inhalt</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+      <ol>
+          <li><a href="#sec-1-zweck-zielgruppe-und-was-die-app-nicht-ist">Zweck, Zielgruppe und was die App nicht ist</a></li>
+          <li><a href="#sec-2-rollen">Rollen</a></li>
+          <li><a href="#sec-3-berechtigungen">Berechtigungen</a></li>
+          <li><a href="#sec-4-konzepte-und-begriffe">Konzepte und Begriffe</a></li>
+          <li><a href="#sec-5-panel-einstellungen-workflow-regel-protokoll-agent-und-tools">Panel, Einstellungen, Workflow-Regel, Protokoll, Agent und Tools</a></li>
+          <li><a href="#sec-6-typische-aufgaben-schritt-fuer-schritt">Typische Aufgaben, Schritt für Schritt</a></li>
+          <li><a href="#sec-7-der-regelkatalog">Der Regelkatalog</a></li>
+          <li><a href="#sec-8-die-demodaten">Die Demodaten</a></li>
+          <li><a href="#sec-9-eingaben-und-grenzen">Eingaben und Grenzen</a></li>
+          <li><a href="#sec-10-bekannte-grenzen">Bekannte Grenzen</a></li>
+          <li><a href="#sec-11-was-gespeichert-wird">Was gespeichert wird</a></li>
+          <li><a href="#sec-12-sprachen">Sprachen</a></li>
+      </ol>
+    </details>
+    <div class="doc-intro">
+<p>Drift Gate gibt es in zwei Editionen. Die kostenlose Edition im Atlassian Marketplace funktioniert mit Jira allein und deklariert zwei Berechtigungen. Die per Link installierte Edition funktioniert zusätzlich mit Confluence und deklariert sechs. Diese Seite kennzeichnet, was nur für eine der beiden Editionen gilt.</p>
+<p>Text in Anführungszeichen ist genau das, was auf dem Bildschirm steht. Die eigenen Texte der App sind auf Deutsch zitiert, so wie die App sie zeigt, wenn Jira auf Deutsch eingestellt ist; auf Englisch zitiert sind die Texte der App, die es nur auf Englisch gibt (Name und Meldungen der Workflow-Regel, die Gesprächseinstiege des Agenten), und die Texte von Jira selbst, die in einem deutsch eingestellten Jira deutsche Bezeichnungen tragen. Ein Name in geschweiften Klammern wie <code>{fails}</code> ist ein Wert, den die App einsetzt. Zu dieser Seite gehören drei weitere: die <a href="/drift-gate/de/">Installationsanleitung</a> mit jedem Schritt, die <a href="/drift-gate/de/datenschutz/">Datenschutzerklärung</a> und die <a href="/drift-gate/de/technische-spezifikation/">technische Spezifikation</a>. Die Bilder zeigen die Version 2.1.0 der App in englischer Sprache, auf der Demo-Site des Herausgebers mit den mitgelieferten Demodaten; ein grauer Balken verdeckt den Namen der Person, die den Lauf gestartet hat.</p>
+
+    </div>
+<section class="chapter" id="sec-1-zweck-zielgruppe-und-was-die-app-nicht-ist" aria-labelledby="1-zweck-zielgruppe-und-was-die-app-nicht-ist">
+<h2 id="1-zweck-zielgruppe-und-was-die-app-nicht-ist">1. Zweck, Zielgruppe und was die App nicht ist</h2>
+<p>Drift Gate ist eine Jira-App für SAP-ABAP-Code, den ein KI-Werkzeug geändert hat. Sie hängen zwei Exporte desselben Pakets an einen Jira-Vorgang: den Stand vor der Änderung und den Stand danach. Die Exporte sind ZIP-Dateien, die abapGit schreibt, der quelloffene Git-Client für ABAP. Die App prüft das Paar und gibt jedem Objekt das Urteil PASS, REVIEW oder FAIL. Eine Workflow-Regel verhindert an den Übergängen, an denen Sie sie hinzufügen, dass der Vorgang weitergeht, bis jedes Objekt bestanden hat oder eine Person es freigegeben hat. Ein Agent in Rovo, dem KI-Assistenten von Atlassian, erklärt die Ergebnisse.</p>
+<p>Das Audit ist ein deterministisches Heuristik-Audit mit REVIEW-Eskalation, kein Korrektheitsbeweis. Es ist regelbasiert und läuft ohne Sprachmodell. REVIEW-Eskalation bedeutet: Alles, bei dem die Regeln nicht sicher sind, wird REVIEW, und eine Person entscheidet. Ein PASS bedeutet, dass die Regeln nichts zu melden gefunden haben. Es bedeutet nicht, dass die Änderung korrekt, vollständig oder sicher ist.</p>
+<p><strong>Zielgruppe.</strong> QA- und Transportverantwortliche sowie Entwicklungsleiter, die SAP-Änderungen in Jira verwalten.</p>
+<p><strong>Was die App nicht ist:</strong></p>
+<ul class="points">
+<li>Sie beweist nicht, dass die beiden Archive die tatsächlichen Vorher- und Nachher-Stände sind. Der Erzeuger der Änderung ist angegeben, nicht geprüft.
+</li>
+<li>Sie kennt keine Ausnahmegenehmigung. Ein FAIL wird nur durch einen neuen Lauf mit korrigiertem Code aufgelöst.
+</li>
+<li>Keine KI entscheidet. Die App ruft kein KI-Modell auf. Der Agent liest nur, ebenso die Tools, die die App KI-Clients über das Model Context Protocol (MCP) anbietet.
+</li>
+<li>Sie braucht kein SAP-System und deklariert keinen Netzwerkzugriff nach außen.
+</li>
+<li>Sie prüft Klassen, Interfaces, Programme und Funktionsgruppen (<code>CLAS</code>, <code>INTF</code>, <code>PROG</code>, <code>FUGR</code>). Andere Dateien werden aufgeführt, aber nicht geprüft.
+</li>
+<li>Sie ist von der SAP SE unabhängig.
+</li>
+</ul>
+<p><strong>Bevor Sie sich darauf verlassen.</strong> Die Einstellung <span class="ui">„Demoläufe erlauben“</span> ist standardmäßig eingeschaltet. Solange sie eingeschaltet ist, kann jede Person, die einen Vorgang bearbeiten und im Workflow weitergeben darf, dessen Gate mit der mitgelieferten Demo freigeben, ohne dass Ihr Code geprüft wurde. Schalten Sie sie in jedem Projekt mit echten Änderungen aus (<a href="#sec-5-panel-einstellungen-workflow-regel-protokoll-agent-und-tools">Abschnitt 5</a>).</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-2-rollen" aria-labelledby="2-rollen">
+<h2 id="2-rollen">2. Rollen</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Wer</th><th scope="col" role="columnheader">Darf</th><th scope="col" role="columnheader">Voraussetzung</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Site-Administrator</span></td><td role="cell" data-label="Darf"><span>Die App installieren; in der per Link installierten Edition Confluence verbinden</span></td><td role="cell" data-label="Voraussetzung" class="wide"><span>Darf auf der Jira-Cloud-Site Apps installieren</span></td></tr>
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Jede Person, die den Vorgang sehen darf</span></td><td role="cell" data-label="Darf"><span>Das Panel, die Ergebnisse mit ihren Code-Auszügen und die angehängten Protokolle sehen; den Agenten fragen</span></td><td role="cell" data-label="Voraussetzung" class="wide"><span>Berechtigung, den Vorgang zu sehen; jede Person erlaubt der App einmal den Zugriff (<span class="ui">„Allow access“</span>)</span></td></tr>
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Person, die den Vorgang bearbeiten und im Workflow weitergeben darf</span></td><td role="cell" data-label="Darf"><span>Einen Lauf oder einen Demolauf starten; REVIEW-Objekte freigeben oder ablehnen; einen Lauf bestätigen</span></td><td role="cell" data-label="Voraussetzung" class="wide"><span><code>EDIT_ISSUES</code> und <span class="name"><code class="long">TRANSITION_<wbr>ISSUES</code>,</span> im Backend mit der Identität dieser Person geprüft</span></td></tr>
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Person, die den Vorgang bearbeiten darf</span></td><td role="cell" data-label="Darf"><span>Das Abnahmeprotokoll anhängen</span></td><td role="cell" data-label="Voraussetzung" class="wide"><span><code>EDIT_ISSUES</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Projektadministrator oder Jira-Administrator</span></td><td role="cell" data-label="Darf"><span>Die Einstellungen des Projekts ändern</span></td><td role="cell" data-label="Voraussetzung" class="wide"><span><span class="name"><code class="long">ADMINISTER_<wbr>PROJECTS</code></span> im Projekt oder das globale <code>ADMINISTER</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Person, die den Workflow bearbeiten darf</span></td><td role="cell" data-label="Darf"><span>Die Workflow-Regel einem Übergang hinzufügen</span></td><td role="cell" data-label="Voraussetzung" class="wide"><span>In einem vom Unternehmen verwalteten Bereich in der Regel ein Jira-Administrator, in einem vom Team verwalteten Bereich ein Bereichsadministrator</span></td></tr>
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Site- oder Organisationsadministrator</span></td><td role="cell" data-label="Darf"><span>Die Tools für MCP-Clients einschalten, einmal je Site</span></td><td role="cell" data-label="Voraussetzung" class="wide"><span>Atlassian Administration; die Tools sind standardmäßig ausgeschaltet</span></td></tr>
+</tbody></table></div>
+<p>Ist <span class="ui">„Unabhängige Freigabe“</span> eingeschaltet (der Standard), kann die Person, die einen Lauf gestartet hat, nicht darüber entscheiden; der Demolauf ist ausgenommen. Der Agent und MCP-Clients lesen nur.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-3-berechtigungen" aria-labelledby="3-berechtigungen">
+<h2 id="3-berechtigungen">3. Berechtigungen</h2>
+<p>Die App deklariert diese Berechtigungen:</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Berechtigung</th><th scope="col" role="columnheader">Edition</th><th scope="col" role="columnheader" class="wrap">Wofür die App sie nutzt</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Berechtigung" class="head"><span><code>read:jira-work</code></span></td><td role="cell" data-label="Edition"><span>Beide</span></td><td role="cell" data-label="Wofür die App sie nutzt" class="wide"><span>Vorgänge und ihre Anhänge lesen, prüfen, was die Person darf, und Vorgänge für den Tab <span class="ui">„Kontext“</span> durchsuchen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Berechtigung" class="head"><span><code>write:jira-work</code></span></td><td role="cell" data-label="Edition"><span>Beide</span></td><td role="cell" data-label="Wofür die App sie nutzt" class="wide"><span>Die Eigenschaft <code>aiGate</code> schreiben, das Abnahmeprotokoll anhängen und, mit Confluence, den Vorgang mit der Protokollseite verlinken</span></td></tr>
+<tr role="row"><td role="cell" data-label="Berechtigung" class="head"><span><span class="name"><code class="long">read:<wbr>space:<wbr>confluence</code></span></span></td><td role="cell" data-label="Edition"><span>Per Link installierte Edition</span></td><td role="cell" data-label="Wofür die App sie nutzt" class="wide"><span>Confluence-Bereiche auflisten und prüfen, ob eine Person in einem davon Seiten anlegen darf</span></td></tr>
+<tr role="row"><td role="cell" data-label="Berechtigung" class="head"><span><span class="name"><code class="long">read:<wbr>page:<wbr>confluence</code></span></span></td><td role="cell" data-label="Edition"><span>Per Link installierte Edition</span></td><td role="cell" data-label="Wofür die App sie nutzt" class="wide"><span>Die Protokollseite finden und ihre Version lesen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Berechtigung" class="head"><span><span class="name"><code class="long">write:<wbr>page:<wbr>confluence</code></span></span></td><td role="cell" data-label="Edition"><span>Per Link installierte Edition</span></td><td role="cell" data-label="Wofür die App sie nutzt" class="wide"><span>Die Protokollseite anlegen und aktualisieren</span></td></tr>
+<tr role="row"><td role="cell" data-label="Berechtigung" class="head"><span><code>search:confluence</code></span></td><td role="cell" data-label="Edition"><span>Per Link installierte Edition</span></td><td role="cell" data-label="Wofür die App sie nutzt" class="wide"><span>Confluence-Seiten für den Tab <span class="ui">„Kontext“</span> durchsuchen</span></td></tr>
+</tbody></table></div>
+<ul class="points">
+<li>Der Zustimmungsbildschirm kann zusätzlich <code>offline_access</code> aufführen.
+</li>
+<li>Confluence ist optional. Die per Link installierte Edition funktioniert mit Jira allein und nutzt die vier Confluence-Berechtigungen erst, wenn Confluence mit ihr verbunden ist.
+</li>
+<li>Die App schreibt nur auf drei Arten in Vorgänge: die Eigenschaft <code>aiGate</code>; das Abnahmeprotokoll, eine Markdown-Datei, die sie anhängt; und, mit Confluence, einen Link zur Confluence-Seite des Protokolls.
+</li>
+<li>Die App deklariert keinen Netzwerkzugriff nach außen.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-4-konzepte-und-begriffe" aria-labelledby="4-konzepte-und-begriffe">
+<h2 id="4-konzepte-und-begriffe">4. Konzepte und Begriffe</h2>
+<p>Die Navigation von Jira nennt ein Projekt einen Bereich (<span class="ui">„space“</span>); die Texte der App sagen <span class="ui">„Projekt“</span>. Diese Seite schreibt Confluence-Bereich, wo sie einen Bereich in Confluence meint.</p>
+<h3 id="4-1-begriffe">4.1 Begriffe</h3>
+<ul class="points">
+<li><strong>Welle.</strong> Die Objekte eines Archivpaars, die zusammen geprüft werden. Ihr optionaler Name lautet ohne Angabe <span class="ui">„wave“</span>.
+</li>
+<li><strong>Archivpaar.</strong> Zwei abapGit-ZIP-Exporte desselben ABAP-Pakets: vor und nach der KI-Änderung. Die ZIP-Dateien zweier Commits eines Git-Repositorys im Format von abapGit sind ebenfalls ein Paar; ein <a href="/drift-gate/pipeline/">Pipeline-Schritt</a> (Seite auf Englisch) kann sie bauen und anhängen.
+</li>
+<li><strong>Lauf.</strong> Ein Audit eines Archivpaars an einem Vorgang; das Panel nennt ihn Abnahmelauf. Der neueste Lauf ist der aktuelle; nur einer kann aktiv sein.
+</li>
+<li><strong>Objekt.</strong> Eine Klasse, ein Interface, ein Programm oder eine Funktionsgruppe, mit der Änderung <span class="ui">„geändert“</span>, <span class="ui">„neu“</span>, <span class="ui">„gelöscht“</span> oder <span class="ui">„unverändert“</span>. Eine Datei eines anderen Typs wird mit dem Typ <span class="ui">„UNKNOWN“</span> und mit <span class="ui">„nicht geprüft“</span> anstelle von Befunden aufgeführt; steht sie in beiden Archiven, lautet ihre Änderung <span class="ui">„nicht verglichen“</span>.
+</li>
+<li><strong>Regel.</strong> Ein Eintrag im Katalog: eine ID wie <code>DR-AUTH-001</code>, ein Titel und ein Standard-Schweregrad.
+</li>
+<li><strong>Befund.</strong> Was eine Regel zu einem Objekt meldet, mit Datei, Zeilen und Code-Auszügen.
+</li>
+<li><strong>Schweregrad.</strong> FAIL, REVIEW oder INFO je Befund. Er kann niedriger sein als der Standard der Regel.
+</li>
+<li><strong>Urteil des Objekts und Urteil der Welle.</strong> FAIL, REVIEW oder PASS je Objekt und das höchste davon für den Lauf (<a href="#sec-7-der-regelkatalog">Abschnitt 7</a>).
+</li>
+<li><strong>Gate-Status.</strong> <span class="ui">„KEIN LAUF“</span>, <span class="ui">„GESPERRT“</span> oder <span class="ui">„FREIGEGEBEN“</span>, mit einem Grund (Tabelle unten).
+</li>
+<li><strong>Entscheidung.</strong> Das <span class="ui">„Freigeben“</span> oder <span class="ui">„Ablehnen“</span> einer Person zu einem REVIEW-Objekt; Entscheidungen werden nur angefügt, jeweils mit Konto-ID, Zeit und optionalem Kommentar. Es zählt die neueste Entscheidung zu einem Objekt. Ein Lauf, der nichts geprüft hat, erhält eine einzige Entscheidung auf der Ebene des Laufs, <span class="ui">„Den Lauf bestätigen“</span>. Ein Lauf, dessen Archivleser Dateien ausgelassen hat, braucht dieselbe Bestätigung zusätzlich zu den Entscheidungen über seine REVIEW-Objekte.
+</li>
+<li><strong>Selbstfreigabe.</strong> Eine Entscheidung der Person, die den Lauf gestartet hat.
+</li>
+<li><strong>Unabhängige Freigabe.</strong> Eine Einstellung des Projekts. Solange sie eingeschaltet ist, zählt eine Freigabe durch die Person, die den Lauf gestartet hat, nicht, gleich wann sie erteilt wurde. Der Demolauf ist ausgenommen.
+</li>
+<li><strong>Übernommene Entscheidung.</strong> Eine Entscheidung, die aus dem vorherigen abgeschlossenen Lauf des Vorgangs in einen neuen Lauf kopiert wurde, weil das Objekt in beiden REVIEW ist und dieselben Dateien und Befunde hat.
+</li>
+<li><strong>Demolauf.</strong> Dasselbe Audit auf Beispielarchiven, die die App mitbringt, gekennzeichnet mit <span class="ui">„DEMO“</span>.
+</li>
+<li><strong>Abnahmeprotokoll.</strong> Eine Momentaufnahme eines abgeschlossenen Laufs: Gate-Status, Entscheidungen und die Personen, die entschieden haben, die Hashwerte beider Archive, der Bericht der Engine.
+</li>
+<li><strong>Digest-Kette der Protokolle.</strong> Jedes Protokoll eines Laufs ist eine nummerierte Version. Sein Digest ist ein SHA-256-Wert über die Lauf-ID, die Version, den Digest des vorherigen Protokolls und die Entscheidungen des Laufs, sodass jede Version auf die vorherige verweist. Die Kette verhindert keine Änderung, und in dieser Version können Sie sie nicht selbst prüfen; den Nachweis gegen eine spätere Änderung liefern die früheren Kopien.
+</li>
+<li><strong>Eigenschaft <code>aiGate</code>.</strong> Eine Kopie des Gates am Vorgang, durchsuchbar in JQL, der Abfragesprache von Jira, als <code>aiGateStatus</code>, <code>aiGateReason</code>, <code>aiGateFails</code>, <code>aiGateRejected</code>, <code>aiGateOpenReviews</code>, <code>aiGateDemo</code> und <code>aiGateIdentical</code>. Sie ist nie die maßgebliche Quelle: Sie kann hinter dem Gate zurückbleiben, und die Workflow-Regel liest sie nie.
+</li>
+<li><strong>Workflow-Regel.</strong> Die Regel <span class="ui">„Drift Gate: acceptance cleared“</span>, die Sie einem Workflow-Übergang hinzufügen. Technisch ist sie ein Workflow-Validator von Jira, daher nennen manche Texte sie den Validator.
+</li>
+</ul>
+<h3 id="4-2-gate-status-und-gruende">4.2 Gate-Status und Gründe</h3>
+<p>Das Gate nimmt den ersten Grund, der zutrifft, in dieser Reihenfolge. Die Codes der Gründe sind die Werte, die die Eigenschaft <code>aiGate</code> und die Tools zurückgeben.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Grund</th><th scope="col" role="columnheader">Text im Panel</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">„KEIN LAUF“</span></span></td><td role="cell" data-label="Grund"><span><code>no_run</code></span></td><td role="cell" data-label="Text im Panel"><span><span class="ui">„Noch kein Abnahmelauf.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">„GESPERRT“</span></span></td><td role="cell" data-label="Grund"><span><code>run_in_progress</code></span></td><td role="cell" data-label="Text im Panel"><span><span class="ui">„Ein Abnahmelauf läuft.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">„GESPERRT“</span></span></td><td role="cell" data-label="Grund"><span><code>run_failed</code></span></td><td role="cell" data-label="Text im Panel"><span><span class="ui">„Der letzte Abnahmelauf ist fehlgeschlagen. Starte einen neuen Lauf.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">„GESPERRT“</span></span></td><td role="cell" data-label="Grund"><span><code>run_inconsistent</code></span></td><td role="cell" data-label="Text im Panel"><span><span class="ui">„Gesperrt: Das gespeicherte Ergebnis des letzten Laufs ist unvollständig. Starte einen neuen Lauf.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">„GESPERRT“</span></span></td><td role="cell" data-label="Grund"><span><code>demo_disabled</code></span></td><td role="cell" data-label="Text im Panel"><span><span class="ui">„Gesperrt: Der letzte Lauf ist ein Demolauf, und Demoläufe sind für dieses Projekt ausgeschaltet. Starte einen Lauf mit deinen eigenen Archiven.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">„GESPERRT“</span></span></td><td role="cell" data-label="Grund"><span><code>nothing_audited</code></span></td><td role="cell" data-label="Text im Panel"><span><span class="ui">„Gesperrt: Der Lauf hat kein Objekt geprüft. Prüfe die Archive oder bestätige den Lauf.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">„GESPERRT“</span></span></td><td role="cell" data-label="Grund"><span><code>reader_warnings</code></span></td><td role="cell" data-label="Text im Panel"><span><span class="ui">„Gesperrt: Der Archivleser hat Dateien ausgelassen oder nicht lesen können, daher wurde der Code darin nicht geprüft. Prüfe die Archive oder bestätige den Lauf.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">„GESPERRT“</span></span></td><td role="cell" data-label="Grund"><span><code>fail_objects</code></span></td><td role="cell" data-label="Text im Panel"><span><span class="ui">„Gesperrt: {fails} Objekt(e) nicht bestanden. Korrigiere den Code und starte einen neuen Lauf.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">„GESPERRT“</span></span></td><td role="cell" data-label="Grund"><span><code>review_rejected</code></span></td><td role="cell" data-label="Text im Panel"><span><span class="ui">„Gesperrt: {rejected} Prüfung(en) abgelehnt.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">„GESPERRT“</span></span></td><td role="cell" data-label="Grund"><span><code>reviews_open</code></span></td><td role="cell" data-label="Text im Panel"><span><span class="ui">„Gesperrt: {open} Prüfung(en) warten auf eine Entscheidung.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Status" class="head"><span><span class="ui">„FREIGEGEBEN“</span></span></td><td role="cell" data-label="Grund"><span><code>cleared</code></span></td><td role="cell" data-label="Text im Panel"><span><span class="ui">„Freigegeben: Alle Objekte haben bestanden oder wurden freigegeben.“</span></span></td></tr>
+</tbody></table></div>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-5-panel-einstellungen-workflow-regel-protokoll-agent-und-tools" aria-labelledby="5-panel-einstellungen-workflow-regel-protokoll-agent-und-tools">
+<h2 id="5-panel-einstellungen-workflow-regel-protokoll-agent-und-tools">5. Panel, Einstellungen, Workflow-Regel, Protokoll, Agent und Tools</h2>
+<h3 id="5-1-das-panel-am-vorgang">5.1 Das Panel am Vorgang</h3>
+<p>Das Panel trägt den Titel <span class="ui">„Drift Gate“</span>. Beim ersten Mal öffnen Sie es über <span class="ui">„View app actions“</span> unter dem Titel des Vorgangs.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Zustand</th><th scope="col" role="columnheader" class="wrap">Was das Panel zeigt</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Zustand" class="head"><span>Nicht geladen</span></td><td role="cell" data-label="Was das Panel zeigt" class="wide"><span><span class="ui">„Drift Gate konnte nicht geladen werden.“</span> und <span class="ui">„Neu laden“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Zustand" class="head"><span>Speicher nicht bereit</span></td><td role="cell" data-label="Was das Panel zeigt" class="wide"><span><span class="ui">„Der Speicher wird eingerichtet. Lade gleich neu.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Zustand" class="head"><span>Kein Lauf</span></td><td role="cell" data-label="Was das Panel zeigt" class="wide"><span><span class="ui">„KEIN LAUF“</span>, das Formular <span class="ui">„Zwei Anhänge prüfen“</span> und der Abschnitt <span class="ui">„Mit der Demo ausprobieren“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Zustand" class="head"><span>Läuft</span></td><td role="cell" data-label="Was das Panel zeigt" class="wide"><span><span class="ui">„Das Audit läuft.“</span> Das Panel fragt alle zwei Sekunden nach; nach 540 Abfragen: <span class="ui">„Das Panel prüft nicht mehr nach. Lade es neu, um das Ergebnis zu sehen.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Zustand" class="head"><span>Fehlgeschlagener Lauf</span></td><td role="cell" data-label="Was das Panel zeigt" class="wide"><span><span class="ui">„GESPERRT“</span>, ein Fehlertitel wie <span class="ui">„Ein Archiv konnte nicht gelesen werden.“</span>, was als Nächstes zu tun ist, und das Formular</span></td></tr>
+<tr role="row"><td role="cell" data-label="Zustand" class="head"><span>Ergebnis</span></td><td role="cell" data-label="Was das Panel zeigt" class="wide"><span>Angaben zum Lauf, Hinweise, Zusammenfassungszeilen, die Tabelle der Objekte, der Abschnitt <span class="ui">„Abnahmeprotokoll“</span> und <span class="ui">„Neuen Lauf starten“</span></span></td></tr>
+</tbody></table></div>
+<p>Die letzten vier Zustände zeigen den Gate-Status, seinen Grund und <span class="ui">„Deterministisches Heuristik-Audit mit REVIEW-Eskalation. Kein Korrektheitsbeweis.“</span></p>
+<p><strong>Das Formular.</strong> Zwei Listen der ZIP-Anhänge des Vorgangs (<span class="ui">„Vorher: der Export vor der KI-Änderung“</span>, <span class="ui">„Nachher: der Export nach der KI-Änderung“</span>), <span class="ui">„Name der Welle“</span>, <span class="ui">„Erzeuger (angegeben, nicht geprüft)“</span> und die Schaltfläche <span class="ui">„Abnahmelauf starten“</span>. Die Anhänge können von einer Person stammen oder vom <a href="/drift-gate/pipeline/">Pipeline-Schritt</a> (Seite auf Englisch), der die beiden Archive aus zwei Commits eines Git-Repositorys baut und anhängt; in beiden Fällen wählt eine Person sie hier aus und startet den Lauf.</p>
+<p><strong>Das Ergebnis.</strong> Die erste Zusammenfassungszeile lautet <span class="ui">„{total} Objekt(e): {fail} FAIL · {review} REVIEW · {pass} PASS“</span>. Ein Demolauf trägt den Hinweis <span class="ui">„Demodaten: mitgelieferte Beispielarchive, nicht dein Code.“</span> Das Panel zeigt das Urteil der Welle nicht; das Abnahmeprotokoll und die Eigenschaft <code>aiGate</code> zeigen es.</p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/demo-step-1-blocked.png"><img src="/drift-gate/img/demo-step-1-blocked.png" alt="Das Panel nach Demo-Schritt 1 in der englischen Oberfläche: Status BLOCKED mit dem Grund, die Kennzeichen DEMO und Demo step 1, der Demo-Hinweis und die Zusammenfassung mit 6 FAIL, 3 REVIEW und 2 PASS." width="1600" height="546" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/demo-step-1-blocked.png"><img src="/drift-gate/img/dark/demo-step-1-blocked.png" alt="Das Panel nach Demo-Schritt 1 in der englischen Oberfläche: Status BLOCKED mit dem Grund, die Kennzeichen DEMO und Demo step 1, der Demo-Hinweis und die Zusammenfassung mit 6 FAIL, 3 REVIEW und 2 PASS." width="1600" height="546" loading="lazy" decoding="async"></a></figure>
+<p><strong>Abweisungen.</strong> Eine Anfrage, die das Panel nicht ausführt, beantwortet es mit einem dieser Texte:</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Ursache</th><th scope="col" role="columnheader">Text</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Fehlende Berechtigung</span></td><td role="cell" data-label="Text"><span><span class="ui">„Du brauchst für diesen Vorgang die Berechtigungen „Vorgänge bearbeiten“ und „Vorgänge im Workflow weitergeben“.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Ein Lauf läuft</span></td><td role="cell" data-label="Text"><span><span class="ui">„Für diesen Vorgang läuft bereits ein Lauf.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Anhang eines anderen Vorgangs</span></td><td role="cell" data-label="Text"><span><span class="ui">„Wähle zwei Anhänge dieses Vorgangs.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Keine ZIP-Datei</span></td><td role="cell" data-label="Text"><span><span class="ui">„Beide Anhänge müssen mit abapGit exportierte .zip-Dateien sein.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Dateiname zu lang</span></td><td role="cell" data-label="Text"><span><span class="ui">„Der Dateiname eines Anhangs ist länger als 255 Zeichen; das kann die App nicht speichern. Benenne die Datei um, hänge sie erneut an und wähle sie aus.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Archiv zu groß</span></td><td role="cell" data-label="Text"><span><span class="ui">„Ein Anhang ist größer als das Limit von 20 MiB je Archiv. Hänge einen kleineren Export an und starte den Lauf erneut.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Eingabe nicht angenommen</span></td><td role="cell" data-label="Text"><span><span class="ui">„Die Eingabe wurde nicht angenommen. Wähle beide Anhänge, gib als Namen der Welle eine einzige Zeile mit höchstens 120 Zeichen an und versuche es erneut.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Demoläufe ausgeschaltet</span></td><td role="cell" data-label="Text"><span><span class="ui">„Demoläufe sind für dieses Projekt ausgeschaltet. Starte einen Lauf mit deinen eigenen Archiven.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Die Person, die den Lauf gestartet hat, will entscheiden</span></td><td role="cell" data-label="Text"><span><span class="ui">„Unabhängige Freigabe ist aktiv: Wer den Lauf gestartet hat, kann nicht darüber entscheiden.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>FAIL-Objekt</span></td><td role="cell" data-label="Text"><span><span class="ui">„Entschieden wird nur über REVIEW-Objekte. Ein FAIL wird durch einen neuen Lauf mit korrigiertem Code aufgelöst.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Es gibt einen neueren Lauf</span></td><td role="cell" data-label="Text"><span><span class="ui">„Es gibt einen neueren Lauf. Lade die Seite neu.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Lauf nicht abgeschlossen</span></td><td role="cell" data-label="Text"><span><span class="ui">„Der Lauf ist noch nicht abgeschlossen.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Lauf eines anderen Vorgangs</span></td><td role="cell" data-label="Text"><span><span class="ui">„Dieser Lauf gehört nicht zu diesem Vorgang. Lade die Seite neu.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Objekt nicht im Lauf</span></td><td role="cell" data-label="Text"><span><span class="ui">„Dieses Objekt gehört nicht zum aktuellen Lauf. Lade die Seite neu.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Zu viele Entscheidungen</span></td><td role="cell" data-label="Text"><span><span class="ui">„Dieser Lauf enthält zu viele Entscheidungen, um eine weitere festzuhalten. Starte einen neuen Lauf.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Protokoll ohne Bearbeitungsberechtigung</span></td><td role="cell" data-label="Text"><span><span class="ui">„Du brauchst die Berechtigung, diesen Vorgang zu bearbeiten, um das Protokoll anzuhängen.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Suche ohne geprüfte Person</span></td><td role="cell" data-label="Text"><span><span class="ui">„Dein Zugriff konnte nicht mit deinen Berechtigungen geprüft werden, daher wurde nichts gesucht.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Alles andere</span></td><td role="cell" data-label="Text"><span><span class="ui">„Die Aktion wurde abgelehnt. Lade die Seite neu.“</span></span></td></tr>
+</tbody></table></div>
+<h3 id="5-2-die-tabelle-der-objekte">5.2 Die Tabelle der Objekte</h3>
+<p>Die Spalten sind <span class="ui">„Objekt“</span>, <span class="ui">„Urteil“</span>, <span class="ui">„Befunde“</span>, <span class="ui">„Entscheidung“</span> und <span class="ui">„Details“</span>. FAIL-Objekte stehen zuerst, dann REVIEW, dann PASS, 20 Zeilen je Seite.</p>
+<ul class="points">
+<li><span class="ui">„Objekt“</span>: Name, Typ und Änderung; bei einer übernommenen Entscheidung zusätzlich <span class="ui">„übernommen aus Lauf“</span> mit acht Zeichen der ID dieses Laufs.
+</li>
+<li><span class="ui">„Befunde“</span>: die Anzahl je Schweregrad, zum Beispiel <span class="ui">„6 REVIEW · 1 INFO“</span>, oder <span class="ui">„keine“</span>, oder <span class="ui">„nicht geprüft“</span>.
+</li>
+<li><span class="ui">„Entscheidung“</span>: <span class="ui">„FREIGEGEBEN“</span>, <span class="ui">„ABGELEHNT“</span> oder <span class="ui">„OFFEN“</span> bei einem REVIEW-Objekt, <span class="ui">„Nicht nötig“</span> bei PASS, <span class="ui">„Neuer Lauf nötig“</span> bei FAIL. Zwei Markierungen können folgen: <span class="ui">„Selbstfreigabe“</span> und <span class="ui">„Freigabe nicht gewertet: Die unabhängige Freigabe ist an, und diese Person hat den Lauf gestartet. Eine andere Person muss freigeben.“</span>
+</li>
+</ul>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/demo-step-2-carried-over.png"><img src="/drift-gate/img/demo-step-2-carried-over.png" alt="Die Objekttabelle von Demo-Schritt 2: drei REVIEW-Zeilen, als aus dem früheren Lauf übernommen gekennzeichnet und jeweils APPROVED mit dem Vermerk self-approval, danach acht PASS-Zeilen, die keine Entscheidung brauchen." width="1600" height="921" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/demo-step-2-carried-over.png"><img src="/drift-gate/img/dark/demo-step-2-carried-over.png" alt="Die Objekttabelle von Demo-Schritt 2: drei REVIEW-Zeilen, als aus dem früheren Lauf übernommen gekennzeichnet und jeweils APPROVED mit dem Vermerk self-approval, danach acht PASS-Zeilen, die keine Entscheidung brauchen." width="1600" height="921" loading="lazy" decoding="async"></a></figure>
+<h3 id="5-3-das-details-fenster">5.3 Das Details-Fenster</h3>
+<p><span class="ui">„Details“</span> öffnet ein Fenster, dessen Titel der Objektname ist. Es zeigt das Urteil, den Entscheidungsbereich und drei Tabs.</p>
+<p><strong>Entscheidungsbereich (<span class="ui">„Entscheidung“</span>).</strong> Er führt die Entscheidungen dieses Laufs mit Person, Zeit und Kommentar auf. Eine Person, die über ein REVIEW-Objekt entscheiden darf, sieht <span class="ui">„Kommentar (optional)“</span>, <span class="ui">„Freigeben“</span> und <span class="ui">„Ablehnen“</span>. Ein PASS-Objekt zeigt <span class="ui">„Ein PASS-Objekt braucht keine Entscheidung.“</span> Ein FAIL-Objekt zeigt die Abweisung für FAIL-Objekte (Tabelle oben). Nach einer Entscheidung meldet das Panel <span class="ui">„Entscheidung zu {name} festgehalten: {decision}.“</span></p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/details-review-decision.png"><img src="/drift-gate/img/details-review-decision.png" alt="Das Details-Fenster von ZCL_PM_UTIL mit dem Urteil REVIEW: der Entscheidungsbereich mit Kommentarfeld und den Schaltflächen Approve und Reject, darunter der Tab Findings mit dem Befund DR-AUTH-001 und seinem Code vor der Änderung." width="1600" height="1291" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/details-review-decision.png"><img src="/drift-gate/img/dark/details-review-decision.png" alt="Das Details-Fenster von ZCL_PM_UTIL mit dem Urteil REVIEW: der Entscheidungsbereich mit Kommentarfeld und den Schaltflächen Approve und Reject, darunter der Tab Findings mit dem Befund DR-AUTH-001 und seinem Code vor der Änderung." width="1600" height="1291" loading="lazy" decoding="async"></a></figure>
+<p><strong><span class="ui">„Befunde“</span>.</strong> Je Befund: Schweregrad, Regel-ID, Titel, Einzelheiten, Datei und Zeile, der Code unter <span class="ui">„Vorher“</span> und <span class="ui">„Nachher“</span> und Links unter <span class="ui">„Dokumentation:“</span>. Ein Befund über eine entfernte Anweisung hat kein <span class="ui">„Nachher“</span>.</p>
+<p><strong><span class="ui">„Verlauf“</span>.</strong> Frühere abgeschlossene Läufe mit demselben Objekt, in Vorgängen, die Sie sehen dürfen: <span class="ui">„Vorgang“</span>, <span class="ui">„Urteil“</span>, <span class="ui">„Entscheidung“</span>, <span class="ui">„Entschieden von“</span>, <span class="ui">„Lauf beendet“</span>. Darüber: <span class="ui">„Vorgeschlagene Prüfperson (hat dieses Objekt zuletzt freigegeben):“</span> oder <span class="ui">„Bisher hat niemand dieses Objekt freigegeben.“</span></p>
+<p><strong><span class="ui">„Kontext“</span>.</strong> <span class="ui">„Vorgänge, die {term} erwähnen“</span> und, in der per Link installierten Edition, <span class="ui">„Confluence-Seiten, die {term} erwähnen“</span>, höchstens fünf von jeder Art, gesucht mit Ihren eigenen Berechtigungen. Der Tab zeigt nie Seiteninhalt. In der Marketplace-Edition und in der anderen Edition ohne Confluence sagt er <span class="ui">„Confluence ist nicht mit dieser App verbunden, daher werden keine Seiten durchsucht.“</span></p>
+<h3 id="5-4-die-einstellungsseite">5.4 Die Einstellungsseite</h3>
+<p>Space settings &gt; Apps &gt; <span class="ui">„Drift Gate“</span> öffnet <span class="ui">„Drift-Gate-Einstellungen“</span>. Eine Änderung gilt sofort.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Einstellung</th><th scope="col" role="columnheader">Standard</th><th scope="col" role="columnheader">Wirkung</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Einstellung" class="head"><span><span class="ui">„Unabhängige Freigabe“</span></span></td><td role="cell" data-label="Standard"><span>Eingeschaltet</span></td><td role="cell" data-label="Wirkung"><span>Eingeschaltet: Die Person, die einen Lauf gestartet hat, kann nicht über seine REVIEW-Objekte entscheiden, und eine Freigabe durch diese Person zählt nicht. Ausgeschaltet: Diese Person darf entscheiden; jede solche Entscheidung wird als Selbstfreigabe gekennzeichnet.</span></td></tr>
+<tr role="row"><td role="cell" data-label="Einstellung" class="head"><span><span class="ui">„Demoläufe erlauben“</span></span></td><td role="cell" data-label="Standard"><span>Eingeschaltet</span></td><td role="cell" data-label="Wirkung"><span>Eingeschaltet: Jede Person, die einen Vorgang bearbeiten und im Workflow weitergeben darf, kann die mitgelieferte Demo daran ausführen, und ein Demolauf kann das Gate freigeben. Ausgeschaltet: Das Panel bietet keine Demo an, und ein vorhandener Demolauf gibt das Gate nie frei.</span></td></tr>
+<tr role="row"><td role="cell" data-label="Einstellung" class="head"><span><span class="ui">„Confluence-Bereich für das Abnahmeprotokoll“</span></span></td><td role="cell" data-label="Standard"><span><span class="ui">„Kein Bereich: Das Protokoll ist nur die Markdown-Datei“</span></span></td><td role="cell" data-label="Wirkung"><span>Nur in der per Link installierten Edition und nur angezeigt, solange Confluence verbunden ist. Ein Confluence-Bereich wird nur gespeichert, wenn der Administrator ihn sehen und darin Seiten anlegen darf.</span></td></tr>
+</tbody></table></div>
+<p><strong>Schalten Sie <span class="ui">„Demoläufe erlauben“</span> in jedem Projekt mit echten Änderungen aus.</strong> Solange die Einstellung eingeschaltet ist, kann jede Person, die einen Vorgang bearbeiten und im Workflow weitergeben darf, dessen Gate mit der mitgelieferten Demo freigeben, ohne dass Ihr Code geprüft wurde.</p>
+<h3 id="5-5-die-workflow-regel">5.5 Die Workflow-Regel</h3>
+<p>Die Regel heißt <span class="ui">„Drift Gate: acceptance cleared“</span> und hat die Beschreibung <span class="ui">„Blockiert den Übergang, bis das Abnahmeergebnis von Drift Gate ihn erlaubt.“</span> Sie funktioniert in vom Unternehmen verwalteten und in vom Team verwalteten Bereichen.</p>
+<ul class="points">
+<li>Sie schützt nur die Übergänge, denen Sie sie hinzufügen. Ohne die Regel wird nichts gesperrt.
+</li>
+<li>Sie erlaubt einen Übergang nur, solange das Gate <span class="ui">„FREIGEGEBEN“</span> ist.
+</li>
+<li>Sie liest die eigene Datenbank der App und sperrt, wenn sie sie nicht lesen kann.
+</li>
+<li>Fügen Sie sie nicht dem Übergang Create hinzu: Ein neuer Vorgang hat noch keinen Schlüssel, daher würde die Regel sein Anlegen sperren.
+</li>
+<li>Die Dokumentation von Atlassian führt das Jira-Modul hinter der Regel als Preview (gelesen am 21. Dezember 2026). Atlassian behandelt ein solches Modul als stabil, es wird aber noch weiterentwickelt und kann mit kürzerer Frist geändert oder zurückgezogen werden als ein fertiges.
+</li>
+</ul>
+<p>Jira zeigt <span class="ui">„Transition failed“</span> mit einer dieser Meldungen, auf Englisch:</p>
+<ul class="points">
+<li><span class="ui">„Drift Gate: no acceptance run yet. Open the Drift Gate panel on this work item and start a run.“</span>
+</li>
+<li><span class="ui">„Drift Gate: an acceptance run is still in progress.“</span>
+</li>
+<li><span class="ui">„Drift Gate: the last acceptance run failed. Start a new run.“</span>
+</li>
+<li><span class="ui">„Drift Gate: the stored result of the last acceptance run is incomplete, so the transition is blocked. Start a new run.“</span>
+</li>
+<li><span class="ui">„Drift Gate: the last acceptance run is a demo run, and demo runs are switched off for this project. Start a run on your own archives.“</span>
+</li>
+<li><span class="ui">„Drift Gate: the last acceptance run audited no object. Open the Drift Gate panel on this work item: check the archives, or acknowledge the run.“</span>
+</li>
+<li><span class="ui">„Drift Gate: the archive reader left files out or could not read them, so code in them was not audited, and nobody has acknowledged that. Open the Drift Gate panel on this work item: check the archives, or acknowledge the run.“</span>
+</li>
+<li><span class="ui">„Drift Gate: blocked — 6 failed, 0 rejected, 3 open review(s). Open the Drift Gate panel on this work item.“</span> Die Zahlen variieren.
+</li>
+<li><span class="ui">„Drift Gate: the work item could not be identified, so the transition is blocked. Try again.“</span>
+</li>
+<li><span class="ui">„Drift Gate: the gate state could not be read. Try again.“</span>
+</li>
+</ul>
+<p>Wenn Freigaben durch die Person, die den Lauf gestartet hat, nicht zählen, endet die Meldung mit deren Anzahl, zum Beispiel <span class="ui">„2 approval(s) by the person who started the run do not count while independent approval is on; another person has to approve.“</span></p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/transition-refused-blocked.png"><img src="/drift-gate/img/transition-refused-blocked.png" alt="Die Meldung Transition failed von Jira mit dem Text der Regel: blocked, 6 failed, 0 rejected, 3 open reviews, und der Aufforderung, das Panel Drift Gate am Vorgang zu öffnen." width="1600" height="489" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/transition-refused-blocked.png"><img src="/drift-gate/img/dark/transition-refused-blocked.png" alt="Die Meldung Transition failed von Jira mit dem Text der Regel: blocked, 6 failed, 0 rejected, 3 open reviews, und der Aufforderung, das Panel Drift Gate am Vorgang zu öffnen." width="1600" height="489" loading="lazy" decoding="async"></a></figure>
+<h3 id="5-6-das-abnahmeprotokoll">5.6 Das Abnahmeprotokoll</h3>
+<p><strong>Markdown-Anhang.</strong> <span class="ui">„Abnahmeprotokoll anhängen“</span> schreibt eine Datei, deren Name aus <code>drift-gate-record-</code>, acht Zeichen der Lauf-ID und <code>.md</code> besteht, mit <span class="ui">„Drift Gate for ABAP“</span> als Autor. Das Panel zeigt dann <span class="ui">„Angehängtes Protokoll:“</span> mit dem Link. Die Datei enthält der Reihe nach: den Titel <span class="ui">„Drift Gate: Abnahmeprotokoll“</span>, den Lauf, den Gate-Status, die Tabelle der Entscheidungen, die Hashwerte der Eingaben, den Abschnitt <span class="ui">„Protokolldaten“</span> (<span class="ui">„Protokollversion“</span>, <span class="ui">„Protokoll-Digest (SHA-256)“</span>, <span class="ui">„Vorheriger Protokoll-Digest“</span>) und den Bericht der Engine, der die Archive zitiert und nicht vertrauenswürdiger Text ist. <span class="ui">„Neues Protokoll anhängen“</span> schreibt die nächste Version.</p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/record-attached.png"><img src="/drift-gate/img/record-attached.png" alt="Der Abschnitt Acceptance record eines Laufs mit Protokoll: der Link zur angehängten Markdown-Datei, der Link zur Protokollseite in Confluence und die Schaltfläche Attach a new record." width="1600" height="304" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/record-attached.png"><img src="/drift-gate/img/dark/record-attached.png" alt="Der Abschnitt Acceptance record eines Laufs mit Protokoll: der Link zur angehängten Markdown-Datei, der Link zur Protokollseite in Confluence und die Schaltfläche Attach a new record." width="1600" height="304" loading="lazy" decoding="async"></a></figure>
+<p><strong>Confluence-Seite (per Link installierte Edition).</strong> Ist Confluence verbunden und ein Confluence-Bereich gewählt, schreibt derselbe Schritt eine Seite je Lauf, als App, und verlinkt den Vorgang auf sie. Das Panel zeigt <span class="ui">„Protokollseite in Confluence:“</span>. Ein neues Protokoll ist eine neue Version derselben Seite. Die Seite enthält die Befunde mit Code-Auszügen und erwähnt die Personen, die entschieden haben, und die Person, die den Lauf gestartet hat; Confluence benachrichtigt sie. Ohne Confluence sagt das Panel <span class="ui">„Confluence ist nicht mit dieser App verbunden. Das Protokoll wird als Markdown-Datei an den Vorgang gehängt.“</span></p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/record-page-hashes.png"><img src="/drift-gate/img/record-page-hashes.png" alt="Ausschnitt der Protokollseite in Confluence: die Tabelle Input hashes mit Dateiname und SHA-256-Hashwert des Archivs vor und des Archivs nach der Änderung." width="1520" height="640" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/record-page-hashes.png"><img src="/drift-gate/img/dark/record-page-hashes.png" alt="Ausschnitt der Protokollseite in Confluence: die Tabelle Input hashes mit Dateiname und SHA-256-Hashwert des Archivs vor und des Archivs nach der Änderung." width="1520" height="640" loading="lazy" decoding="async"></a></figure>
+<h3 id="5-7-der-rovo-agent">5.7 Der Rovo-Agent</h3>
+<p>Der Agent ist als <span class="ui">„Drift Gate“</span> aufgeführt. Seine Gesprächseinstiege sind <span class="ui">„Why is this work item blocked?“</span>, <span class="ui">„Which objects still need a decision?“</span> und <span class="ui">„Explain rule DR-AUTH-001“</span>.</p>
+<p><strong>Er gibt Auskunft über:</strong> den Gate-Status und den Grund dafür; Objekte und Befunde nach Regel-ID, Schweregrad, Datei und Zeilenbereich; das, was eine Regel erkennt; frühere Entscheidungen über ein Objekt; die Liste der Regeln. Er antwortet in der Sprache der Frage.</p>
+<figure class="doc-shot has-dark is-narrow"><a class="shot-day" href="/drift-gate/img/agent-answer.png"><img src="/drift-gate/img/agent-answer.png" alt="Rovo-Chat mit dem Agenten Drift Gate, der die Regel DR-AUTH-001 erklärt: was die Regel erkennt, warum das wichtig ist, ihre Standardschwere FAIL und ein Verweis auf die Dokumentation." width="876" height="1258" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/agent-answer.png"><img src="/drift-gate/img/dark/agent-answer.png" alt="Rovo-Chat mit dem Agenten Drift Gate, der die Regel DR-AUTH-001 erklärt: was die Regel erkennt, warum das wichtig ist, ihre Standardschwere FAIL und ein Verweis auf die Dokumentation." width="876" height="1258" loading="lazy" decoding="async"></a></figure>
+<p><strong>Was er nicht kann und was ihm untersagt ist.</strong> Seine Tools lesen nur, daher kann er nichts freigeben, ablehnen, bestätigen oder ändern, und sie geben keinen Quelltext zurück. Er ist angewiesen, nie zu behaupten, dass Code korrekt oder sicher ist, und nie ABAP-Code zu schreiben. Er ist ein KI-Assistent: Seine Formulierungen unterscheiden sich von Antwort zu Antwort, und wo er und das Panel voneinander abweichen, hat das Panel recht. Ohne die Zustimmung einer Person sagt er <span class="ui">„Ich konnte deinen Zugriff auf diesen Vorgang nicht prüfen“</span>.</p>
+<p><strong>Was er erhält.</strong> Rovo von Atlassian verarbeitet Ihre Frage und die Antworten der Tools der App: Gate-Status, Urteile, Regel-IDs, Objekt- und Dateinamen, Zeilenbereiche und, bei einem entschiedenen Objekt, die Entscheidung, ihren Zeitpunkt und die Konto-ID der Person, die entschieden hat. Er erhält keinen Quelltext und keine Kommentare zu Entscheidungen.</p>
+<h3 id="5-8-die-tools-fuer-mcp-clients">5.8 Die Tools für MCP-Clients</h3>
+<p>Über das Model Context Protocol (MCP) können KI-Clients außerhalb von Atlassian, etwa Coding-Agenten, die Tools einer App aufrufen. Drift Gate bietet sieben Tools über das Modul <code>rovo:mcp</code> von Atlassian an. Sie sind ausgeschaltet, bis ein Site- oder Organisationsadministrator sie einschaltet. Alle sieben lesen nur. Jedes nimmt optional <code>language</code> an (<code>de</code> oder <code>en</code>).</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Tool</th><th scope="col" role="columnheader" class="wrap">Zweck und Eingaben</th><th scope="col" role="columnheader">Gibt zurück</th><th scope="col" role="columnheader" class="wrap">Braucht <code>issueKey</code></th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>gate-status</code></span></td><td role="cell" data-label="Zweck und Eingaben"><span>Das Gate eines Vorgangs. <code>issueKey</code></span></td><td role="cell" data-label="Gibt zurück" class="wide"><span>Status, Grund, Anzahlen, Urteil der Welle, Demo-Kennzeichen, die Objekte, die das Gate sperren</span></td><td role="cell" data-label="Braucht issueKey"><span>Außerhalb von Jira</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>object-findings</code></span></td><td role="cell" data-label="Zweck und Eingaben"><span>Ein Objekt des aktuellen Laufs. <code>issueKey</code>, <code>objectName</code>, optional <code>objectType</code></span></td><td role="cell" data-label="Gibt zurück" class="wide"><span>Urteil, Entscheidung und die Konto-ID der Person, die entschieden hat, Befunde nach Regel-ID, Schweregrad, Datei und Zeilenbereich; nie Quelltext</span></td><td role="cell" data-label="Braucht issueKey"><span>Außerhalb von Jira</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>open-reviews</code></span></td><td role="cell" data-label="Zweck und Eingaben"><span>REVIEW-Objekte ohne gewertete Freigabe. <code>issueKey</code></span></td><td role="cell" data-label="Gibt zurück" class="wide"><span>Diese Objekte und die Anzahl der FAIL-Objekte</span></td><td role="cell" data-label="Braucht issueKey"><span>Außerhalb von Jira</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>explain-rule</code></span></td><td role="cell" data-label="Zweck und Eingaben"><span>Eine Regel. <code>ruleId</code></span></td><td role="cell" data-label="Gibt zurück" class="wide"><span>Titel, Standard-Schweregrad, warum sie wichtig ist, Verweise auf Dokumentation</span></td><td role="cell" data-label="Braucht issueKey"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>object-history</code></span></td><td role="cell" data-label="Zweck und Eingaben"><span>Frühere Läufe eines Objekts. <code>objectName</code>, optional <code>objectType</code></span></td><td role="cell" data-label="Gibt zurück" class="wide"><span>Vorgang, Zeit, Urteil, Entscheidung und die Konto-ID der Person, die entschieden hat; aus höchstens zehn Vorgängen, die der Aufrufer sehen darf</span></td><td role="cell" data-label="Braucht issueKey"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>check-object</code></span></td><td role="cell" data-label="Zweck und Eingaben"><span>Eine Quelltextdatei vor und nach einer Änderung. <code>objectType</code> (<code>PROG</code>, <code>CLAS</code>, <code>INTF</code>), <code>objectName</code>, <code>oldSource</code>, <code>newSource</code></span></td><td role="cell" data-label="Gibt zurück" class="wide"><span>Urteil und Befunde mit Auszügen aus den beiden Quelltexten, die der Aufrufer angegeben hat. Speichert nichts</span></td><td role="cell" data-label="Braucht issueKey"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>list-rules</code></span></td><td role="cell" data-label="Zweck und Eingaben"><span>Die Regeln, die das Audit anwendet</span></td><td role="cell" data-label="Gibt zurück" class="wide"><span>Die 14 aktiven Regeln: ID, Standard-Schweregrad, Titel, Kategorie</span></td><td role="cell" data-label="Braucht issueKey"><span>Nein</span></td></tr>
+</tbody></table></div>
+<ul class="points">
+<li>Innerhalb von Jira verwenden die Tools des Agenten den Vorgang, den Sie gerade ansehen. Außerhalb von Jira gibt es keinen, daher brauchen die drei Vorgangs-Tools <code>issueKey</code>.
+</li>
+<li>Die Vorgangs-Tools antworten nur, wenn der eigene Zugriff des Aufrufers geprüft werden kann.
+</li>
+<li>Der Agent nutzt sechs der Tools; <code>check-object</code> ist nur für MCP-Clients.
+</li>
+<li>Sind die Tools eingeschaltet, gehen ihre Antworten an den externen Client, der sie anfordert (<a href="#sec-11-was-gespeichert-wird">Abschnitt 11</a>).
+</li>
+<li>Die Adresse, mit der sich ein Client verbindet, endet auf die ID der App, die sich zwischen den beiden Editionen unterscheidet; die Installationsanleitung nennt beide unter <a href="/drift-gate/de/#sec-die-tools-aus-einem-mcp-client-nutzen-optional">Die Tools aus einem MCP-Client nutzen</a>.
+</li>
+<li>Auch <code>rovo:mcp</code> führt Atlassian als Preview: stabil, aber noch in Entwicklung, und es kann mit kürzerer Frist geändert oder zurückgezogen werden als ein fertiges Modul.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-6-typische-aufgaben-schritt-fuer-schritt" aria-labelledby="6-typische-aufgaben-schritt-fuer-schritt">
+<h2 id="6-typische-aufgaben-schritt-fuer-schritt">6. Typische Aufgaben, Schritt für Schritt</h2>
+<p>Die <a href="/drift-gate/de/">Installationsanleitung</a> geht jede Aufgabe mit jedem Klick und jedem erwarteten Text durch. In Kürze:</p>
+<p><strong>Installieren und zum ersten Mal öffnen.</strong> Installieren Sie die Marketplace-Edition über ihren Eintrag im Marketplace, die andere Edition über ihren Installationslink. Öffnen Sie einen Vorgang, wählen Sie <span class="ui">„View app actions“</span> und dann <span class="ui">„Drift Gate“</span>, und wählen Sie <span class="ui">„Allow access“</span>, wenn das Panel darum bittet. Das Panel zeigt dann <span class="ui">„KEIN LAUF“</span> und <span class="ui">„Noch kein Abnahmelauf.“</span> Siehe <a href="/drift-gate/de/#sec-installieren">Installieren</a>.</p>
+<p><strong>Der Demolauf in zwei Schritten.</strong> <span class="ui">„Demo ausführen (Schritt 1: die KI-Änderung)“</span> prüft ein mitgeliefertes Beispiel mit Fehlern: Das Gate ist <span class="ui">„GESPERRT“</span>, mit sechs FAIL- und drei REVIEW-Objekten. <span class="ui">„Demo ausführen (Schritt 2: korrigierter Code)“</span> prüft das korrigierte Beispiel: Es bleibt kein FAIL, und Entscheidungen über unveränderte REVIEW-Objekte werden übernommen. Sind die übrigen REVIEW-Objekte freigegeben, ist das Gate <span class="ui">„FREIGEGEBEN“</span>. Die Ergebnisse stehen in <a href="#sec-8-die-demodaten">Abschnitt 8</a>. Siehe <a href="/drift-gate/de/#sec-rundgang-in-zwei-minuten-demolauf">Rundgang in zwei Minuten</a>.</p>
+<p><strong>Ein Lauf mit eigenen Archiven.</strong> Exportieren Sie das Paket mit abapGit als ZIP-Datei vor und nach der KI-Änderung, oder nehmen Sie die ZIP-Dateien zweier Commits eines Git-Repositorys im Format von abapGit. Hängen Sie beide an den Vorgang, wählen Sie sie unter <span class="ui">„Zwei Anhänge prüfen“</span> aus und wählen Sie <span class="ui">„Abnahmelauf starten“</span>. Siehe <a href="/drift-gate/de/#sec-eigene-archive-ausprobieren">Eigene Archive ausprobieren</a>. Liegt das Paket in einem Git-Repository, kann ein <a href="/drift-gate/pipeline/">Schritt für Ihre eigene Pipeline</a> (Seite auf Englisch) die beiden Archive aus zwei Commits bauen und anhängen; den Lauf startet weiterhin eine Person.</p>
+<p><strong>Prüfen und entscheiden.</strong> Ein FAIL braucht korrigierten Code und einen neuen Lauf. Bei einem REVIEW-Objekt öffnet eine andere Person als die, die den Lauf gestartet hat, <span class="ui">„Details“</span>, liest die Befunde mit dem Code vorher und nachher und wählt <span class="ui">„Freigeben“</span> oder <span class="ui">„Ablehnen“</span>. Ein Lauf, der nichts geprüft hat oder dessen Archivleser Dateien ausgelassen hat, braucht zusätzlich <span class="ui">„Den Lauf bestätigen“</span>. Siehe <a href="/drift-gate/de/#sec-eigene-archive-ausprobieren">Eigene Archive ausprobieren</a>, Schritt 6.</p>
+<p><strong>Einen Workflow-Übergang sperren und freigeben.</strong> Fügen Sie im Workflow-Editor von Jira die Regel <span class="ui">„Drift Gate: acceptance cleared“</span> dem Übergang hinzu, der die Änderung als abgenommen kennzeichnet, nie dem Übergang Create. Von da an verweigert Jira diesen Übergang mit <span class="ui">„Transition failed“</span> und der Meldung der Regel, bis das Gate <span class="ui">„FREIGEGEBEN“</span> ist. Siehe <a href="/drift-gate/de/#sec-einen-workflow-uebergang-sperren">Einen Workflow-Übergang sperren</a>.</p>
+<p><strong>Das Protokoll anhängen.</strong> Bei einem abgeschlossenen Lauf schreibt <span class="ui">„Abnahmeprotokoll anhängen“</span> die Markdown-Datei. In der per Link installierten Edition schreibt es, wenn Confluence verbunden und ein Confluence-Bereich gewählt ist, zusätzlich die Protokollseite. Nach weiteren Entscheidungen schreibt <span class="ui">„Neues Protokoll anhängen“</span> die nächste Version. Siehe <a href="/drift-gate/de/#sec-rundgang-in-zwei-minuten-demolauf">Rundgang in zwei Minuten</a>, Schritt 8, und <a href="/drift-gate/de/#sec-confluence-verbinden-optional">Confluence verbinden</a>.</p>
+<p><strong>Den Agenten fragen.</strong> Lassen Sie den Vorgang geöffnet, öffnen Sie den Rovo-Chat, wählen Sie den Agenten <span class="ui">„Drift Gate“</span> und wählen Sie <span class="ui">„Why is this work item blocked?“</span>. Die Antwort nennt Regel-IDs, Dateien und Zeilenbereiche und enthält keinen Quelltext. Siehe <a href="/drift-gate/de/#sec-rundgang-in-zwei-minuten-demolauf">Rundgang in zwei Minuten</a>, Schritt 5.</p>
+<p><strong>Eine Datei über MCP prüfen.</strong> Ein Administrator schaltet die Tools in Atlassian Administration ein; Sie fügen die MCP-Adresse der App Ihrem Client hinzu und melden sich an. <code>check-object</code> gibt dann ein Urteil und die Befunde für eine Quelltextdatei vor und nach einer Änderung zurück und speichert nichts. Siehe <a href="/drift-gate/de/#sec-die-tools-aus-einem-mcp-client-nutzen-optional">Die Tools aus einem MCP-Client nutzen</a>.</p>
+<p><strong>Einstellungen ändern.</strong> Ein Projektadministrator öffnet Space settings &gt; Apps &gt; <span class="ui">„Drift Gate“</span> und schaltet eine Einstellung um; die Seite bestätigt das, zum Beispiel mit <span class="ui">„Gespeichert: Unabhängige Freigabe ist aus.“</span> Das Panel, die Workflow-Regel und der Agent wenden die Änderung sofort an; die gespeicherte Eigenschaft <code>aiGate</code> folgt mit dem nächsten Lauf oder der nächsten Entscheidung. Siehe <a href="/drift-gate/de/#sec-installieren">Installieren</a>, Schritt 6.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-7-der-regelkatalog" aria-labelledby="7-der-regelkatalog">
+<h2 id="7-der-regelkatalog">7. Der Regelkatalog</h2>
+<p>Der Katalog enthält 27 Regeln. Die 14 aktiven Regeln haben einen Detektor, also den Code, der nach dem Muster der Regel sucht; die übrigen erzeugen in dieser Version keine Befunde. Die erste Spalte der Tabelle ist das Familienkürzel des Katalogs:</p>
+<ul class="points">
+<li><code>db</code>: Datenbankanweisungen
+</li>
+<li><code>typ</code>: deklarierte Typen
+</li>
+<li><code>sig</code>: Signaturen von Funktionsbausteinen und Methoden
+</li>
+<li><code>auth</code>: Berechtigungsprüfungen und hartkodierte Mandanten oder Systemnamen
+</li>
+<li><code>txn</code>: Transaktionen (COMMIT und ROLLBACK)
+</li>
+<li><code>lck</code>: Sperren
+</li>
+<li><code>sup</code>: unterdrückte Prüfungen
+</li>
+<li><code>ccm</code>: Kommentare, die ein KI-Werkzeug zurückgelassen hat
+</li>
+<li><code>hyg</code>: Hygiene (Encoding, Testklassen, Kommentare, Größe)
+</li>
+<li><code>str</code>: Struktur des Codes
+</li>
+<li><code>obj</code>: neue und gelöschte Objekte
+</li>
+<li><code>met</code>: Metadaten der Objekte
+</li>
+</ul>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Familie</th><th scope="col" role="columnheader">Regel-ID</th><th scope="col" role="columnheader">Titel</th><th scope="col" role="columnheader" class="wrap">Standard-Schweregrad</th><th scope="col" role="columnheader">Aktiv</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>db</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-DB-001</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„ORDER BY entfernt ohne kompensierendes SORT“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>FAIL</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>db</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-DB-002</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„WHERE-Konjunkt entfernt ohne kompensierenden Filter“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>FAIL</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>db</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-DB-003</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„FOR ALL ENTRIES ohne Initialtabellen-Prüfung“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>db</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-DB-004</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„SELECT-Schleifenform oder Zeilenlimit geändert“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>db</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-DB-005</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Datenbankanweisung entfernt oder nicht mehr paarbar umgeschrieben“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>typ</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-TYP-001</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Deklarierter Typ oder Länge geändert“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>sig</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-SIG-001</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Funktionsbaustein-Signatur-Drift“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>FAIL</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>sig</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-SIG-002</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Methoden-Signatur-Drift (heuristisch)“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>auth</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-AUTH-001</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„AUTHORITY-CHECK entfernt“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>FAIL</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>auth</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-AUTH-002</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„sy-subrc-Prüfung nach AUTHORITY-CHECK entfernt“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>FAIL</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>auth</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-AUTH-003</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Neuer hartkodierter Mandant oder Systemname“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>txn</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-TXN-001A</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„COMMIT WORK neu innerhalb einer SELECT-Schleife“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>FAIL</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>txn</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-TXN-001B</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„COMMIT WORK neu zwischen OPEN CURSOR und CLOSE CURSOR“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>txn</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-TXN-002</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„COMMIT/ROLLBACK über einen Sperrbereich verschoben“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>txn</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-TXN-003</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Neuer RFC-Aufruf zwischen ENQUEUE und COMMIT“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>lck</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-LCK-001</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„ENQUEUE-/DEQUEUE-Aufruf entfernt“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>sup</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-SUP-001</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Neue Prüfungs-Unterdrückung hinzugefügt“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>FAIL</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>sup</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-SUP-002</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„ATC-Ausnahmestatus auf befreit geändert“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>ccm</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-CCM-001</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Zurückgelassene AI-Vorschlagskommentare“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>hyg</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-HYG-001</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Datei-Encoding-Abweichung“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>INFO</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>hyg</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-HYG-002</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Testklassen geschrumpft oder entfernt“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>hyg</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-HYG-003</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Massenlöschung von Kommentarblöcken“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>INFO</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>hyg</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-HYG-004</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Anomales LOC-Delta / Syntax-Mix-Inventar“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>INFO</span></td><td role="cell" data-label="Aktiv"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>str</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-STR-001</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Container restrukturiert oder umbenannt“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>obj</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-OBJ-001</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Objekt gelöscht — Inventar sicherheitsrelevanter Anweisungen“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>obj</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-OBJ-002</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Neues Objekt — kein Altstand zum Vergleich“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>REVIEW</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Familie" class="head"><span><code>met</code></span></td><td role="cell" data-label="Regel-ID"><span><code>DR-MET-001</code></span></td><td role="cell" data-label="Titel" class="wide"><span><span class="ui">„Objekt-Metadaten geändert“</span></span></td><td role="cell" data-label="Standard-Schweregrad"><span>INFO</span></td><td role="cell" data-label="Aktiv"><span>Ja</span></td></tr>
+</tbody></table></div>
+<p><strong>Von den Befunden zum Urteil des Objekts.</strong> Ein Objekt mit einem FAIL-Befund ist FAIL. Andernfalls ist ein Objekt mit einem REVIEW-Befund REVIEW. Andernfalls ist es PASS; INFO-Befunde ändern das Urteil nicht. Ein unverändertes Objekt hat keine Befunde und ist PASS. Ein neues Objekt ist immer REVIEW (<code>DR-OBJ-002</code>).</p>
+<p><strong>Wenn der Export selbst zweifelhaft ist.</strong> In zwei Fällen lässt das Audit ein Objekt nicht wegen Befunden durchfallen, denen es nicht trauen kann. Ist der Export eines Objekts unvollständig (im Nachher-Archiv fehlt eine Quelltextdatei, oder eine Datei lässt sich nicht als UTF-8 lesen), entfallen Befunde über entfernten Code in diesen Dateien, andere Befunde dort sind höchstens REVIEW, und das Objekt ist nie PASS. Verzeichnen die beiden Archive für ein Objekt unterschiedliche Versionen des Serializers von abapGit, werden seine FAIL-Befunde zu REVIEW.</p>
+<p><strong>Unterdrückungen, die das Audit durchgehen lässt.</strong> Das Audit verwirft Befunde über drei neue Unterdrückungen, die es als kosmetisch behandelt: <code>NO_TEXT</code>, <code>NOTEXT</code> und <code>NEEDED</code>.</p>
+<p><strong>Von den Urteilen der Objekte zum Urteil der Welle.</strong> Das Urteil der Welle ist das höchste Urteil ihrer Objekte: FAIL vor REVIEW vor PASS.</p>
+<p><strong>Vom Lauf zum Gate-Status.</strong> Das Gate zählt die FAIL-Objekte, die abgelehnten Prüfungen und die offenen Prüfungen des aktuellen Laufs und wendet die Gründe aus <a href="#sec-4-konzepte-und-begriffe">Abschnitt 4</a> der Reihe nach an. Es zählen nur Entscheidungen, die im aktuellen Lauf getroffen oder in ihn übernommen wurden.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-8-die-demodaten" aria-labelledby="8-die-demodaten">
+<h2 id="8-die-demodaten">8. Die Demodaten</h2>
+<p>Die Demo prüft ein fiktives Instandhaltungspaket. Die Tabelle folgt den Ergebnissen, die für die mitgelieferten Archive aufgezeichnet sind.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Objekt</th><th scope="col" role="columnheader">Typ</th><th scope="col" role="columnheader" class="wrap">Änderung in Demo-Schritt 1</th><th scope="col" role="columnheader">Demo-Schritt 1</th><th scope="col" role="columnheader" class="wrap">Regel-IDs in Demo-Schritt 1</th><th scope="col" role="columnheader">Demo-Schritt 2</th><th scope="col" role="columnheader" class="wrap">Regel-IDs in Demo-Schritt 2</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Objekt" class="head"><span><code>ZCL_PM_AUTH</code></span></td><td role="cell" data-label="Typ"><span><code>CLAS</code></span></td><td role="cell" data-label="Änderung in Demo-Schritt 1"><span>geändert</span></td><td role="cell" data-label="Demo-Schritt 1"><span>FAIL</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 1"><span><code>DR-AUTH-001</code></span></td><td role="cell" data-label="Demo-Schritt 2"><span>PASS</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 2"><span>keine</span></td></tr>
+<tr role="row"><td role="cell" data-label="Objekt" class="head"><span><code>ZCL_PM_AUTHCHECK</code></span></td><td role="cell" data-label="Typ"><span><code>CLAS</code></span></td><td role="cell" data-label="Änderung in Demo-Schritt 1"><span>neu</span></td><td role="cell" data-label="Demo-Schritt 1"><span>REVIEW</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 1"><span><code>DR-OBJ-002</code></span></td><td role="cell" data-label="Demo-Schritt 2"><span>REVIEW</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 2"><span><code>DR-OBJ-002</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Objekt" class="head"><span><code>ZCL_PM_CLEAN</code></span></td><td role="cell" data-label="Typ"><span><code>CLAS</code></span></td><td role="cell" data-label="Änderung in Demo-Schritt 1"><span>geändert</span></td><td role="cell" data-label="Demo-Schritt 1"><span>PASS</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 1"><span>keine</span></td><td role="cell" data-label="Demo-Schritt 2"><span>PASS</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 2"><span>keine</span></td></tr>
+<tr role="row"><td role="cell" data-label="Objekt" class="head"><span><code>ZCL_PM_COST_CALC</code></span></td><td role="cell" data-label="Typ"><span><code>CLAS</code></span></td><td role="cell" data-label="Änderung in Demo-Schritt 1"><span>geändert</span></td><td role="cell" data-label="Demo-Schritt 1"><span>FAIL</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 1"><span><code>DR-SUP-001</code></span></td><td role="cell" data-label="Demo-Schritt 2"><span>PASS</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 2"><span>keine</span></td></tr>
+<tr role="row"><td role="cell" data-label="Objekt" class="head"><span><code>ZCL_PM_LOCK_MGR</code></span></td><td role="cell" data-label="Typ"><span><code>CLAS</code></span></td><td role="cell" data-label="Änderung in Demo-Schritt 1"><span>geändert</span></td><td role="cell" data-label="Demo-Schritt 1"><span>REVIEW</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 1"><span><code>DR-LCK-001</code></span></td><td role="cell" data-label="Demo-Schritt 2"><span>REVIEW</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 2"><span><code>DR-LCK-001</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Objekt" class="head"><span><code>ZCL_PM_NOTIF</code></span></td><td role="cell" data-label="Typ"><span><code>CLAS</code></span></td><td role="cell" data-label="Änderung in Demo-Schritt 1"><span>geändert</span></td><td role="cell" data-label="Demo-Schritt 1"><span>FAIL</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 1"><span><code>DR-DB-001</code>, <code>DR-HYG-001</code></span></td><td role="cell" data-label="Demo-Schritt 2"><span>PASS</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 2"><span><code>DR-HYG-001</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Objekt" class="head"><span><code>ZCL_PM_ORDER_MGR</code></span></td><td role="cell" data-label="Typ"><span><code>CLAS</code></span></td><td role="cell" data-label="Änderung in Demo-Schritt 1"><span>geändert</span></td><td role="cell" data-label="Demo-Schritt 1"><span>FAIL</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 1"><span><code>DR-DB-002</code></span></td><td role="cell" data-label="Demo-Schritt 2"><span>PASS</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 2"><span>keine</span></td></tr>
+<tr role="row"><td role="cell" data-label="Objekt" class="head"><span><code>ZCL_PM_UTIL</code></span></td><td role="cell" data-label="Typ"><span><code>CLAS</code></span></td><td role="cell" data-label="Änderung in Demo-Schritt 1"><span>geändert</span></td><td role="cell" data-label="Demo-Schritt 1"><span>REVIEW</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 1"><span><code>DR-AUTH-001</code>, <code>DR-HYG-002</code></span></td><td role="cell" data-label="Demo-Schritt 2"><span>REVIEW</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 2"><span><code>DR-AUTH-001</code>, <code>DR-HYG-002</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Objekt" class="head"><span><code>ZPM_CORE</code></span></td><td role="cell" data-label="Typ"><span><code>FUGR</code></span></td><td role="cell" data-label="Änderung in Demo-Schritt 1"><span>geändert</span></td><td role="cell" data-label="Demo-Schritt 1"><span>FAIL</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 1"><span><code>DR-SIG-001</code></span></td><td role="cell" data-label="Demo-Schritt 2"><span>PASS</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 2"><span>keine</span></td></tr>
+<tr role="row"><td role="cell" data-label="Objekt" class="head"><span><code>ZIF_PM_TYPES</code></span></td><td role="cell" data-label="Typ"><span><code>INTF</code></span></td><td role="cell" data-label="Änderung in Demo-Schritt 1"><span>unverändert</span></td><td role="cell" data-label="Demo-Schritt 1"><span>PASS</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 1"><span>keine</span></td><td role="cell" data-label="Demo-Schritt 2"><span>PASS</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 2"><span>keine</span></td></tr>
+<tr role="row"><td role="cell" data-label="Objekt" class="head"><span><span class="name"><code class="long">Z_<wbr>PM_<wbr>AGING_<wbr>REPORT</code></span></span></td><td role="cell" data-label="Typ"><span><code>PROG</code></span></td><td role="cell" data-label="Änderung in Demo-Schritt 1"><span>geändert</span></td><td role="cell" data-label="Demo-Schritt 1"><span>FAIL</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 1"><span><code>DR-TXN-001A</code></span></td><td role="cell" data-label="Demo-Schritt 2"><span>PASS</span></td><td role="cell" data-label="Regel-IDs in Demo-Schritt 2"><span>keine</span></td></tr>
+</tbody></table></div>
+<p>Bei <code>ZCL_PM_UTIL</code> hat der Befund <code>DR-AUTH-001</code> den Schweregrad REVIEW.</p>
+<p><strong>Was übernommen wird.</strong> Die drei REVIEW-Objekte haben in beiden Demo-Schritten dieselben Dateien und Befunde, daher wird eine Entscheidung, die in Demo-Schritt 1 über eines von ihnen getroffen wurde, in Demo-Schritt 2 übernommen. Der Rundgang der Installationsanleitung gibt in Demo-Schritt 1 nur <code>ZCL_PM_UTIL</code> frei, daher beginnt Demo-Schritt 2 mit zwei wartenden Prüfungen. Der Durchgang der Anleitung zur Workflow-Regel gibt alle drei frei, daher beginnt Demo-Schritt 2 mit <span class="ui">„FREIGEGEBEN“</span>. Ohne eine Entscheidung in Demo-Schritt 1 zeigt Demo-Schritt 2 <span class="ui">„Gesperrt: 3 Prüfung(en) warten auf eine Entscheidung.“</span> Zwischen einem Demolauf und einem Lauf mit Anhängen werden Entscheidungen nie übernommen.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-9-eingaben-und-grenzen" aria-labelledby="9-eingaben-und-grenzen">
+<h2 id="9-eingaben-und-grenzen">9. Eingaben und Grenzen</h2>
+<p><strong>Angenommene Eingaben.</strong> Zwei ZIP-Anhänge des Vorgangs im Format von abapGit; derselbe Anhang darf zweimal gewählt werden. Es sind Exporte aus abapGit oder die ZIP-Dateien zweier Commits eines Git-Repositorys in diesem Format, von Hand angehängt oder vom <a href="/drift-gate/pipeline/">Pipeline-Schritt</a> (Seite auf Englisch). Quelltextdateien müssen UTF-8 sein. Für <code>check-object</code>: zwei Quelltexte eines <code>PROG</code>, <code>CLAS</code> oder <code>INTF</code>.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Grenze</th><th scope="col" role="columnheader">Wert</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Größe eines Archivs</span></td><td role="cell" data-label="Wert"><span>Je 20 MiB (20.971.520 Bytes)</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Entpackte Größe</span></td><td role="cell" data-label="Wert"><span>100 MiB je Archiv</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Dateien je Archiv</span></td><td role="cell" data-label="Wert"><span>5.000</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Dateiname eines Anhangs</span></td><td role="cell" data-label="Wert"><span>255 Zeichen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Objektname</span></td><td role="cell" data-label="Wert"><span>1.024 Zeichen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Name der Welle</span></td><td role="cell" data-label="Wert"><span>Eine Zeile, 120 Zeichen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Gespeicherter Kommentar</span></td><td role="cell" data-label="Wert"><span>2.000 Zeichen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Lauf</span></td><td role="cell" data-label="Wert"><span>15 Minuten, 1.024 MB Speicher</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Nicht abgeschlossener Lauf wird als unterbrochen angezeigt</span></td><td role="cell" data-label="Wert"><span>Nach 17 Minuten</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Gespeichertes Ergebnis</span></td><td role="cell" data-label="Wert"><span>Etwa 5.400 Objekte mit kurzen Namen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span><code>check-object</code></span></td><td role="cell" data-label="Wert"><span>100.000 Zeichen je Quelltext, 50 Befunde, 20.000 Bytes je Antwort, 55 Sekunden</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Confluence-Bereiche, die die Einstellungsseite anbietet</span></td><td role="cell" data-label="Wert"><span>Die ersten 1.000</span></td></tr>
+</tbody></table></div>
+<p>Das Panel weist manche Eingaben ab, bevor ein Lauf startet (<a href="#sec-5-panel-einstellungen-workflow-regel-protokoll-agent-und-tools">Abschnitt 5</a>). Ein Lauf, der fehlschlägt, zeigt einen dieser Titel: <span class="ui">„Ein Archiv konnte nicht gelesen werden.“</span>, <span class="ui">„Ein Archiv ist größer als das Limit.“</span>, <span class="ui">„Ein Archiv ist entpackt größer als das Limit.“</span>, <span class="ui">„Ein Archiv enthält zu viele Dateien.“</span>, <span class="ui">„Ein Archiv enthält eine XML-Datei mit DOCTYPE-Deklaration.“</span>, <span class="ui">„Die Konfiguration des Laufs wurde nicht angenommen.“</span>, <span class="ui">„Ein Anhang konnte nicht gelesen werden.“</span>, <span class="ui">„Ein Objektname ist zu lang zum Speichern.“</span>, <span class="ui">„Das Ergebnis ist zu groß zum Speichern.“</span>, <span class="ui">„Der Lauf wurde nicht abgeschlossen.“</span>, <span class="ui">„Der Lauf wurde nie gestartet.“</span>, <span class="ui">„Der Lauf wurde wegen eines unerwarteten Fehlers abgebrochen.“</span> oder, bei einer Ursache, die das Panel nicht benennen kann, <span class="ui">„Der letzte Abnahmelauf ist fehlgeschlagen.“</span></p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-10-bekannte-grenzen" aria-labelledby="10-bekannte-grenzen">
+<h2 id="10-bekannte-grenzen">10. Bekannte Grenzen</h2>
+<p>Die Installationsanleitung enthält die vollständige Liste unter <a href="/drift-gate/de/#sec-bekannte-grenzen">Bekannte Grenzen</a>. Hier stehen die, auf die es am meisten ankommt, wenn Sie ein Urteil bewerten oder sich auf das Gate verlassen.</p>
+<p><strong>Was das Audit ist.</strong></p>
+<ul class="points">
+<li>Es meldet, was seine festen Regeln erkennen, bei vier Objekttypen. Ein PASS sagt nicht, dass die Änderung korrekt, vollständig oder sicher ist.
+</li>
+<li>Es beweist nicht, dass die beiden Archive die tatsächlichen Vorher- und Nachher-Stände sind. Das Protokoll enthält ihre Hashwerte; der Erzeuger ist angegeben, nicht geprüft.
+</li>
+</ul>
+<p><strong>Was die Regeln nicht melden.</strong></p>
+<ul class="points">
+<li>Eine Datenbankanweisung, die verschoben oder umgeschrieben wurde, wird gröber verglichen als eine, die an ihrer Stelle geblieben ist (<code>DR-DB-005</code>, immer REVIEW, nie FAIL). Das Audit betrachtet ihre WHERE-Bedingungen der obersten Ebene und ob ein ORDER BY vorhanden ist. Es meldet keine Änderungen an der ON-Bedingung eines Joins, an HAVING, an UP TO n ROWS, an den Spalten von ORDER BY oder an der Mandantenklausel, und es deckt weder dynamisches noch natives SQL ab.
+</li>
+<li><code>DR-TXN-001A</code> erkennt nicht jede Form einer SELECT-Schleife und kann daher ein COMMIT in einer solchen Schleife übersehen.
+</li>
+<li><code>DR-SUP-001</code> kann eine Unterdrückung als neu und damit als FAIL melden, obwohl es sie schon vorher gab, wenn ihre Anweisung in derselben Änderung umgeschrieben wurde.
+</li>
+<li>Zwei Codeblöcke mit demselben Namen in einer Datei, zum Beispiel Methoden zweier lokaler Klassen, können mit der alten Fassung des jeweils anderen verglichen werden. Ein falsches FAIL ist möglich.
+</li>
+<li><code>DR-OBJ-002</code> meldet neue Objekte. Eine neue Methode in einer vorhandenen Klasse wird nicht als neuer Code gemeldet.
+</li>
+<li>Eine Quelltextdatei in UTF-16 wird nicht als Code gelesen. Mit Byte-Order-Mark ist das Objekt REVIEW. Ohne Byte-Order-Mark kann das Objekt, wenn beide Stände dieses Encoding verwenden, PASS sein, obwohl Anweisungen entfernt wurden.
+</li>
+</ul>
+<p><strong>Eingaben und Läufe.</strong></p>
+<ul class="points">
+<li>Es gelten die Grenzen aus <a href="#sec-9-eingaben-und-grenzen">Abschnitt 9</a>. Ein Lauf, den die Plattform wegen Zeit oder Speicher beendet, gilt nicht als abgenommen, und einige ungewöhnliche Eingaben überschreiten die Grenzen tatsächlich, zum Beispiel eine einzelne, extrem lange Anweisung.
+</li>
+<li>Ein Ergebnis, das zu groß wäre, um es wieder zu lesen, lässt den Lauf mit <span class="ui">„Das Ergebnis ist zu groß zum Speichern.“</span> fehlschlagen.
+</li>
+</ul>
+<p><strong>Das Gate.</strong></p>
+<ul class="points">
+<li>Ein Demolauf kann das Gate freigeben, ebenso ein Lauf auf zwei identischen Archiven. Das Protokoll und die Eigenschaft <code>aiGate</code> kennzeichnen beides. Schalten Sie <span class="ui">„Demoläufe erlauben“</span> in Projekten mit echten Änderungen aus.
+</li>
+<li>Entscheidungen werden nur aus einem einzigen vorherigen abgeschlossenen Lauf übernommen, gestützt auf identische Dateien und Befunde, ohne dass eine Person das Objekt noch einmal ansieht.
+</li>
+<li>Die Workflow-Regel beruht auf einem Preview-Modul von Atlassian (<a href="#sec-5-panel-einstellungen-workflow-regel-protokoll-agent-und-tools">Abschnitt 5</a>). Ihre Meldungen gibt es nur auf Englisch. Ein Vorgang, den die App nicht sehen darf, sperrt jeden Übergang, der die Regel hat.
+</li>
+<li>Die Eigenschaft <code>aiGate</code> ist eine Kopie. <code>aiGateStatus</code> allein sagt nicht, ob ein Übergang erlaubt ist, und eine Person mit Bearbeitungsberechtigung für einen Vorgang kann dessen Eigenschaften ändern.
+</li>
+<li>Nach einem Upgrade der App sperrt die Workflow-Regel jeden Übergang, den sie schützt, und der Agent kann keine Ergebnisse lesen, bis das Panel einmal geöffnet wurde oder bis zu eine Stunde vergangen ist.
+</li>
+</ul>
+<p><strong>Protokoll, Agent und Tools.</strong></p>
+<ul class="points">
+<li>Das Abnahmeprotokoll ist eine Momentaufnahme. Nur eine Datei, die die App angehängt hat, ist ein Protokoll. Sein letzter Teil zitiert die Archive und ist nicht vertrauenswürdiger Text: Rohes HTML darin wird in einem Betrachter angezeigt, der HTML rendert.
+</li>
+<li>Die Protokollseite in Confluence (per Link installierte Edition): In einem Confluence-Bereich mit eingeschränktem Zugriff braucht die App die Berechtigung, Seiten hinzuzufügen. Ein Protokoll, das für eine Seite zu groß ist, wird gekürzt geschrieben. Confluence benachrichtigt die Personen, die die Seite erwähnt.
+</li>
+<li>Wer allein testet, muss <span class="ui">„Unabhängige Freigabe“</span> ausschalten.
+</li>
+<li>Der Rovo-Agent braucht die Zustimmung jeder Person, und seine Formulierungen unterscheiden sich von Antwort zu Antwort.
+</li>
+<li>Auch die Tools für MCP-Clients beruhen auf einem Preview-Modul. <code>check-object</code> prüft eine Datei, kann kein neues Objekt prüfen und nimmt keine Funktionsgruppen an.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-11-was-gespeichert-wird" aria-labelledby="11-was-gespeichert-wird">
+<h2 id="11-was-gespeichert-wird">11. Was gespeichert wird</h2>
+<p>Die <a href="/drift-gate/de/datenschutz/">Datenschutzerklärung</a> ist die maßgebliche Liste dessen, was die App speichert, wo es bleibt und wer es sehen kann. In Kürze:</p>
+<p><strong>In der eigenen Datenbank der App</strong> (Forge SQL auf der Plattform von Atlassian, innerhalb der Installation der Site):</p>
+<ul class="points">
+<li>Befunde mit Code-Auszügen: ganze Anweisungen und, bei einer Regel (<code>DR-HYG-002</code>), ein vollständiges Testklassen-Include. Je Objekt sein Typ, sein Name, sein Urteil und die Hashwerte seiner Dateien und Befunde.
+</li>
+<li>Angaben zum Lauf: der Vorgang, wer den Lauf gestartet hat und wann, der Name der Welle, der angegebene Erzeuger, die Namen, Anhang-IDs und SHA-256-Hashwerte beider Archive, die Urteile, die Versionen und der Fehlertext eines fehlgeschlagenen Laufs.
+</li>
+<li>Entscheidungen: Konto-ID, Freigabe oder Ablehnung, Zeit, Kommentar, das Kennzeichen der Selbstfreigabe und, bei einer übernommenen Entscheidung, ihr ursprünglicher Lauf.
+</li>
+<li>Die Einstellungen des Projekts. Für das Protokoll eines Laufs die ID der zuletzt angehängten Datei und, mit Confluence, die ID und der Link der Seite. Je Protokoll seine Version, seine Zeit und seine Digests.
+</li>
+</ul>
+<p>Die App speichert die Archive nicht. <code>check-object</code> speichert nichts.</p>
+<p><strong>Am Vorgang:</strong> die Eigenschaft <code>aiGate</code>, das Markdown-Protokoll und, mit Confluence, ein Link zur Protokollseite.</p>
+<p><strong>In Confluence (per Link installierte Edition):</strong> eine Seite je Lauf im gewählten Confluence-Bereich.</p>
+<p><strong>Wer es sehen kann.</strong> Personen, die den Vorgang sehen können, sehen sein Panel mit den Code-Auszügen und die angehängten Protokolle. Jeder, der den Confluence-Bereich lesen darf, kann die Protokollseite und ihre Code-Auszüge lesen; wer ihn bearbeiten darf, kann sie ändern. Der Herausgeber kann weder die Site noch die gespeicherten Daten sehen.</p>
+<p><strong>Was Atlassian verlässt.</strong> Während des Audits verlässt nichts Atlassian: Die App deklariert keinen Netzwerkzugriff nach außen und ruft kein KI-Modell auf. Außerhalb des Audits gelangen zwei Dinge zu anderen. Hat ein Administrator die Tools für MCP-Clients eingeschaltet, gehen deren Antworten an den externen Client, der sie anfordert: Gate-Status, Urteile, Regel-IDs, Objekt- und Dateinamen, Zeilenbereiche, Entscheidungen mit ihrem Zeitpunkt und der Konto-ID der Person, die entschieden hat; <code>check-object</code> gibt zusätzlich Auszüge aus den beiden Quelltexten zurück, die der Aufrufer angegeben hat. Und Atlassian zeigt dem Herausgeber technische Logs und Metriken, sofern ein Site-Administrator das nicht ausschaltet. Die sechs Vorgangs- und Regel-Tools und mit ihnen die Antworten des Agenten enthalten keinen Quelltext und keine Kommentare zu Entscheidungen.</p>
+<p><strong>Bei der Deinstallation.</strong> Wenn Sie die App deinstallieren, markiert Atlassian die gespeicherten Daten der App als gelöscht und löscht sie nach seiner Aufbewahrungsfrist, derzeit 28 Tage, endgültig. Eine Neuinstallation beginnt eine neue Installation ohne die alten Daten; um Daten wiederherzustellen, wenden Sie sich innerhalb von 21 Tagen nach der Deinstallation an Atlassian. An Vorgänge angehängte Protokolle und Protokollseiten in Confluence sind Inhalte Ihrer Site und bleiben, bis Sie sie löschen. Jira speichert die Eigenschaft <code>aiGate</code> am Vorgang; ob sie nach der Deinstallation bleibt, hat der Herausgeber nicht getestet.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-12-sprachen" aria-labelledby="12-sprachen">
+<h2 id="12-sprachen">12. Sprachen</h2>
+<p>Das Panel und die Einstellungsseite folgen der Jira-Sprache der Person: Deutsch bei einer deutschen Spracheinstellung, sonst Englisch. Beide Sprachen haben einen Text für jeden der 275 Oberflächentexte. Die Urteilswörter PASS, REVIEW und FAIL sind in beiden gleich.</p>
+<p>Ebenfalls auf Englisch und Deutsch: Titel und Erklärungen der Regeln, Befundtexte, das Abnahmeprotokoll (in der Sprache der Person, die es anfordert), die Antworten der Tools, die Antworten des Agenten (in der Sprache der Frage) und die Beschreibung der Workflow-Regel im Regeldialog von Jira.</p>
+<p>Nur auf Englisch:</p>
+<ul class="points">
+<li>Name und Meldungen der Workflow-Regel. Jira übergibt der Regel die Sprache der Person nicht.
+</li>
+<li>Name, Beschreibung und Gesprächseinstiege des Agenten sowie Namen und Beschreibungen der Tools.
+</li>
+<li>Der Titel der Protokollseite in Confluence.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+    <p class="sheet-foot doc-mark">SAP und ABAP sind Marken oder eingetragene Marken der SAP SE. Andere Produktnamen sind Marken ihrer jeweiligen Inhaber. Drift Gate ist eine unabhängige App.</p>
+  </article>
+
+  <aside class="read-aside">
+    <div class="doc-rail">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Inhalt</h2>
+      <ol id="tocList">
+          <li><a href="#sec-1-zweck-zielgruppe-und-was-die-app-nicht-ist">Zweck, Zielgruppe und was die App nicht ist</a></li>
+          <li><a href="#sec-2-rollen">Rollen</a></li>
+          <li><a href="#sec-3-berechtigungen">Berechtigungen</a></li>
+          <li><a href="#sec-4-konzepte-und-begriffe">Konzepte und Begriffe</a></li>
+          <li><a href="#sec-5-panel-einstellungen-workflow-regel-protokoll-agent-und-tools">Panel, Einstellungen, Workflow-Regel, Protokoll, Agent und Tools</a></li>
+          <li><a href="#sec-6-typische-aufgaben-schritt-fuer-schritt">Typische Aufgaben, Schritt für Schritt</a></li>
+          <li><a href="#sec-7-der-regelkatalog">Der Regelkatalog</a></li>
+          <li><a href="#sec-8-die-demodaten">Die Demodaten</a></li>
+          <li><a href="#sec-9-eingaben-und-grenzen">Eingaben und Grenzen</a></li>
+          <li><a href="#sec-10-bekannte-grenzen">Bekannte Grenzen</a></li>
+          <li><a href="#sec-11-was-gespeichert-wird">Was gespeichert wird</a></li>
+          <li><a href="#sec-12-sprachen">Sprachen</a></li>
+      </ol>
+    </nav>
+    <section class="doc-more" aria-labelledby="more-title">
+      <h2 class="toc-title" id="more-title">Drift Gate für ABAP</h2>
+<ul class="plates">
+<li><a href="/drift-gate/de/"><span>Anleitung</span><strong>Seite</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/de/technische-spezifikation/"><span>Technische Spezifikation</span><strong>Seite</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </section>
+    </div>
+  </aside>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

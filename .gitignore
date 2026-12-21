@@ -22,6 +22,10 @@ legal/datenschutz.html
 # Generated case-study pages (build-html.js outputs, same as de/en/legal above)
 case-study/index.html
 case-study/en/index.html
+# Generated Drift Gate pages (build-html.js outputs of drift-gate/**/index.template.html)
+drift-gate/**/index.html
+# Review captures of built pages (they show the name and contact details the build fills in)
+.impeccable/review/
 # Local working dirs and duplicate staging assets (app uses its own tracked copy
 # under app/webapp/assets/toolkit/)
 .claude/worktrees/

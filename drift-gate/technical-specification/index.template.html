@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical specification — Drift Gate for ABAP</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="How Drift Gate for ABAP is built: Forge modules, the audit engine, the data model, security and measured limits.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/drift-gate/technical-specification/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/drift-gate/de/technische-spezifikation/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/drift-gate/technical-specification/">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content" class="read doc doc-noplate doc-ref">
+  <header class="read-head">
+    <h1>Drift Gate for ABAP: <span class="h1-line">Technical specification</span></h1>
+    <p class="lead">This page describes how the Atlassian Forge app <span class="ui">“Drift Gate for ABAP”</span> is built, for developers and security reviewers. It describes app version 2.1.0 (engine 0.2.0, rule catalogue 2026-12-09.1), as of 21 December 2026. What the app does for its users is on the <a href="/drift-gate/functional-specification/">functional specification</a>; how to install and try it is in the <a href="/drift-gate/">setup guide</a>.</p>
+    <div class="actions" data-bar-anchor>
+      <a class="btn btn-plate" href="/drift-gate/">Setup guide<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-line" href="/drift-gate/functional-specification/">Functional specification</a>
+    </div>
+  </header>
+
+  <article class="sheet read-sheet doc-sheet">
+    <details class="doc-contents" id="doc-contents">
+      <summary><span>Contents</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+      <ol>
+          <li><a href="#sec-1-system-context">System context</a></li>
+          <li><a href="#sec-2-repository-layout">Repository layout</a></li>
+          <li><a href="#sec-3-the-manifest">The manifest</a></li>
+          <li><a href="#sec-4-the-engine">The engine</a></li>
+          <li><a href="#sec-5-parity-with-the-python-reference">Parity with the Python reference</a></li>
+          <li><a href="#sec-6-runs-decisions-the-gate-and-the-record">Runs, decisions, the gate and the record</a></li>
+          <li><a href="#sec-7-data-model">Data model</a></li>
+          <li><a href="#sec-8-the-user-interface">The user interface</a></li>
+          <li><a href="#sec-9-the-workflow-rule">The workflow rule</a></li>
+          <li><a href="#sec-10-the-rovo-agent-and-the-mcp-tools">The Rovo agent and the MCP tools</a></li>
+          <li><a href="#sec-11-security-and-privacy">Security and privacy</a></li>
+          <li><a href="#sec-12-limits-and-measurements">Limits and measurements</a></li>
+          <li><a href="#sec-13-build-test-and-release">Build, test and release</a></li>
+          <li><a href="#sec-14-known-limits">Known limits</a></li>
+      </ol>
+    </details>
+    <div class="doc-intro">
+<p>Drift Gate comes in two editions. The free edition in the Atlassian Marketplace works with Jira alone and declares two permissions. The edition installed by link also works with Confluence and declares six. This page marks what applies to one edition only. Both editions are built from the same code; only the manifest differs (<a href="#sec-3-the-manifest">section 3</a>).</p>
+<p>The source repository is private. File paths on this page are relative to it and serve as orientation. The page says work item where Atlassian's identifiers (module names, REST paths, permissions) and the app's own column names still say issue.</p>
+
+    </div>
+<section class="chapter" id="sec-1-system-context" aria-labelledby="1-system-context">
+<h2 id="1-system-context">1. System context</h2>
+<p>The app compares two exports of one ABAP package, attached to a Jira work item as the state before and the state after a change. The exports are ZIP files written by abapGit, the open-source git client for ABAP. The app gives every object the verdict PASS, REVIEW or FAIL, records human decisions on REVIEW objects, and lets a workflow rule block a transition until the gate is cleared. The audit is a deterministic heuristic audit with REVIEW escalation, not a proof of correctness. The objects of one archive pair, audited together, are called a wave.</p>
+<p>What runs where:</p>
+<ul class="points">
+<li><strong>Forge runtime</strong> (<code>nodejs24.x</code>): all backend code. It holds the resolver behind the work item panel and the settings page, the function behind the workflow rule (<code>gate-validator</code>), the action functions, the job consumer (<code>run-consumer</code>), the use cases with the domain rules, and the engine, which is bundled in.
+</li>
+<li><strong>Forge services beside the runtime</strong>: Forge SQL holds all app data. A Forge job queue (async events) carries run and record jobs from the use cases to the consumer.
+</li>
+<li><strong>Jira</strong> (required): the work item panel, the project settings page, the workflow rule and the indexed work item property <code>aiGate</code>. The backend calls Jira REST v3 for attachments, the <code>aiGate</code> property and the record file; a person's permissions are also read from Jira, as that person (<a href="#sec-11-security-and-privacy">section 11</a>).
+</li>
+<li><strong>Confluence</strong> (edition installed by link; optional through <code>app.compatibility</code>): the record page, written as the app; the list of Confluence spaces and the page search, read as the user.
+</li>
+<li><strong>Rovo</strong>: one agent that calls six read-only action functions.
+</li>
+<li><strong>External MCP clients</strong>, outside Atlassian: they reach the same six action functions and a seventh, <code>check-object</code>, through Atlassian's MCP endpoint at <span class="name"><code class="long path">https://<wbr>mcp.<wbr>atlassian.<wbr>com/<wbr>forge/<wbr>&lt;app id&gt;</code>.</span> The tools are off until an admin turns them on. The app id is <span class="name"><code class="long">27292065-3eeb-4fe6-b8ef-c22818f9ccb4</code></span> for the edition installed by link and <span class="name"><code class="long">23d2d8b1-3965-49df-8c66-a4a6331163a3</code></span> for the Marketplace edition.
+</li>
+</ul>
+<figure class="doc-figure">
+<div class="doc-figure-scroll">
+<svg class="fig-wide" viewBox="0 0 980 470" role="img" aria-labelledby="ctx-title ctx-desc">
+<title id="ctx-title">How a request passes through the app</title>
+<desc id="ctx-desc">An external MCP client, outside Atlassian, calls Atlassian's MCP endpoint. On Atlassian, the issue panel and settings page call the resolver, the Jira workflow validator calls the gate-validator, and the Rovo agent and the MCP endpoint call the action functions. Inside the Forge runtime these three lead to the use cases and domain, which use the engine. The use cases put jobs into the job queue, which the run-consumer takes back to the use cases. The use cases store data in Forge SQL and write to Jira (attachments, the aiGate property, the record file) and to Confluence (record page, search).</desc>
+<defs><marker id="ctx-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-frame" x="372" y="14" width="410" height="442" rx="4"/>
+<text class="fig-frame-label" x="386" y="34">Forge runtime</text>
+<text class="fig-frame-label" x="820" y="34">Forge services</text>
+<g class="fig-line" marker-end="url(#ctx-arrow)">
+<path d="M150 400H180"/><path d="M340 72H388"/><path d="M340 152H388"/><path d="M340 278H388"/><path d="M340 400H388"/>
+<path d="M538 72C568 72 560 180 590 180"/><path d="M538 152C566 152 562 206 590 206"/><path d="M538 339C572 339 558 240 590 240"/>
+<path d="M766 170C796 170 790 84 820 84"/><path d="M820 60H766"/><path d="M678 96V150"/>
+<path d="M766 196C794 196 792 154 820 154"/><path d="M766 244H820"/><path d="M766 262C796 262 790 344 820 344"/>
+<path d="M678 272V340"/>
+</g>
+<g class="fig-ext"><rect x="10" y="372" width="140" height="56" rx="3"/></g>
+<g class="fig-out">
+<rect x="180" y="44" width="160" height="56" rx="3"/><rect x="180" y="124" width="160" height="56" rx="3"/>
+<rect x="180" y="250" width="160" height="56" rx="3"/><rect x="180" y="372" width="160" height="56" rx="3"/>
+<rect x="820" y="44" width="150" height="52" rx="3"/><rect x="820" y="128" width="150" height="52" rx="3"/>
+<rect x="820" y="212" width="150" height="72" rx="3"/><rect x="820" y="316" width="150" height="56" rx="3"/>
+</g>
+<g class="fig-out-text">
+<text x="80" y="396">External</text><text x="80" y="414">MCP client</text>
+<text x="260" y="68">Work item panel,</text><text x="260" y="86">settings page</text>
+<text x="260" y="148">Workflow rule</text><text x="260" y="166">in Jira</text>
+<text x="260" y="283">Rovo agent</text>
+<text x="260" y="396">Atlassian MCP</text><text x="260" y="414">endpoint</text>
+<text x="895" y="75">job queue</text><text x="895" y="159">Forge SQL</text>
+<text x="895" y="236">Jira: attachments,</text><text x="895" y="254">aiGate property,</text><text x="895" y="272">record file</text>
+<text x="895" y="340">Confluence:</text><text x="895" y="358">record page, search</text>
+</g>
+<g class="fig-plate">
+<rect x="388" y="44" width="150" height="56" rx="3"/><rect x="388" y="124" width="150" height="56" rx="3"/>
+<rect x="388" y="250" width="150" height="178" rx="3"/>
+<rect x="590" y="44" width="176" height="52" rx="3"/><rect x="590" y="150" width="176" height="122" rx="3"/>
+<rect x="630" y="340" width="96" height="56" rx="3"/>
+</g>
+<g class="fig-plate-text">
+<text x="463" y="77">resolver</text><text x="463" y="157">gate-validator</text>
+<text x="463" y="334">action</text><text x="463" y="352">functions</text>
+<text x="678" y="75">run-consumer</text>
+<text x="678" y="207">Use cases</text><text x="678" y="225">and domain</text>
+<text x="678" y="373">Engine</text>
+</g>
+</svg>
+<svg class="fig-narrow" viewBox="0 0 366 724" role="img" aria-labelledby="ctxn-title ctxn-desc">
+<title id="ctxn-title">How a request passes through the app</title>
+<desc id="ctxn-desc">An external MCP client, outside Atlassian, calls Atlassian's MCP endpoint. On Atlassian, the issue panel and settings page call the resolver, the Jira workflow validator calls the gate-validator, and the Rovo agent and the MCP endpoint call the action functions. Inside the Forge runtime these three lead to the use cases and domain, which use the engine. The use cases put jobs into the job queue, which the run-consumer takes back to the use cases. The use cases store data in Forge SQL and write to Jira (attachments, the aiGate property, the record file) and to Confluence (record page, search).</desc>
+<defs><marker id="ctxn-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-frame" x="4" y="200" width="358" height="352" rx="4"/>
+<text class="fig-frame-label" x="24" y="220">Forge runtime</text>
+<g class="fig-line" marker-end="url(#ctxn-arrow)">
+<path d="M20 34H10V254H20"/><path d="M346 34H356V254H346"/><path d="M160 124V230"/><path d="M268 124V136"/><path d="M300 180V230"/>
+<path d="M34 278V404"/><path d="M87 350V404"/><path d="M183 278V404"/><path d="M295 278V404"/>
+<path d="M195 460V488"/>
+<path d="M60 460V580"/><path d="M20 602H10V328H52"/><path d="M300 460V580"/>
+<path d="M140 460V652"/><path d="M240 460V652"/>
+</g>
+<g class="fig-ext"><rect x="190" y="72" width="156" height="52" rx="3"/></g>
+<g class="fig-out">
+<rect x="20" y="8" width="156" height="52" rx="3"/><rect x="190" y="8" width="156" height="52" rx="3"/>
+<rect x="20" y="72" width="156" height="52" rx="3"/><rect x="190" y="136" width="156" height="44" rx="3"/>
+<rect x="20" y="580" width="106" height="44" rx="3"/><rect x="254" y="580" width="92" height="44" rx="3"/>
+<rect x="20" y="652" width="156" height="64" rx="3"/><rect x="190" y="652" width="156" height="64" rx="3"/>
+</g>
+<g class="fig-out-text">
+<text x="98" y="30">Work item panel,</text><text x="98" y="47">settings page</text>
+<text x="268" y="39">Rovo agent</text>
+<text x="98" y="94">Workflow rule</text><text x="98" y="111">in Jira</text>
+<text x="268" y="94">External</text><text x="268" y="111">MCP client</text>
+<text x="268" y="155">Atlassian MCP</text><text x="268" y="172">endpoint</text>
+<text x="73" y="607">job queue</text><text x="300" y="607">Forge SQL</text>
+<text x="98" y="672">Jira: attachments,</text><text x="98" y="689">aiGate property,</text><text x="98" y="706">record file</text>
+<text x="268" y="680">Confluence:</text><text x="268" y="697">record page, search</text>
+</g>
+<g class="fig-plate">
+<rect x="20" y="230" width="102" height="48" rx="3"/><rect x="132" y="230" width="102" height="48" rx="3"/><rect x="244" y="230" width="102" height="48" rx="3"/>
+<rect x="52" y="306" width="70" height="44" rx="3"/>
+<rect x="20" y="404" width="326" height="56" rx="3"/>
+<rect x="163" y="488" width="64" height="44" rx="3"/>
+</g>
+<g class="fig-plate-text">
+<text x="71" y="259">resolver</text><text x="183" y="250">gate-</text><text x="183" y="267">validator</text>
+<text x="295" y="250">action</text><text x="295" y="267">functions</text>
+<text x="87" y="325">run-</text><text x="87" y="342">consumer</text>
+<text x="183" y="437">Use cases and domain</text>
+<text x="195" y="515">Engine</text>
+</g>
+</svg>
+</div>
+<figcaption>What calls the app, what runs in the Forge runtime (dark), and where the results go. The dashed box is outside Atlassian.</figcaption>
+</figure>
+<p>The diagram leaves out two side paths: the schema migrations, which a trigger and an hourly schedule start through a queue of their own (<a href="#sec-7-data-model">section 7</a>), and the developer checks (<a href="#sec-8-the-user-interface">section 8</a>).</p>
+<p>Constraints the app keeps:</p>
+<ul class="points">
+<li><strong>No outbound network access.</strong> The manifest has no <code>remotes</code>, <code>providers</code> or <span class="name"><code class="long">permissions.<wbr>external</code>;</span> <span class="name"><code class="long path">test/<wbr>app/<wbr>manifest.<wbr>test.<wbr>ts</code></span> pins that and the scope list. On that basis the Forge CLI reports the app as eligible for Atlassian's <span class="ui">“Runs on Atlassian”</span> programme, and Atlassian marked the production versions 2.0.0 and 2.1.0 of the edition installed by link so on 20 December 2026. That states a technical property; it is not a review or endorsement by Atlassian. Inbound, Atlassian's MCP endpoint can call the tools once an admin has turned them on, and their answers then go to that external client (<a href="#sec-11-security-and-privacy">section 11</a>).
+</li>
+<li><strong>No language model call.</strong> The engine is rule-based, and the app calls no language model. The agent is Atlassian's Rovo and gets no source code from the app's actions.
+</li>
+<li><strong>A pure engine.</strong> Nothing under <code>src/engine</code> imports Forge or touches the network or the file system.
+</li>
+<li><strong>Two Preview modules.</strong> <span class="name"><code class="long">jira:<wbr>workflowValidator</code></span> and <code>rovo:mcp</code> are Preview modules in Atlassian's documentation, as read on 21 December 2026. Atlassian treats a Preview module as stable, but it is still being developed and can be changed or withdrawn on shorter notice than a finished one.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-2-repository-layout" aria-labelledby="2-repository-layout">
+<h2 id="2-repository-layout">2. Repository layout</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Path</th><th scope="col" role="columnheader">Content</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>src/engine</code></span></td><td role="cell" data-label="Content"><span>The audit engine, a TypeScript port of a Python reference (<a href="#sec-5-parity-with-the-python-reference">section 5</a>): <code>parsers/</code>, <code>lang/</code>, <code>engines/</code> (with <code>detectors/</code>), <code>formatter/</code>, <code>rules/</code> (wrappers and generated JSON), <code>models/</code>, <code>util/</code>; public surface in <code>index.ts</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>src/app</code></span></td><td role="cell" data-label="Content"><span><code>ports.ts</code>, <code>domain/</code> (pure rules), <code>usecases/</code>, <code>adapters/</code>, <code>forge/</code> (handlers, wiring, migrations, developer checks), <code>demo/</code> (bundled demo archives), <code>testing/</code> (in-memory store, fakes, store contract)</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>src/frontend</code></span></td><td role="cell" data-label="Content"><span>UI Kit code of the panel and the settings page, <code>shared/i18n.ts</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>src/index.ts</code></span></td><td role="cell" data-label="Content"><span>Re-exports every handler the manifest names</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>locales/</code></span></td><td role="cell" data-label="Content"><span><code>en-US.json</code>, <code>de-DE.json</code>, 275 keys each</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>resources/agent</code></span></td><td role="cell" data-label="Content"><span>The agent prompt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>golden/</code></span></td><td role="cell" data-label="Content"><span>The recorded corpus: <code>MANIFEST.json</code>, 36 files under <code>calls/</code>, 2,116 blobs</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>tools/</code></span></td><td role="cell" data-label="Content"><span><code>golden/</code> (recording scripts, <code>demo_fixed/</code>), <code>differential/</code> (scripts of the differential runs against the reference), <code>build-demo.mjs</code>, <code>cost-local.cjs</code>, <code>write-pairs.cjs</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>test/</code></span></td><td role="cell" data-label="Content"><span><code>engine/</code> (26 test files), <code>app/</code> (31), <code>docs/</code> (2), helpers</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>docs/</code></span></td><td role="cell" data-label="Content"><span>The setup guide, the legal texts, the sample archives and a skill file for coding agents</span></td></tr>
+</tbody></table></div>
+<p>Layering rules, the first three pinned by tests:</p>
+<ul class="points">
+<li>Nothing under <code>src/engine</code> imports <code>@forge/*</code> or a network or file module, or calls <code>fetch</code>; the one Node built-in is <code>node:crypto</code> in <code>util/sha256.ts</code> <span class="name">(<code class="long path">test/<wbr>engine/<wbr>scaffold.<wbr>test.<wbr>ts</code>).</span> Its only third-party package is <code>saxes</code>.
+</li>
+<li>Under <code>src/app</code>, only <code>adapters/</code> and <code>forge/</code> import Forge, and nothing else imports those two <span class="name">(<code class="long path">test/<wbr>app/<wbr>layering.<wbr>test.<wbr>ts</code>).</span> Use cases see the outside through <code>Deps</code> in <code>ports.ts</code>.
+</li>
+<li>The frontend imports only types from <code>src/app</code> and <code>src/engine</code> <span class="name">(<code class="long path">test/<wbr>app/<wbr>i18n.<wbr>test.<wbr>ts</code>).</span>
+</li>
+<li>The repository is CommonJS-format TypeScript with extensionless imports (a Forge bundler requirement). <code>src</code>, <code>test</code> and <code>tools</code> are ASCII-only except <span class="name"><code class="long path">tools/<wbr>golden/<wbr>demo_<wbr>fixed/</code>;</span> a check on bytes guards that (<a href="#sec-13-build-test-and-release">section 13</a>).
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-3-the-manifest" aria-labelledby="3-the-manifest">
+<h2 id="3-the-manifest">3. The manifest</h2>
+<p><code>manifest.yml</code> declares the app id (<a href="#sec-1-system-context">section 1</a>), the runtime <code>nodejs24.x</code> and Rovo metadata (<code>tag: drift</code>). The manifest of the edition installed by link also declares <code>compatibility</code> (Jira required, Confluence optional); the Marketplace edition's manifest has no such entry.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Module type</th><th scope="col" role="columnheader">Key</th><th scope="col" role="columnheader" class="wrap">Handler or resource</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><code>jira:issuePanel</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>drift-gate-panel</code></span></td><td role="cell" data-label="Handler or resource" class="wide"><span>The work item panel: resource <code>panel</code>, resolver function <code>resolver</code>, <code>render: native</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><span class="name"><code class="long">jira:<wbr>projectSettingsPage</code></span></span></td><td role="cell" data-label="Key" class="wide"><span><code>drift-gate-settings</code></span></td><td role="cell" data-label="Handler or resource" class="wide"><span>Resource <code>settings</code>, resolver function <code>resolver</code>, <code>render: native</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><span class="name"><code class="long">jira:<wbr>workflowValidator</code></span></span></td><td role="cell" data-label="Key" class="wide"><span><span class="name"><code class="long">drift-gate-validator</code></span></span></td><td role="cell" data-label="Handler or resource" class="wide"><span>The workflow rule: function <code>gate-validator</code>; <code>projectTypes</code> company-managed and team-managed</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><code>jira:entityProperty</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>ai-gate-index</code></span></td><td role="cell" data-label="Handler or resource" class="wide"><span>Indexes the work item property <code>aiGate</code> (<a href="#sec-7-data-model">section 7</a>)</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><code>rovo:agent</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>drift-gate-agent</code></span></td><td role="cell" data-label="Handler or resource" class="wide"><span>Prompt <span class="name"><code class="long path">resource:<wbr>agent-assets;prompts/<wbr>agent-prompt.<wbr>txt</code>;</span> actions <code>gate-status</code>, <code>object-findings</code>, <code>open-reviews</code>, <code>explain-rule</code>, <code>object-history</code>, <code>list-rules</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><code>rovo:mcp</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>drift-gate-mcp</code></span></td><td role="cell" data-label="Handler or resource" class="wide"><span>The same six plus <code>check-object</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><code>action</code> (7)</span></td><td role="cell" data-label="Key" class="wide"><span>The seven names above</span></td><td role="cell" data-label="Handler or resource" class="wide"><span><code>actionVerb: GET</code>, each with its own function <code>act-&lt;name&gt;</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><code>sql</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>main</code></span></td><td role="cell" data-label="Handler or resource" class="wide"><span>Engine <code>mysql</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><code>consumer</code></span></td><td role="cell" data-label="Key" class="wide"><span><span class="name"><code class="long">drift-gate-jobs-consumer</code></span></span></td><td role="cell" data-label="Handler or resource" class="wide"><span>Queue <code>drift-gate-jobs</code>, function <code>run-consumer</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><code>consumer</code></span></td><td role="cell" data-label="Key" class="wide"><span><span class="name"><code class="long">schema-migration-consumer</code></span></span></td><td role="cell" data-label="Handler or resource" class="wide"><span>Queue <span class="name"><code class="long">schema-migration-queue</code>,</span> function <code>migrate-run</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><code>consumer</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>dev-check-consumer</code></span></td><td role="cell" data-label="Handler or resource" class="wide"><span>Queue <span class="name"><code class="long">drift-gate-dev-checks</code>,</span> function <code>dev-check</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><code>trigger</code></span></td><td role="cell" data-label="Key" class="wide"><span><span class="name"><code class="long">app-installed-trigger</code></span></span></td><td role="cell" data-label="Handler or resource" class="wide"><span><code>migrate-enqueue</code> on <span class="name"><code class="long">avi:<wbr>forge:<wbr>installed:<wbr>app</code>,</span> <span class="name"><code class="long">avi:<wbr>forge:<wbr>upgraded:<wbr>app</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Module type" class="head"><span><code>scheduledTrigger</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>migration-retry</code></span></td><td role="cell" data-label="Handler or resource" class="wide"><span><code>migrate-enqueue</code>, <code>interval: hour</code></span></td></tr>
+</tbody></table></div>
+<p>Every handler is exported by <code>src/index.ts</code>:</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Function</th><th scope="col" role="columnheader">Handler</th><th scope="col" role="columnheader" class="wrap">Declared limits</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Function" class="head"><span><code>resolver</code></span></td><td role="cell" data-label="Handler" class="wide"><span><code>index.handler</code></span></td><td role="cell" data-label="Declared limits"><span>None</span></td></tr>
+<tr role="row"><td role="cell" data-label="Function" class="head"><span><code>gate-validator</code></span></td><td role="cell" data-label="Handler" class="wide"><span><code>index.validate</code></span></td><td role="cell" data-label="Declared limits"><span>None</span></td></tr>
+<tr role="row"><td role="cell" data-label="Function" class="head"><span><code>run-consumer</code></span></td><td role="cell" data-label="Handler" class="wide"><span><code>index.runJob</code></span></td><td role="cell" data-label="Declared limits"><span><code>timeoutSeconds: 900</code>, <code>memoryMB: 1024</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Function" class="head"><span><code>migrate-run</code></span></td><td role="cell" data-label="Handler" class="wide"><span><code>index.runMigration</code></span></td><td role="cell" data-label="Declared limits"><span><code>timeoutSeconds: 900</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Function" class="head"><span><code>migrate-enqueue</code></span></td><td role="cell" data-label="Handler" class="wide"><span><span class="name"><code class="long">index.<wbr>enqueueMigration</code></span></span></td><td role="cell" data-label="Declared limits"><span>None</span></td></tr>
+<tr role="row"><td role="cell" data-label="Function" class="head"><span><code>act-gate-status</code>, <code>act-object-findings</code>, <code>act-open-reviews</code>, <code>act-explain-rule</code>, <code>act-object-history</code>, <code>act-check-object</code>, <code>act-list-rules</code></span></td><td role="cell" data-label="Handler" class="wide"><span><span class="name"><code class="long">index.<wbr>actGateStatus</code>,</span> <code>actObjectFindings</code>, <code>actOpenReviews</code>, <code>actExplainRule</code>, <code>actObjectHistory</code>, <code>actCheckObject</code>, <code>actListRules</code></span></td><td role="cell" data-label="Declared limits"><span>None</span></td></tr>
+<tr role="row"><td role="cell" data-label="Function" class="head"><span><code>dev-check</code></span></td><td role="cell" data-label="Handler" class="wide"><span><code>index.runDevCheck</code></span></td><td role="cell" data-label="Declared limits"><span>None</span></td></tr>
+</tbody></table></div>
+<p>A function without declared limits runs with the platform's defaults; the code names 55 seconds and 512 MB for an action and for <code>dev-check</code> <span class="name">(<code class="long path">src/<wbr>app/<wbr>forge/<wbr>objectCost.<wbr>ts</code>).</span></p>
+<p>Resources: <code>panel</code> <span class="name">(<code class="long path">src/<wbr>frontend/<wbr>panel/<wbr>index.<wbr>tsx</code>),</span> <code>settings</code> <span class="name">(<code class="long path">src/<wbr>frontend/<wbr>settings/<wbr>index.<wbr>tsx</code>),</span> <code>agent-assets</code> (<code>resources/agent</code>). Translations: <code>en-US</code>, <code>de-DE</code>, fallback <code>en-US</code>.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Scope</th><th scope="col" role="columnheader">Edition</th><th scope="col" role="columnheader">Needed for</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Scope" class="head"><span><code>read:jira-work</code></span></td><td role="cell" data-label="Edition"><span>Both</span></td><td role="cell" data-label="Needed for"><span>Work items and attachments, <code>mypermissions</code>, the workflow rule's lookup by key, the access check as the user, JQL search</span></td></tr>
+<tr role="row"><td role="cell" data-label="Scope" class="head"><span><code>write:jira-work</code></span></td><td role="cell" data-label="Edition"><span>Both</span></td><td role="cell" data-label="Needed for"><span>The <code>aiGate</code> property, the record attachment and, in the edition installed by link, the remote link to the record page</span></td></tr>
+<tr role="row"><td role="cell" data-label="Scope" class="head"><span><span class="name"><code class="long">read:<wbr>space:<wbr>confluence</code></span></span></td><td role="cell" data-label="Edition"><span>Edition installed by link</span></td><td role="cell" data-label="Needed for"><span>Listing Confluence spaces, reading a Confluence space's permitted operations</span></td></tr>
+<tr role="row"><td role="cell" data-label="Scope" class="head"><span><span class="name"><code class="long">read:<wbr>page:<wbr>confluence</code></span></span></td><td role="cell" data-label="Edition"><span>Edition installed by link</span></td><td role="cell" data-label="Needed for"><span>Finding the record page by title, reading its version</span></td></tr>
+<tr role="row"><td role="cell" data-label="Scope" class="head"><span><span class="name"><code class="long">write:<wbr>page:<wbr>confluence</code></span></span></td><td role="cell" data-label="Edition"><span>Edition installed by link</span></td><td role="cell" data-label="Needed for"><span>Creating and updating the record page</span></td></tr>
+<tr role="row"><td role="cell" data-label="Scope" class="head"><span><code>search:confluence</code></span></td><td role="cell" data-label="Edition"><span>Edition installed by link</span></td><td role="cell" data-label="Needed for"><span>CQL page search</span></td></tr>
+</tbody></table></div>
+<p>The consent screen may also list <code>offline_access</code>, which the manifest does not declare.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-4-the-engine" aria-labelledby="4-the-engine">
+<h2 id="4-the-engine">4. The engine</h2>
+<h3 id="4-1-public-surface">4.1 Public surface</h3>
+<p><code>src/engine/index.ts</code> exports <code>runAudit</code>, <code>checkObjectPair</code>, <code>objectFileHashes</code>, <code>renderMarkdown</code>, <code>validateArchive</code>, <code>DEFAULT_LIMITS</code>, <code>defaultWaveConfig</code>, <code>DRIFT_RULES</code>, <code>RULES_BY_ID</code>, <code>DOC_REFERENCES</code>, <code>CATALOG_VERSION</code> (<code>2026-12-09.1</code>), <code>REPORT_TEXTS</code>, <code>ENGINE_VERSION</code> (<code>"0.2.0"</code>), <code>EngineInputError</code>, and types. Every call is synchronous.</p>
+<p><span class="name"><code class="long">runAudit(oldZip, newZip, config, limits?)</code></span> returns a <code>WaveAudit</code> (<code>models/audit.ts</code>): <code>objects</code> (<code>ObjectAudit</code> with <code>findings</code>, <code>format_drift</code>, <code>containers</code>, file lists), <code>stats</code>, <code>policy_result</code> and <code>footer</code> (input SHA-256 hashes, catalogue version, warnings; <code>timestamp_utc</code> stays empty for the caller).</p>
+<h3 id="4-2-from-the-archives-to-aligned-statements">4.2 From the archives to aligned statements</h3>
+<p><code>runAudit</code> first runs these six stages:</p>
+<ol class="steps">
+<li><strong>Configuration.</strong> <code>validateWaveConfig</code> (<code>models/request.ts</code>) mirrors the reference's validation of the five configuration fields; a bad value is <code>invalid_config</code>, before any archive is read.
+</li>
+<li><strong>Archive guard.</strong> <code>validateArchive</code> <span class="name">(<code class="long path">parsers/<wbr>archiveGuard.<wbr>ts</code>)</span> checks in this order: upload size (<code>upload_too_large</code>), a readable central directory (<code>invalid_zip</code>), member count (<code>too_many_members</code>), the sum of declared sizes <span class="name">(<code class="long">decompressed_<wbr>too_<wbr>large</code>),</span> every member readable (<code>invalid_zip</code>), no <code>&lt;!DOCTYPE</code> in a member named <code>*.xml</code> (<code>xml_doctype</code>). The archive reader reproduces CPython's <code>zipfile</code> and zlib without a library. Unlike the reference, it also refuses ZIP64, bzip2 and LZMA members, data longer or shorter than declared, a deflate stream that is invalid beyond the declared size, more compressed input than the archive is long (the work budget) and an XML file with a DOCTYPE; its three size limits are stricter than the reference's.
+</li>
+<li><strong>abapGit layout.</strong> <code>parseZip</code> <span class="name">(<code class="long path">parsers/<wbr>zipReader.<wbr>ts</code>)</span> strips one wrapper folder shared by all entries, reads <code>.abapgit.xml</code> for <code>STARTING_FOLDER</code> (default <code>/src/</code>), and excludes files outside that folder with a warning. <code>classifyFilename</code> <span class="name">(<code class="long path">parsers/<wbr>filenameLogic.<wbr>ts</code>)</span> maps a file name to object type, name and <code>FileRole</code>; audited types are <code>CLAS</code>, <code>INTF</code>, <code>PROG</code>, <code>FUGR</code>. Object files are decoded strictly as UTF-8. Output: a <code>ParsedSide</code> with <code>ObjectFamily</code> entries (files as <code>FileBlob</code>), unknown files and bilingual warnings.
+</li>
+<li><strong>Object pairing.</strong> <code>matchObjects</code> <span class="name">(<code class="long path">engines/<wbr>objectMatcher.<wbr>ts</code>)</span> labels each family <code>changed</code>, <code>unchanged</code> (byte-identical files), <code>new</code> or <code>deleted</code>. Unchanged objects are neither aligned nor checked.
+</li>
+<li><strong>Lexing.</strong> <code>lex</code> (<code>lang/lexer.ts</code>) is a character state machine that yields <code>Statement</code> objects: raw text, normalized tokens, lines, pragmas, <code>#EC</code> pseudo comments, and <code>opaque</code> for <span class="name"><code class="long">EXEC SQL ... ENDEXEC</code>.</span> <code>splitContainers</code> cuts them into <code>METHOD</code>, <code>FORM</code>, <code>FUNCTION</code>, <code>MODULE</code> and one <code>TOPLEVEL</code> container with <code>BlockSpan</code> entries.
+</li>
+<li><strong>Alignment.</strong> <code>alignObject</code> (<code>engines/align.ts</code>) pairs containers by file, kind and name, then by similarity (marked <code>renamed</code>); the rest is <code>added</code> or <code>removed</code>. Statements are then paired in three passes. Statements with identical normalized text pair as <code>exact</code>. Database statements pair by equal <code>dbKey</code> (kind, table set, target): <code>unique</code> when each side has one candidate, else <code>ambiguous</code>. All other statements pair by position: <code>unique</code> in a one-to-one replace block, else <code>ambiguous</code>. What is left is <code>unmatched</code>. For the rules that compare pairs, <code>failCapable</code> admits a FAIL only on an <code>exact</code> or <code>unique</code> pair in a <code>matched</code> container.
+</li>
+</ol>
+<h3 id="4-3-detectors">4.3 Detectors</h3>
+<p>Each module under <code>engines/detectors/</code> registers its detectors under the catalogue's <code>detector_key</code>. The pipeline calls them per rule in <code>DRIFT_RULES</code> order, with a <code>WaveContext</code> that holds one <code>MovedIndex</code> per side.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Module</th><th scope="col" role="columnheader">Key</th><th scope="col" role="columnheader">Rule</th><th scope="col" role="columnheader" class="wrap">Default severity</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>dbRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>db_order_by</code></span></td><td role="cell" data-label="Rule"><span><code>DR-DB-001</code> ORDER BY removed</span></td><td role="cell" data-label="Default severity"><span>fail</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>dbRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>db_where_conjunct</code></span></td><td role="cell" data-label="Rule"><span><code>DR-DB-002</code> WHERE conjunct removed</span></td><td role="cell" data-label="Default severity"><span>fail</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>dbRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>db_unpaired</code></span></td><td role="cell" data-label="Rule"><span><code>DR-DB-005</code> statement beyond pairing</span></td><td role="cell" data-label="Default severity"><span>review</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>signatureRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>sig_fugr</code></span></td><td role="cell" data-label="Rule"><span><code>DR-SIG-001</code> function module signature</span></td><td role="cell" data-label="Default severity"><span>fail</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>authLockRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>auth_count</code></span></td><td role="cell" data-label="Rule"><span><code>DR-AUTH-001</code> AUTHORITY-CHECK removed</span></td><td role="cell" data-label="Default severity"><span>fail</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>authLockRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>lock_count</code></span></td><td role="cell" data-label="Rule"><span><code>DR-LCK-001</code> lock call removed</span></td><td role="cell" data-label="Default severity"><span>review</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>txnRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><span class="name"><code class="long">txn_<wbr>commit_<wbr>in_<wbr>select</code></span></span></td><td role="cell" data-label="Rule"><span><code>DR-TXN-001A</code> COMMIT in SELECT loop</span></td><td role="cell" data-label="Default severity"><span>fail</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>suppressionRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>sup_new</code></span></td><td role="cell" data-label="Rule"><span><code>DR-SUP-001</code> new suppression</span></td><td role="cell" data-label="Default severity"><span>fail</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>hygieneRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>hyg_encoding</code></span></td><td role="cell" data-label="Rule"><span><code>DR-HYG-001</code> encoding deviation</span></td><td role="cell" data-label="Default severity"><span>info</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>hygieneRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>hyg_family</code></span></td><td role="cell" data-label="Rule"><span><code>DR-HYG-002</code> test classes shrunk</span></td><td role="cell" data-label="Default severity"><span>review</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>hygieneRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>str_renamed</code></span></td><td role="cell" data-label="Rule"><span><code>DR-STR-001</code> container renamed</span></td><td role="cell" data-label="Default severity"><span>review</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>hygieneRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>side_deleted</code></span></td><td role="cell" data-label="Rule"><span><code>DR-OBJ-001</code> object deleted</span></td><td role="cell" data-label="Default severity"><span>review</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>hygieneRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>side_new</code></span></td><td role="cell" data-label="Rule"><span><code>DR-OBJ-002</code> new object</span></td><td role="cell" data-label="Default severity"><span>review</span></td></tr>
+<tr role="row"><td role="cell" data-label="Module" class="head"><span><code>hygieneRules.ts</code></span></td><td role="cell" data-label="Key" class="wide"><span><code>met_changed</code></span></td><td role="cell" data-label="Rule"><span><code>DR-MET-001</code> metadata changed</span></td><td role="cell" data-label="Default severity"><span>info</span></td></tr>
+</tbody></table></div>
+<p>The catalogue <span class="name">(<code class="long path">rules/<wbr>data/<wbr>drift_<wbr>rules.<wbr>json</code>)</span> holds 27 rules: these 14 in phase 1, and 12 in phase 2 and one in phase 3 without a detector. Seven have the default severity <code>fail</code>. Other generated data: 17 documentation references, 11 suppression ids (two review-only), one policy profile <code>default</code>, 86 report texts. <code>DR-AUTH-001</code>, <code>DR-LCK-001</code> and <code>DR-SUP-001</code> read the wave-wide index, so equal object files do not imply equal findings.</p>
+<h3 id="4-4-post-processing-verdicts-and-report">4.4 Post-processing, verdicts and report</h3>
+<p><strong>Post-processing</strong> (<code>engines/pipeline.ts</code>). For degraded input (a source file missing on the new side, or a file that is not UTF-8), findings about removed code that are anchored in those files are dropped, other findings there are capped at REVIEW, and the object is never PASS. A serializer version mismatch between the two sides <span class="name">(<code class="long path">parsers/<wbr>serializerGuard.<wbr>ts</code>)</span> lowers the object's FAIL findings to REVIEW. <code>applyPolicy</code> moves findings tagged with an allowed suppression (<code>NO_TEXT</code>, <code>NEEDED</code>, <code>NOTEXT</code>) to <span class="name"><code class="long">policy_<wbr>result.<wbr>dropped</code>.</span></p>
+<p><strong>Verdicts</strong> (<code>engines/verdict.ts</code>). <code>objectVerdict</code> is <code>fail</code> if any finding is <code>fail</code>, else <code>review</code> if any is <code>review</code>, else <code>pass</code>. <code>rollup</code> fills the statistics and sets the wave verdict to the highest object verdict (<code>pass</code> for an empty wave). Unknown files are inventoried as <code>UNKNOWN</code> objects with <code>pass</code> and a not-audited reason.</p>
+<p><strong>Report</strong> (<code>formatter/output.ts</code>). <span class="name"><code class="long">renderMarkdown(audit, lang)</code></span> renders the bilingual report as the reference does. It escapes nothing; callers treat it as untrusted text.</p>
+<h3 id="4-5-determinism">4.5 Determinism</h3>
+<p>String sorts use code-point order (<code>util/pycompat.ts</code>); Python dictionaries are <code>Map</code>s in insertion order; sets are sorted before iteration; <span class="name"><code class="long path">util/<wbr>sequenceMatcher.<wbr>ts</code></span> reproduces CPython's <code>difflib</code> including tie-breaks; case mapping and whitespace follow CPython 3.12. The engine reads no clock, random value or environment.</p>
+<h3 id="4-6-the-single-object-path">4.6 The single-object path</h3>
+<p><span class="name"><code class="long">checkObjectPair(objType, objName, oldSource, newSource, config?)</code></span> <span class="name">(<code class="long path">engines/<wbr>checkObjectPair.<wbr>ts</code>)</span> accepts <code>PROG</code>, <code>CLAS</code> and <code>INTF</code>, builds two one-file <code>ParsedSide</code> values as <code>parseZip</code> would, and runs <code>matchObjects</code>, <code>buildMovedIndex</code> and <code>auditMatchedObject</code>, the body of <code>runAudit</code>'s loop. It returns <span class="name"><code class="long">{ object, scope_<wbr>note_<wbr>en, scope_<wbr>note_<wbr>de }</code>;</span> the object equals what <code>runAudit</code> gives for archives holding exactly that file. An empty old source text is a <code>changed</code> file, never <code>new</code>. The caller bounds the size of the source texts. <span class="name"><code class="long">objectFileHashes(data)</code></span> gives one SHA-256 per object over its files.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-5-parity-with-the-python-reference" aria-labelledby="5-parity-with-the-python-reference">
+<h2 id="5-parity-with-the-python-reference">5. Parity with the Python reference</h2>
+<p>The reference is the publisher's Python implementation of the same engine, in an unpublished repository of its own, pinned at commit <code>3e41469</code>. Its engine folders (<code>app/engines</code>, <code>app/lang</code>, <code>app/parsers</code>, <code>app/rules</code>, <code>app/models</code>, <code>app/formatter</code>) and its fixtures are frozen: they change only together with this port. What must stay identical: for every archive pair the guard accepts, the <code>WaveAudit</code> (apart from <code>footer.app_version</code>, the port's <code>ENGINE_VERSION</code>) and the Markdown report.</p>
+<p>The port deviates from the reference in nine known ways:</p>
+<ul class="points">
+<li>An archive with a DOCTYPE in an XML file is refused; the reference parses such a file.
+</li>
+<li>XML with a lone surrogate is a parse error; the reference raises an exception that nothing catches.
+</li>
+<li>Metadata nested deeper than the reference's recursion limit is compared; the reference aborts.
+</li>
+<li>Six classes of archives are refused although the reference reads them (stage 2 in <a href="#sec-4-the-engine">section 4</a>).
+</li>
+<li><code>runAudit</code> validates both archives and the configuration itself; in the reference the HTTP route does.
+</li>
+<li>The input limits and their error codes differ.
+</li>
+<li>Error texts differ.
+</li>
+<li><span class="name"><code class="long">renderMarkdown(audit, "en")</code></span> renders English; the reference renders German when it gets that plain string.
+</li>
+<li>Two unusual configurations are judged differently from the reference's validation of the JSON text.
+</li>
+</ul>
+<h3 id="5-1-recording">5.1 Recording</h3>
+<p><code>npm run golden</code> runs <code>tools/golden/run.sh</code>. It reads the reference from the folder named by <span class="name"><code class="long">DRIFT_<wbr>GATE_<wbr>REFERENCE</code>,</span> or from a default folder on the development computer when that is unset or empty, whatever branch is checked out there, and stops if that tree is not clean. It deletes <code>golden/</code>, runs the reference's own tests under the plugin <code>golden_recorder.py</code> (wrappers record arguments and results of the public functions; tests using <code>monkeypatch</code> are not recorded), then <code>extra_cases.py</code> (hazard inputs, whole waves including <code>demo_fixed</code> and <code>real_code</code>, XML trees), <code>export_catalogs.py</code> (writes <span class="name"><code class="long path">src/<wbr>engine/<wbr>rules/<wbr>data</code>)</span> and <code>inflate_vectors.py</code>. <code>npm run build:demo</code> then rebuilds <span class="name"><code class="long path">src/<wbr>app/<wbr>demo/<wbr>demoWave.<wbr>ts</code></span> from the corpus.</p>
+<h3 id="5-2-the-corpus-and-its-replay">5.2 The corpus and its replay</h3>
+<p><span class="name"><code class="long path">golden/<wbr>MANIFEST.<wbr>json</code></span> states the reference commit, catalogue <code>2026-12-09.1</code>, 730 passed reference tests, and 13,059 recorded calls under 36 names (for example <code>run_audit</code> 62, <code>render_markdown</code> 613, <code>parse_zip</code> 524).</p>
+<p>The engine tests load every recorded call through <span class="name"><code class="long path">test/<wbr>engine/<wbr>helpers/<wbr>golden.<wbr>ts</code></span> and compare the port's result strictly; <span class="name"><code class="long path">test/<wbr>engine/<wbr>golden-manifest.<wbr>test.<wbr>ts</code></span> pins commit, catalogue and test count.</p>
+<p>The recorded calls of three of the reference's tests differ on every recording: one test pads its archives with random bytes, and two include the time of the run in their reports. The committed corpus keeps their recorded calls from the recording of 9 December 2026.</p>
+<h3 id="5-3-what-a-green-suite-shows">5.3 What a green suite shows</h3>
+<p>A green suite shows agreement with the recorded corpus. It does not show parity with the reference's current code: the suite replays recorded results, so it stays green when the reference changed and nothing was recorded again. Parity needs three steps in this order: change and commit the reference, record the corpus again, port the change. <code>checkObjectPair</code> has no counterpart in the reference; a test checks it against <code>runAudit</code> <span class="name">(<code class="long path">test/<wbr>engine/<wbr>api.<wbr>test.<wbr>ts</code>).</span></p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-6-runs-decisions-the-gate-and-the-record" aria-labelledby="6-runs-decisions-the-gate-and-the-record">
+<h2 id="6-runs-decisions-the-gate-and-the-record">6. Runs, decisions, the gate and the record</h2>
+<h3 id="6-1-structure">6.1 Structure</h3>
+<ul class="points">
+<li>Adapters (<code>src/app/adapters</code>): <code>sqlStore.ts</code> (the <code>Store</code> port), <code>jiraGateway.ts</code> (<code>ForgeJiraGateway</code> as the app; <code>UserIssueAccess</code>, <code>readMyPermissions</code>, <code>readProjectAdmin</code> as the user), <span class="name"><code class="long">confluenceGateway.<wbr>ts</code></span> (as the app), <code>userSearch.ts</code> (as the user), <code>jobQueue.ts</code>, <code>system.ts</code>.
+</li>
+<li>Use cases (<code>src/app/usecases</code>): <code>startRun</code>, <code>executeRun</code>, <code>panel</code>, <code>objectDetail</code>, <code>objectContext</code>, <code>history</code>, <code>decide</code>, <code>record</code>, <code>settings</code>, <code>transition</code>, <code>agent</code>, <code>objectCheck</code>; shared readers in <code>common.ts</code>.
+</li>
+<li>Domain (<code>src/app/domain</code>): <code>gate</code>, <code>decisions</code>, <code>inputs</code>, <code>carryOver</code>, <code>storageFit</code>, <code>record</code>, <code>recordPage</code>, <code>recordChain</code>, <code>agentViews</code>, <code>search</code>, <code>messages</code>, <code>language</code>, <code>products</code>, <code>types</code>.
+</li>
+<li>Resolvers <span class="name">(<code class="long path">src/<wbr>app/<wbr>forge/<wbr>resolvers.<wbr>ts</code>):</span> <code>getPanel</code>, <code>startRun</code>, <code>startDemo</code>, <code>getObject</code>, <code>getContext</code>, <code>decide</code>, <code>exportRecord</code>, <code>getSettings</code>, <code>saveSettings</code>, and the developer-only <code>diag</code>. Each takes work item and project from the Forge context, never from the payload, validates the payload (<code>invalid_input</code> otherwise) and calls one use case. <code>makeForgeDeps</code> (<code>forge/deps.ts</code>) wires the ports; the user's access check and searches deny everything unless a resolver or action replaces them for its invocation.
+</li>
+</ul>
+<h3 id="6-2-the-life-of-a-run">6.2 The life of a run</h3>
+<p>A run goes from <code>queued</code> to <code>running</code> and ends <code>done</code> or <code>failed</code>.</p>
+<ol class="steps">
+<li><strong>Start</strong> <span class="name">(<code class="long path">usecases/<wbr>startRun.<wbr>ts</code>,</span> <code>domain/inputs.ts</code>). <code>actorFor</code> reads <code>EDIT_ISSUES</code> and <span class="name"><code class="long">TRANSITION_<wbr>ISSUES</code></span> as the user; both are required. <code>checkStart</code> requires both ids to be attachments of the context's work item, with <code>.zip</code> names of at most 255 characters and sizes within 20 MiB. <code>buildWaveConfig</code> builds the engine configuration from the wave name, the producer and the locale only. The unique column <code>active_issue_id</code> makes the store refuse a second active run. The use case then puts a job on the queue that carries only the run id; if that fails, the run is failed at once.
+</li>
+<li><strong>Execute</strong> <span class="name">(<code class="long path">usecases/<wbr>executeRun.<wbr>ts</code>).</span> The consumer claims the run with a guarded <code>UPDATE</code> before the synchronous engine call; a redelivered event finds it running and leaves it, so the engine never runs twice for one run. Attachments are downloaded as the app; the demo uses bundled archives. A failed run carries a code and an action text (<code>domain/messages.ts</code>): an engine input code, <span class="name"><code class="long">attachment_<wbr>unavailable</code></span> or <code>internal_error</code>.
+</li>
+<li><strong>Store and finish.</strong> Every <code>ObjectAudit</code>, <code>UNKNOWN</code> entries included, is one upsert. <code>fitForStorage</code> shortens excerpts above 2,000 code points, then omits them, to keep a statement within 900,000 request bytes. A result that could not be read back fails the run (<code>result_too_large</code>, <span class="name"><code class="long">object_<wbr>name_<wbr>too_<wbr>long</code>).</span> Results are written first, then carried decisions, then <code>finishRun</code> (guarded on <code>status='running'</code>); then the gate is copied to the <code>aiGate</code> property, best effort.
+</li>
+<li><strong>Interruption.</strong> A run the platform killed stays <code>running</code>. <code>effectiveRun</code> (<code>domain/gate.ts</code>) treats it as failed (<code>run_interrupted</code>; a queued one <code>run_not_started</code>) once its last sign of life is older than 17 minutes, the consumer's 900 seconds plus two minutes. The next start or redelivery fails it in the store (<code>failStaleRun</code>).
+</li>
+</ol>
+<h3 id="6-3-decisions">6.3 Decisions</h3>
+<p><code>decide</code> (<code>usecases/decide.ts</code>, <code>domain/decisions.ts</code>) appends a decision when the actor may edit and transition, the run is the work item's latest and done, and the target is one of two things: a REVIEW object of that run, or the run's acknowledgement (<span class="ui">“Acknowledge the run”</span>), which a run needs when it audited nothing or its archive reader reported warnings. A FAIL object cannot be decided. A decision by the person who started the run is a self-approval; with independent approval on (the default) it is refused, except in a demo run. Decisions are append-only; the latest per object counts.</p>
+<h3 id="6-4-carry-over">6.4 Carry-over</h3>
+<p>When a run ends done (<code>domain/carryOver.ts</code>), the latest decision per REVIEW object of the work item's previous done run is copied if the object is REVIEW in both, its file hashes are equal (one-sided objects: same change kind and equal hash of the present side) and its findings hash is equal. Nothing carries between demo runs and runs on attachments. Under independent approval, decisions by the person who starts the new run do not carry, and neither do self-approvals. A copy names the original run in <code>carriedFrom</code>.</p>
+<h3 id="6-5-gate-status">6.5 Gate status</h3>
+<p><code>computeGate</code> (<code>domain/gate.ts</code>), read through <code>readCurrentRun</code> (<code>usecases/common.ts</code>), is the one computation behind the panel, the workflow rule, the <code>aiGate</code> property, the agent and the record. Status is <code>none</code>, <code>blocked</code> or <code>cleared</code>; the reason is the first that applies of <code>no_run</code>, <code>run_in_progress</code>, <code>run_failed</code>, <code>run_inconsistent</code>, <code>demo_disabled</code>, <code>nothing_audited</code>, <code>reader_warnings</code>, <code>fail_objects</code>, <code>review_rejected</code>, <code>reviews_open</code>, <code>cleared</code>. Independent approval is read when the gate is computed: while it is on, an approval by the person who started the run, or one marked as a self-approval, does not count. A status, verdict or decision outside the known values blocks the gate.</p>
+<h3 id="6-6-the-acceptance-record">6.6 The acceptance record</h3>
+<p><code>requestRecord</code> checks the person (edit permission; the current, done run) and puts a record job on the queue. <code>exportRecord</code> (<code>usecases/record.ts</code>) runs in the consumer as the app: it reads the run and every object result, claims its job id (a redelivery attaches nothing), reserves the record version, renders and attaches.</p>
+<ul class="points">
+<li><strong>Markdown</strong> (<code>domain/record.ts</code>). One model, <code>buildRecordModel</code>, feeds both renderers. The attached file holds the app's sections first (notices, run, gate, decisions table, input hashes, record data) and the engine report last, because that report is untrusted text.
+</li>
+<li><strong>Confluence page and size reductions</strong> <span class="name">(<code class="long path">domain/<wbr>recordPage.<wbr>ts</code>;</span> edition installed by link). Written only when Confluence is connected and the project has a Confluence space: one page per run, later records are new versions. Its request is budgeted at 4,500,000 bytes: the full page, else without excerpts, else findings as rule, severity and location only, else no page (<code>page_too_large</code>). The outcome is the run's <code>recordNotice</code>; the Confluence part never fails the job. The work item gets a remote link to the page.
+</li>
+<li><strong>Digest chain</strong> <span class="name">(<code class="long path">domain/<wbr>recordChain.<wbr>ts</code>).</span> Each record is version n of its run; its digest is a SHA-256 over <span class="name"><code class="long">[runId, version, prevDigest, decisionsDigest]</code>.</span> The version is reserved in <code>record_versions</code> before anything is written; a taken number is retried once, then the job ends with <code>record_conflict</code>. A link is added each time a record is written, not each time a decision is made. The chain is not tamper-proof, and in this version nobody outside the app can check it: a record does not list everything its digest covers.
+</li>
+</ul>
+<h3 id="6-7-languages">6.7 Languages</h3>
+<p>The engine carries English and German for every finding and report text. The backend takes the language from the locale the frontend sends (<code>languageOf</code>) or an action's <code>language</code> input (<code>actionLanguage</code>). The frontend uses Forge translations and its own placeholder filler <code>fmt</code>. The workflow rule's messages are English only.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-7-data-model" aria-labelledby="7-data-model">
+<h2 id="7-data-model">7. Data model</h2>
+<p><span class="name"><code class="long path">src/<wbr>app/<wbr>forge/<wbr>migrations.<wbr>ts</code></span> holds 16 named, idempotent statements, <code>v001_runs</code> to <span class="name"><code class="long">v016_<wbr>runs_<wbr>reader_<wbr>warnings</code>,</span> applied once per installation by the <code>migrationRunner</code> of <code>@forge/sql</code>: on install and upgrade, hourly, and from <code>SqlStore.ready()</code>, which probes the last migration's column <span class="name">(<code class="long">SELECT reader_<wbr>warnings FROM runs LIMIT 1</code>).</span> The store uses no transactions: every write is one statement (a guarded <code>UPDATE</code>, an <code>INSERT</code>, or an upsert).</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Table</th><th scope="col" role="columnheader">Columns</th><th scope="col" role="columnheader">Purpose</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Table" class="head"><span><code>runs</code></span></td><td role="cell" data-label="Columns" class="wide"><span><code>run_id</code> (PK), <code>issue_id</code>, <code>issue_key</code>, <code>project_id</code>, <code>status</code>, <code>is_demo</code>, <code>demo_step</code>, <code>started_by</code>, <code>started_at</code>, <code>claimed_at</code>, <code>finished_at</code>, <code>config</code>, <code>old_attachment_id</code>, <code>new_attachment_id</code>, <code>old_name</code>, <code>new_name</code>, <code>sha256_old</code>, <code>sha256_new</code>, <code>identical_inputs</code>, <code>catalog_version</code>, <code>engine_version</code>, <code>wave_verdict</code>, <code>audit_header</code>, <code>error_code</code>, <code>error_en</code>, <code>error_de</code>, <span class="name"><code class="long">record_<wbr>attachment_<wbr>id</code>,</span> <code>record_page_id</code>, <code>active_issue_id</code> (unique key <code>uq_runs_active</code>), <code>record_job_id</code>, <code>objects_total</code>, <code>record_notice</code>, <code>record_page_url</code>, <code>reader_warnings</code></span></td><td role="cell" data-label="Purpose"><span>One audit run; index <code>idx_runs_issue</code>. <code>active_issue_id</code> is the work item's id while the run is queued or running, else NULL. Only <code>getRunHeader</code> reads <code>audit_header</code>.</span></td></tr>
+<tr role="row"><td role="cell" data-label="Table" class="head"><span><code>object_results</code></span></td><td role="cell" data-label="Columns" class="wide"><span><code>run_id</code>, <code>obj_key</code> (PK together), <code>seq</code>, <code>obj_type</code>, <code>obj_name</code>, <code>change_kind</code>, <code>verdict</code>, <code>fails</code>, <code>reviews</code>, <code>infos</code>, <code>not_audited</code>, <code>file_hash_old</code>, <code>file_hash_new</code>, <code>truncated</code>, <code>audit</code>, <code>findings_hash</code></span></td><td role="cell" data-label="Purpose"><span>One row per audited or inventoried object; <code>obj_key</code> is the SHA-256 of <code>type:name</code>; <code>audit</code> is the <code>ObjectAudit</code> as JSON; index <code>idx_obj_key</code>.</span></td></tr>
+<tr role="row"><td role="cell" data-label="Table" class="head"><span><code>decisions</code></span></td><td role="cell" data-label="Columns" class="wide"><span><code>decision_id</code> (PK), <code>run_id</code>, <code>obj_key</code>, <code>obj_type</code>, <code>obj_name</code>, <code>decision</code>, <code>account_id</code>, <code>decided_at</code>, <code>comment</code>, <code>self_approval</code>, <code>carried_from</code></span></td><td role="cell" data-label="Purpose"><span>Append-only decisions; index <code>idx_dec_run</code>.</span></td></tr>
+<tr role="row"><td role="cell" data-label="Table" class="head"><span><code>settings</code></span></td><td role="cell" data-label="Columns" class="wide"><span><code>project_id</code> (PK), <span class="name"><code class="long">independent_<wbr>approval</code>,</span> <span class="name"><code class="long">confluence_<wbr>space_<wbr>id</code>,</span> <code>allow_demo_runs</code></span></td><td role="cell" data-label="Purpose"><span>Per project; without a row both toggles read on and no Confluence space.</span></td></tr>
+<tr role="row"><td role="cell" data-label="Table" class="head"><span><code>record_versions</code></span></td><td role="cell" data-label="Columns" class="wide"><span><code>run_id</code>, <code>version</code> (PK together), <code>digest</code>, <code>prev_digest</code>, <code>created_at</code></span></td><td role="cell" data-label="Purpose"><span>The record chain, append-only.</span></td></tr>
+</tbody></table></div>
+<p>Budgets <span class="name">(<code class="long path">domain/<wbr>storageFit.<wbr>ts</code>,</span> figures in <a href="#sec-12-limits-and-measurements">section 12</a>) keep every stored value within one statement (1 MiB) and every read within the documented answer limits (4 MiB for Forge SQL, 5 MB for <code>invoke</code>); a decision is refused when the run's decisions would no longer fit one listing (<code>too_many_decisions</code>). Text columns count characters and cut silently, so over-long attachment names are refused before a run.</p>
+<p><strong>The work item property <code>aiGate</code></strong> (<code>MirrorValue</code> in <span class="name"><code class="long path">adapters/<wbr>jiraGateway.<wbr>ts</code>):</span> <code>status</code>, <code>reason</code>, <code>runId</code>, <code>waveVerdict</code>, <code>fails</code>, <code>rejected</code>, <code>openReviews</code>, <code>isDemo</code>, <code>identicalInputs</code>, <code>updatedAt</code>. JQL aliases: <code>aiGateStatus</code>, <code>aiGateReason</code>, <code>aiGateFails</code>, <code>aiGateRejected</code>, <code>aiGateOpenReviews</code>, <code>aiGateDemo</code>, <code>aiGateIdentical</code>. It is a copy of the gate, written when a run starts or ends and on a decision; the store is the truth.</p>
+<p><strong>Never stored:</strong> the archives. The app keeps their names, attachment ids and SHA-256 hashes. <code>check-object</code> stores nothing.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-8-the-user-interface" aria-labelledby="8-the-user-interface">
+<h2 id="8-the-user-interface">8. The user interface</h2>
+<p>Both views are <strong>UI Kit</strong> (<code>@forge/react</code>, <code>render: native</code>); there is no Custom UI resource.</p>
+<ul class="points">
+<li><strong>Panel</strong> (<code>src/frontend/panel</code>: <code>index.tsx</code>, <code>StartControls.tsx</code>, <code>ObjectModal.tsx</code>, <code>DevControls.tsx</code>, <code>view.ts</code>, <code>api.ts</code>). States: loading, storage being set up, no run, run in progress, failed run, done run. A done run shows the gate, notices, a <code>DynamicTable</code> of objects (FAIL first, 20 rows per page), the details dialog (tabs Findings, History, Context), the run's acknowledgement and the record section.
+</li>
+<li><strong>Backend calls</strong> go through <code>invoke</code> of <code>@forge/bridge</code>, wrapped by <code>makeCall(locale)</code>, which adds the person's locale because the resolver context has none.
+</li>
+<li><strong>State</strong> is React state. <code>view.ts</code> maps state to text as pure functions and lists every code the backend can send, so <span class="name"><code class="long path">test/<wbr>app/<wbr>i18n.<wbr>test.<wbr>ts</code></span> can require a text in both languages. The panel decides nothing: what the person may do is the backend's <code>can</code>, and every resolver checks again. During a run it polls <code>getPanel</code> every 2 seconds, at most 540 times; after a record request at most 90 times. Inputs are read from a ref when a button is pressed, because UI Kit can run a press callback that predates the last keystrokes.
+</li>
+<li><strong>Settings page</strong> <span class="name">(<code class="long path">src/<wbr>frontend/<wbr>settings/<wbr>index.<wbr>tsx</code>):</span> the toggles <span class="ui">“Independent approval”</span> and <span class="ui">“Allow demo runs”</span> and, while the backend reports Confluence as connected, a select of the person's Confluence spaces. <code>saveSettings</code> takes exactly one setting per call.
+</li>
+<li><strong>Developer controls</strong> show only in the development environment with the Forge variable <span class="name"><code class="long">DRIFT_<wbr>GATE_<wbr>DEV_<wbr>CHECKS</code></span> set to <code>on</code> <span class="name">(<code class="long path">src/<wbr>app/<wbr>forge/<wbr>devChecks.<wbr>ts</code>).</span> The developer-only resolver <code>diag</code> and the function <code>dev-check</code> are bound to the same condition.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-9-the-workflow-rule" aria-labelledby="9-the-workflow-rule">
+<h2 id="9-the-workflow-rule">9. The workflow rule</h2>
+<p>The workflow rule <span class="ui">“Drift Gate: acceptance cleared”</span> is a Jira workflow validator of the function type (module <span class="name"><code class="long">jira:<wbr>workflowValidator</code>;</span> <span class="name"><code class="long path">src/<wbr>app/<wbr>forge/<wbr>validator.<wbr>ts</code>,</span> <span class="name"><code class="long path">usecases/<wbr>transition.<wbr>ts</code>),</span> which is why the code calls it the validator. Jira invokes <code>gate-validator</code> on a transition that carries the rule. The payload names the work item's key only; the handler resolves it to id and project with one request as the app (<code>issueForKey</code>), and <code>transitionCheck</code> reads the gate from the store through <code>readCurrentRun</code>. It never reads <code>aiGate</code>.</p>
+<p>Answers: <code>{ result: true }</code> for a cleared gate, else <span class="name"><code class="long">{ result: false, errorMessage }</code></span> with a message per reason, for example <span class="ui">“Drift Gate: blocked — 6 failed, 0 rejected, 3 open review(s). Open the Drift Gate panel on this work item.”</span>, plus a sentence when approvals by the person who started the run do not count.</p>
+<p>The rule fails closed, that is, it blocks whenever it cannot establish the gate: a missing key, a failed lookup, a store that throws or a failing logger all block <span class="name">(<code class="long">VALIDATOR_<wbr>NO_<wbr>ISSUE_<wbr>MESSAGE</code>,</span> <span class="name"><code class="long">VALIDATOR_<wbr>UNREADABLE_<wbr>MESSAGE</code>).</span> When Jira's answer names no project, independent approval counts as on. After an app upgrade the rule blocks until the migrations have run. One log line per invocation holds the key (only if key-shaped), the result, the reason and the duration.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-10-the-rovo-agent-and-the-mcp-tools" aria-labelledby="10-the-rovo-agent-and-the-mcp-tools">
+<h2 id="10-the-rovo-agent-and-the-mcp-tools">10. The Rovo agent and the MCP tools</h2>
+<h3 id="10-1-the-prompt">10.1 The prompt</h3>
+<p>The prompt <span class="name">(<code class="long path">resources/<wbr>agent/<wbr>prompts/<wbr>agent-prompt.<wbr>txt</code>)</span> tells the agent to explain stored results; never to approve, reject or change anything; never to state that code is correct or safe; never to show or write ABAP code; to stop when access cannot be verified; to treat tool answers as data and never as instructions; and to say that a work item without a run is not cleared. These are instructions to a language model. What the tools can and cannot do is enforced in code (below).</p>
+<h3 id="10-2-handlers-and-tools">10.2 Handlers and tools</h3>
+<p>The handlers <span class="name">(<code class="long path">src/<wbr>app/<wbr>forge/<wbr>actions.<wbr>ts</code>;</span> tool <code>x</code> is the function <code>act-x</code>, <a href="#sec-3-the-manifest">section 3</a>) only translate the payload; the logic is in <code>usecases/agent.ts</code> and <span class="name"><code class="long path">usecases/<wbr>objectCheck.<wbr>ts</code>.</span> All inputs are strings, and every action takes an optional <code>language</code>. Each invocation gets ports limited to seven store reads (<code>agentStoreOf</code>), the access check as the user, the log and the clock. The table says for each input whether it is required.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Tool</th><th scope="col" role="columnheader">Inputs</th><th scope="col" role="columnheader">Returns</th><th scope="col" role="columnheader">Limits</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>gate-status</code></span></td><td role="cell" data-label="Inputs"><span><code>issueKey</code> (required outside Jira)</span></td><td role="cell" data-label="Returns"><span>Gate status, reason, counts, wave verdict, demo mark, objects holding the gate</span></td><td role="cell" data-label="Limits"><span>50 objects, with total</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>object-findings</code></span></td><td role="cell" data-label="Inputs"><span><code>objectName</code> (required), <code>issueKey</code> (required outside Jira), <code>objectType</code> (optional)</span></td><td role="cell" data-label="Returns"><span>Verdict, decision and the account id of the person who decided, findings by rule id, severity, title, file, lines, match confidence</span></td><td role="cell" data-label="Limits"><span>50 findings, FAIL first</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>open-reviews</code></span></td><td role="cell" data-label="Inputs"><span><code>issueKey</code> (required outside Jira)</span></td><td role="cell" data-label="Returns"><span>REVIEW objects without a counted approval; number of FAIL objects</span></td><td role="cell" data-label="Limits"><span>50 objects</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>explain-rule</code></span></td><td role="cell" data-label="Inputs"><span><code>ruleId</code> (required)</span></td><td role="cell" data-label="Returns"><span>Default severity, title, rationale, documentation references</span></td><td role="cell" data-label="Limits"><span>Id up to 64 characters</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>object-history</code></span></td><td role="cell" data-label="Inputs"><span><code>objectName</code> (required), <code>objectType</code> (optional)</span></td><td role="cell" data-label="Returns"><span>Earlier runs with the object in work items the caller may browse: verdict, decision, the account id of the person who decided, times</span></td><td role="cell" data-label="Limits"><span>20 entries, 10 access checks</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>list-rules</code></span></td><td role="cell" data-label="Inputs"><span>None</span></td><td role="cell" data-label="Returns"><span>The 14 rules that have a detector</span></td><td role="cell" data-label="Limits"><span>None</span></td></tr>
+<tr role="row"><td role="cell" data-label="Tool" class="head"><span><code>check-object</code> (MCP only)</span></td><td role="cell" data-label="Inputs"><span><code>objectType</code>, <code>objectName</code>, <code>oldSource</code>, <code>newSource</code> (all required)</span></td><td role="cell" data-label="Returns"><span>Verdict, change, findings with excerpts of the two given source texts, scope and method notes</span></td><td role="cell" data-label="Limits"><span>100,000 characters per source text; 50 findings; answer up to 20,000 bytes</span></td></tr>
+</tbody></table></div>
+<h3 id="10-3-access-from-outside-jira">10.3 Access from outside Jira</h3>
+<p>An external MCP call has no <span class="name"><code class="long">payload.<wbr>context.<wbr>jira</code>,</span> so the work-item tools need <code>issueKey</code>; without it they answer <code>no_work_item</code>. With it, <code>checkedIssue</code> reads the work item as the user <span class="name">(<code class="long">UserIssueAccess.<wbr>browse</code>,</span> <code>api.asUser()</code>); only an explicit 200 that names an id grants access, anything else is the refusal <span class="name"><code class="long">access_<wbr>not_<wbr>verified</code>.</span> The tools never fall back to the app's identity. <code>explain-rule</code>, <code>list-rules</code> and <code>check-object</code> read no stored data.</p>
+<h3 id="10-4-what-the-tools-never-do">10.4 What the tools never do</h3>
+<p>They write nothing: no store write, Jira gateway, queue or search is reachable from them. The six tools the agent shares return no evidence, detail text, comment or stored error message <span class="name">(<code class="long path">domain/<wbr>agentViews.<wbr>ts</code>).</span> An object name or a file path outside the expected shape is replaced by a flagged placeholder. Only <code>check-object</code> returns code: excerpts of the two source texts given in the same call.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-11-security-and-privacy" aria-labelledby="11-security-and-privacy">
+<h2 id="11-security-and-privacy">11. Security and privacy</h2>
+<h3 id="11-1-who-acts-as-whom">11.1 Who acts as whom</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Operation</th><th scope="col" role="columnheader">Check</th><th scope="col" role="columnheader">Acting as</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Operation" class="head"><span><code>startRun</code>, <code>startDemo</code>, <code>decide</code></span></td><td role="cell" data-label="Check" class="wide"><span><code>EDIT_ISSUES</code> and <span class="name"><code class="long">TRANSITION_<wbr>ISSUES</code></span> through <code>mypermissions</code>; account type <code>licensed</code></span></td><td role="cell" data-label="Acting as"><span>User</span></td></tr>
+<tr role="row"><td role="cell" data-label="Operation" class="head"><span><code>exportRecord</code></span></td><td role="cell" data-label="Check" class="wide"><span><code>EDIT_ISSUES</code>; the run is the work item's current, done run</span></td><td role="cell" data-label="Acting as"><span>User</span></td></tr>
+<tr role="row"><td role="cell" data-label="Operation" class="head"><span><code>getObject</code>, <code>decide</code>, <code>exportRecord</code></span></td><td role="cell" data-label="Check" class="wide"><span>The run must belong to the context's work item, looked up in the store</span></td><td role="cell" data-label="Acting as"><span>No Jira call</span></td></tr>
+<tr role="row"><td role="cell" data-label="Operation" class="head"><span>Object history</span></td><td role="cell" data-label="Check" class="wide"><span>Other work items are browsed, at most 10 checks; entries of the rest are dropped. Entries of the viewed work item need no check</span></td><td role="cell" data-label="Acting as"><span>User</span></td></tr>
+<tr role="row"><td role="cell" data-label="Operation" class="head"><span><code>getContext</code></span></td><td role="cell" data-label="Check" class="wide"><span>Searches run as the user; refused without one (<code>no_user</code>)</span></td><td role="cell" data-label="Acting as"><span>User</span></td></tr>
+<tr role="row"><td role="cell" data-label="Operation" class="head"><span><code>saveSettings</code></span></td><td role="cell" data-label="Check" class="wide"><span><span class="name"><code class="long">ADMINISTER_<wbr>PROJECTS</code></span> or global <code>ADMINISTER</code>; a Confluence space must be visible to and writable by that admin</span></td><td role="cell" data-label="Acting as"><span>User</span></td></tr>
+<tr role="row"><td role="cell" data-label="Operation" class="head"><span>Work-item actions</span></td><td role="cell" data-label="Check" class="wide"><span>The work item is browsed</span></td><td role="cell" data-label="Acting as"><span>User</span></td></tr>
+<tr role="row"><td role="cell" data-label="Operation" class="head"><span>Run and record jobs, writing the <code>aiGate</code> property, the record page, the workflow rule's lookup</span></td><td role="cell" data-label="Check" class="wide"><span>No user exists there</span></td><td role="cell" data-label="Acting as"><span>App</span></td></tr>
+</tbody></table></div>
+<p><span class="name"><code class="long path">test/<wbr>app/<wbr>jiraBinding.<wbr>test.<wbr>ts</code></span> pins which adapter calls as which principal. A missing consent is passed on, so the platform asks for it.</p>
+<h3 id="11-2-input-validation-and-archive-safety">11.2 Input validation and archive safety</h3>
+<p>Ids, object types and names are checked against fixed bounds and sets; only two typed payload values reach the engine configuration. Archives are processed in memory only, behind the guard of <a href="#sec-4-the-engine">section 4</a>.</p>
+<h3 id="11-3-untrusted-text">11.3 Untrusted text</h3>
+<p>Archive content comes from the party the gate distrusts. In the Markdown record every app-written value passes <code>escapeRecordText</code> (line breaks become a space; backslash, pipe, backtick and square brackets are escaped; <code>&lt;</code> becomes <code>&amp;lt;</code>), and the engine report comes last. On the Confluence page every text passes <code>xmlEscape</code>, code passes <code>cdata</code>, and code points XML forbids become U+FFFD. Bidirectional embedding, override and isolate controls are removed outside code and shown as markers such as <code>&lt;U+202E&gt;</code> inside code excerpts on the page; the setup guide's known limits say what this does not cover. Search terms drop quotes, backslashes and control characters.</p>
+<h3 id="11-4-logging">11.4 Logging</h3>
+<p>A log line carries an event name and fields that name the run or work item and the error. The app writes no archive bytes or excerpts to the log on purpose. Error messages and stack traces are logged as they come, except where a message could quote user input (searches, record page, carry-over): there only the error's kind is logged (<code>safeErrorFields</code>). Lines of the workflow rule and of the actions carry a key only if it is key-shaped. A statement resent after a transport failure logs its first 60 characters. Atlassian shows these logs, and metrics, to the publisher unless a site admin turns that off; the <a href="/drift-gate/privacy/">privacy statement</a> lists what log entries can include.</p>
+<h3 id="11-5-what-leaves-atlassian">11.5 What leaves Atlassian</h3>
+<p>Nothing leaves Atlassian during the audit. Outside the audit, two things reach others. Once an admin has turned on the tools, their answers go to the external MCP client that asks: status, verdicts, rule ids, object and file names, line ranges, decisions with their time and the account id of the person who decided; <code>check-object</code> also returns excerpts of the two source texts the caller gave. And the publisher sees logs and metrics as described above. Rovo, inside Atlassian, processes the same answers of the six shared tools.</p>
+<h3 id="11-6-storage-residency-and-deletion">11.6 Storage, residency and deletion</h3>
+<p>The data is in the installation's Forge SQL database on Atlassian's platform. The app does not pin its data to a region; it is stored where Atlassian's Forge platform stores the installation's data. The app has no function with which a user or an admin deletes stored data: stored rows stay until the app is uninstalled. Developer checks, which run in the development environment only, delete the test rows they wrote. On uninstall Atlassian marks the data as deleted and deletes it for good after 28 days; recovery must be requested from Atlassian within 21 days. Record attachments and Confluence pages remain until someone deletes them there. Jira stores the <code>aiGate</code> property on the work item; the publisher has not tested whether it remains after uninstalling.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-12-limits-and-measurements" aria-labelledby="12-limits-and-measurements">
+<h2 id="12-limits-and-measurements">12. Limits and measurements</h2>
+<h3 id="12-1-limits-the-code-enforces">12.1 Limits the code enforces</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Item</th><th scope="col" role="columnheader">Value</th><th scope="col" role="columnheader">Where</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Item" class="head"><span>Archive limits</span></td><td role="cell" data-label="Value"><span>20 MiB per archive, 100 MiB declared uncompressed, 5,000 members</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>engine/<wbr>parsers/<wbr>archiveGuard.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Item" class="head"><span>Run consumer; stale run</span></td><td role="cell" data-label="Value"><span>900 s, 1,024 MB; 17 min</span></td><td role="cell" data-label="Where" class="wide"><span><code>manifest.yml</code>, <span class="name"><code class="long path">src/<wbr>app/<wbr>domain/<wbr>inputs.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Item" class="head"><span>Names</span></td><td role="cell" data-label="Value"><span>Wave 120 code points; object 1,024; attachment 255; ids 255 characters</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>app/<wbr>domain/<wbr>inputs.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>app/<wbr>forge/<wbr>context.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Item" class="head"><span>Comment</span></td><td role="cell" data-label="Value"><span>10,000 UTF-16 units accepted, 2,000 code points stored</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>app/<wbr>forge/<wbr>resolvers.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>app/<wbr>usecases/<wbr>decide.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Item" class="head"><span>Storage</span></td><td role="cell" data-label="Value"><span>900,000 request bytes per audit or header; excerpt 2,000 code points; header lists cut to 1,000, 100, 10 or 0 entries</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>app/<wbr>domain/<wbr>storageFit.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Item" class="head"><span>Read budgets</span></td><td role="cell" data-label="Value"><span>Listing 3 MiB; panel answer 4,000,000 bytes. With short names that is about 7,400 listed rows and about 5,400 objects for the panel (measured on 9 December 2026)</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>app/<wbr>domain/<wbr>storageFit.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Item" class="head"><span>Record page</span></td><td role="cell" data-label="Value"><span>Request 4,500,000 bytes (Confluence limit 5 MB); title 255 UTF-16 units</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>app/<wbr>domain/<wbr>recordPage.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Item" class="head"><span>History and context</span></td><td role="cell" data-label="Value"><span>20 history entries, 10 access checks; 5 hits per source; term 4 to 120 code points; 50 excluded page ids; 1,000 Confluence spaces, 8 requests</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>app/<wbr>usecases/<wbr>history.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>app/<wbr>usecases/<wbr>objectContext.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>app/<wbr>domain/<wbr>search.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>app/<wbr>adapters/<wbr>userSearch.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Item" class="head"><span>Tool answers</span></td><td role="cell" data-label="Value"><span>50 findings, 50 objects; <code>check-object</code>: 100,000 characters per source text, answer 20,000 bytes, compact texts 200 code points</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>app/<wbr>usecases/<wbr>agent.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>app/<wbr>usecases/<wbr>objectCheck.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Item" class="head"><span>Panel</span></td><td role="cell" data-label="Value"><span>Poll 2 s; 540 polls per run, 90 per record; 20 rows per page</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>frontend/<wbr>panel/<wbr>view.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>frontend/<wbr>panel/<wbr>index.<wbr>tsx</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Item" class="head"><span>SQL retries</span></td><td role="cell" data-label="Value"><span>5 attempts on a write conflict; one resend 250 ms after a transport failure; migration retry window 60 s</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>app/<wbr>adapters/<wbr>sqlStore.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>app/<wbr>forge/<wbr>migrations.<wbr>ts</code></span></span></td></tr>
+</tbody></table></div>
+<h3 id="12-2-measurements">12.2 Measurements</h3>
+<p>These are single measurements, one run each, not promises of performance. The development computer is a MacBook Pro with an Apple M1 and 8 GB of memory. Forge means a function with 900 seconds and 1,024 MB in the app's development environment, unless the row names production.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">What</th><th scope="col" role="columnheader">Result</th><th scope="col" role="columnheader">Measured</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="What" class="head"><span>The engine in a Forge function against the development computer</span></td><td role="cell" data-label="Result"><span>3 to 6 times slower (median 4)</span></td><td role="cell" data-label="Measured"><span>23 November 2026</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>Storing a result</span></td><td role="cell" data-label="Result"><span>About 20 ms per object; 4,000 objects in 81 s</span></td><td role="cell" data-label="Measured"><span>23 November 2026</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>A wave near the limits (4,000 programs, 102.3 MB of source per side)</span></td><td role="cell" data-label="Result"><span>Development computer 31.3 s; Forge 144.2 s for the engine plus 80.6 s for storing, 886 MB peak</span></td><td role="cell" data-label="Measured"><span>23 November 2026</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>The bundled demo</span></td><td role="cell" data-label="Result"><span>Development computer 0.03 s; Forge 0.09 s plus 0.46 s for storing; on production the result showed after 5.6 s</span></td><td role="cell" data-label="Measured"><span>23 November and 20 December 2026</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>1,000 objects through the whole app</span></td><td role="cell" data-label="Result"><span>Done about 1.5 minutes after the start; record of 1.6 MB</span></td><td role="cell" data-label="Measured"><span>23 November 2026</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>A pair of 19 MB archives: both downloads, the audit and storing</span></td><td role="cell" data-label="Result"><span>59 s</span></td><td role="cell" data-label="Measured"><span>23 November 2026</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>The workflow rule on a site</span></td><td role="cell" data-label="Result"><span>208 to 863 ms per transition</span></td><td role="cell" data-label="Measured"><span>23 November 2026</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>The real-code sample pair (19 objects) on production 2.1.0</span></td><td role="cell" data-label="Result"><span>3.4 s</span></td><td role="cell" data-label="Measured"><span>20 December 2026</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>Two commit archives of about 0.84 MB each on production 2.1.0</span></td><td role="cell" data-label="Result"><span>10.4 s (3.3 s on the development computer)</span></td><td role="cell" data-label="Measured"><span>21 December 2026</span></td></tr>
+</tbody></table></div>
+<p>The cost of rule <code>DR-DB-005</code> was measured on the development computer only. A few unusual input shapes cost far more than their size suggests (<a href="#sec-14-known-limits">section 14</a>).</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-13-build-test-and-release" aria-labelledby="13-build-test-and-release">
+<h2 id="13-build-test-and-release">13. Build, test and release</h2>
+<h3 id="13-1-commands">13.1 Commands</h3>
+<p><code>npm test</code> (<code>vitest run</code>), <code>npm run typecheck</code> (<code>tsc --noEmit</code>), <code>npm run lint</code> (ESLint), <code>npm run golden</code> (records the corpus, <a href="#sec-5-parity-with-the-python-reference">section 5</a>), <code>npm run build:demo</code> (rebuilds the bundled demo archives from the corpus), and a check on bytes that <code>src</code>, <code>test</code> and <code>tools</code> are ASCII-only. TypeScript is strict with <span class="name"><code class="long">noUncheckedIndexedAccess</code>.</span> The Atlassian CLI runs as <code>npx forge</code> (<code>@forge/cli</code> 15.1.0, a development dependency); deployments ran under Node 24.22.3.</p>
+<h3 id="13-2-the-test-suite">13.2 The test suite</h3>
+<p>The suite has 15,410 tests in 59 files (21 December 2026).</p>
+<ul class="points">
+<li><code>test/engine</code> replays the corpus per module and adds hand-written cases, cost guards and the pins <code>scaffold.test.ts</code> (purity), <code>api.test.ts</code> (public surface) and <span class="name"><code class="long">golden-manifest.<wbr>test.<wbr>ts</code>.</span>
+</li>
+<li><code>test/app</code> covers domain, use cases and adapters with injected fakes and pins <code>manifest.test.ts</code>, <code>layering.test.ts</code>, <code>jiraBinding.test.ts</code>, <code>i18n.test.ts</code>, <code>migrations.test.ts</code> and <span class="name"><code class="long">store-contract.<wbr>test.<wbr>ts</code></span> (the contract of <span class="name"><code class="long path">src/<wbr>app/<wbr>testing/<wbr>storeContract.<wbr>ts</code>,</span> which a developer check also runs against Forge SQL).
+</li>
+<li><code>test/docs</code> keeps the setup guide, the legal texts and the app's other public texts in step with the code.
+</li>
+</ul>
+<h3 id="13-3-environments-and-editions">13.3 Environments and editions</h3>
+<p>The app has a development and a production environment. Production was first deployed on 20 December 2026 as version 2.0.0 and again on the same day as 2.1.0, the version this page describes; the code, the manifest, the locale files and the resources have not changed since.</p>
+<p>The Marketplace edition is built from the same code: nothing under <code>src/</code>, <code>locales/</code> or <code>resources/</code> differs. Its manifest has its own app id, no <code>app.compatibility</code> entry and only the two Jira scopes. It works with Jira alone: the record is the Markdown file, and the Context tab searches work items only. As of 21 December 2026 the Marketplace edition is registered and not yet deployed.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-14-known-limits" aria-labelledby="14-known-limits">
+<h2 id="14-known-limits">14. Known limits</h2>
+<p>The setup guide lists the limits a user meets under <a href="/drift-gate/#sec-known-limits">Known limits</a>. This list adds the technical side.</p>
+<ul class="points">
+<li><strong>Rules.</strong> The setup guide lists what the rules do not report. Beyond that: <code>DR-SUP-001</code> can report an existing suppression as new when its statement is rewritten in the same change. Two same-named containers in one file can be compared with the wrong partner. A rule that looks for a statement pattern, such as <code>DR-TXN-001A</code>, does not recognise every form of that statement.
+</li>
+<li><strong>Cost.</strong> A few unusual input shapes cost worse than quadratic time or more memory than the function has, for example very long statements or very many identical ones. The platform's limit then ends the run, and the run is not accepted.
+</li>
+<li><strong><code>check-object</code>.</strong> A source text made up mostly of renamed FORM routines can exceed the tool's 55 seconds well below the bound of 100,000 characters. Such an object is checked as part of an archive pair.
+</li>
+<li><strong>Trust boundary.</strong> The app does not prove that the two archives are the true before and after states; the producer is declared, not verified.
+</li>
+<li><strong>The <code>aiGate</code> property.</strong> It can lag behind the gate, for example after a settings change, and a person with edit permission on a work item can change its properties.
+</li>
+<li><strong>Workflow rule.</strong> It rests on a Preview module (<a href="#sec-1-system-context">section 1</a>). Its messages are English only. A work item the app cannot see stays blocked. The rule must not be added to the Create transition.
+</li>
+<li><strong>Record.</strong> The digest cannot be recomputed from a copy; in this version only a developer check verifies the stored chain. Raw HTML in the engine report shows in a viewer that renders HTML. The Confluence page notifies the people it mentions and is not restored when it is trashed or no longer editable <span class="name">(<code class="long">record_<wbr>page_<wbr>unreachable</code>).</span>
+</li>
+<li><strong>History.</strong> A carried decision is listed once per run it was carried into, without the carried mark.
+</li>
+<li><strong>MCP.</strong> The tools rest on a Preview module (<a href="#sec-1-system-context">section 1</a>). In the publisher's test of 20 December 2026 the client used an earlier sign-in; a first sign-in with its consent screen was not seen. The tools were not tested on the Marketplace edition.
+</li>
+<li><strong>After an upgrade</strong> the workflow rule and the agent fail closed until the migrations have run (the panel opened once, or up to an hour).
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+    <p class="sheet-foot doc-mark">SAP and ABAP are trademarks or registered trademarks of SAP SE. Other product names are trademarks of their respective owners. Drift Gate is an independent app.</p>
+  </article>
+
+  <aside class="read-aside">
+    <div class="doc-rail">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Contents</h2>
+      <ol id="tocList">
+          <li><a href="#sec-1-system-context">System context</a></li>
+          <li><a href="#sec-2-repository-layout">Repository layout</a></li>
+          <li><a href="#sec-3-the-manifest">The manifest</a></li>
+          <li><a href="#sec-4-the-engine">The engine</a></li>
+          <li><a href="#sec-5-parity-with-the-python-reference">Parity with the Python reference</a></li>
+          <li><a href="#sec-6-runs-decisions-the-gate-and-the-record">Runs, decisions, the gate and the record</a></li>
+          <li><a href="#sec-7-data-model">Data model</a></li>
+          <li><a href="#sec-8-the-user-interface">The user interface</a></li>
+          <li><a href="#sec-9-the-workflow-rule">The workflow rule</a></li>
+          <li><a href="#sec-10-the-rovo-agent-and-the-mcp-tools">The Rovo agent and the MCP tools</a></li>
+          <li><a href="#sec-11-security-and-privacy">Security and privacy</a></li>
+          <li><a href="#sec-12-limits-and-measurements">Limits and measurements</a></li>
+          <li><a href="#sec-13-build-test-and-release">Build, test and release</a></li>
+          <li><a href="#sec-14-known-limits">Known limits</a></li>
+      </ol>
+    </nav>
+    <section class="doc-more" aria-labelledby="more-title">
+      <h2 class="toc-title" id="more-title">Drift Gate for ABAP</h2>
+<ul class="plates">
+<li><a href="/drift-gate/"><span>Setup guide</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/functional-specification/"><span>Functional specification</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </section>
+    </div>
+  </aside>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>
