@@ -457,6 +457,10 @@ h1 .role-line{color:var(--ink-2)}
 .legal h3{margin-top:1.5rem;font-size:1.125rem;font-weight:700}
 .legal p,.legal address,.legal ul{margin-top:.75rem;max-width:33em;font-style:normal}
 .legal ul{padding-left:1.25rem}
+@media (width < 30rem){
+  .legal:not(.doc-legal) h1{font-size:clamp(2.125rem,9.5vw,2.75rem);overflow-wrap:break-word;hyphens:auto}
+  .legal:not(.doc-legal) h2{font-size:clamp(1.375rem,7vw,1.625rem);overflow-wrap:break-word;hyphens:auto}
+}
 
 /* ---- Anleitung: Arbeitsanweisung am Platz (Drift Gate for ABAP) ---- */
 /* Schritte tragen ein graviertes Nummernschild, "Erwartet" ist ein Schild-Etikett vor seiner Zeile,
