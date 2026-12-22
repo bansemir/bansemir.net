@@ -35,7 +35,7 @@
     <div class="doc-intro">
 <p>If your package is in a git repository in abapGit's format, run <a href="drift-gate-attach.mjs">drift-gate-attach.mjs</a> in your pipeline or on your own server. You need Node 20 or later, git and a local checkout with both commits. No packages to install. Check that everyone who can read the work item may see the <strong>whole repository</strong> at both revisions, including files outside the package.</p>
 <pre class="field">node docs/pipeline/drift-gate-attach.mjs --before main --after HEAD --issue TEAM-123 --dry-run</pre>
-<p>Use full or short commit IDs, branches or tags. The two revisions must resolve to different commits. Supply <code>--repo FOLDER</code> to work outside the checkout (default is the current folder) and <code>--name NAME</code> to replace the repository folder name in the filenames. Use <code>--help</code> for usage. A dry run builds both ZIPs in memory and prints their names and sizes without a request.</p>
+<p>Use full or short commit IDs, branches or tags. The two revisions must resolve to different commits. Supply <code>--repo FOLDER</code> to work outside the checkout (default is the current folder) and <code>--name NAME</code> to replace the repository folder name in the filenames. Use <code>--help</code> for usage. A dry run builds both ZIPs in memory and prints their names, sizes and SHA-256 values without a request.</p>
 <p>Git reads your user and system settings, including <code>safe.directory</code>, to find the checkout and resolve both commits. The step ignores those settings when building the ZIPs.</p>
 <p>For an upload, set these three environment variables and repeat the command without <code>--dry-run</code>. Each Jira request can take up to five minutes.</p>
 <ul class="points">
@@ -46,7 +46,7 @@
 <li><code>JIRA_API_TOKEN</code> is that account's API token. Store it as a secret. The step reads it only from the environment, sends it to your site using HTTP Basic authentication over HTTPS and never prints it or passes it to git. It does not follow redirects.
 </li>
 </ul>
-<p>The step runs <code>git archive</code> against the local objects with archive exclusions and file conversions disabled. It refuses either ZIP over 20 MiB before contacting Jira. It only lists attachments and adds files. If a filename and size already match, the step says so and skips that file. This makes a retry after a partial upload possible. A match does not establish that the contents are the same. Use a fresh <code>--name</code> if in doubt.</p>
+<p>The step runs <code>git archive</code> against the local objects with archive exclusions and file conversions disabled. It refuses either ZIP over 20 MiB before contacting Jira. It lists attachments, reads an attachment that carries the name of one of its files, and adds files; it changes and deletes nothing. If the work item already has an attachment with a file's name, the step compares it with its own file by size and SHA-256: if they are the same it says so and skips the file, which makes a retry after a partial upload possible; if they differ it stops and uploads nothing. Remove the other attachment or use a fresh <code>--name</code>, then run the step again. The step prints the SHA-256 of each file it builds, so that you can compare it with the hashes in the acceptance record.</p>
 <p>The step starts no run, makes no decision, writes no comment and changes no field. Open the <span class="ui">“Drift Gate”</span> panel on the work item, choose the files ending in <code>-before.zip</code> and <code>-after.zip</code> and start the run. Check the commits yourself. The record shows the hashes of the audited files, but cannot establish that they are the true before and after states.</p>
 
     </div>
@@ -56,7 +56,7 @@
 <ul class="points">
 <li>Copy <a href="github-actions.yml">github-actions.yml</a> into <code>.github/workflows/</code>. Set the three repository secrets above. The workflow uses the pull request's base and head commits and reads the script from the base commit.
 </li>
-<li>Adapt <a href="bitbucket-pipelines.yml">bitbucket-pipelines.yml</a> at the repository root for Bitbucket Cloud. Set all three as secured repository variables. The pipeline uses the merge base with the destination branch and the source commit.
+<li>Adapt <a href="bitbucket-pipelines.yml">bitbucket-pipelines.yml</a> at the repository root for Bitbucket Cloud. Set all three as secured repository variables. The pipeline uses the merge base with the destination branch and the source commit and reads the script from the destination branch. On Bitbucket a branch can change the pipeline file itself, so these variables are within reach of every branch that may open a pull request; where that is not acceptable, keep them in a deployment environment that only trusted branches may use and name it in the step, or run the step on the destination branch after the merge.
 </li>
 </ul>
 </section>
