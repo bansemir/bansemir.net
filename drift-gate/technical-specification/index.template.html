@@ -52,7 +52,7 @@
 <section class="chapter" id="sec-1-system-context" aria-labelledby="1-system-context">
 <h2 id="1-system-context">1. System context</h2>
 <p>The app compares two exports of one ABAP package, attached to a Jira work item as the state before and the state after a change. The exports are ZIP files written by abapGit, the open-source git client for ABAP. The app gives every object the verdict PASS, REVIEW or FAIL, records human decisions on REVIEW objects, and lets a workflow rule block a transition until the gate is cleared. The audit is a deterministic heuristic audit with REVIEW escalation, not a proof of correctness. The objects of one archive pair, audited together, are called a wave.</p>
-<p>Of the two editions of Drift Gate, the free edition in the Atlassian Marketplace works with Jira alone and declares two permissions, while the edition installed by link also works with Confluence and declares six.</p>
+<p>Of the two editions of Drift Gate, the free edition for the Atlassian Marketplace works with Jira alone and declares two permissions, while the edition installed by link also works with Confluence and declares six. The Marketplace edition was submitted for listing on 22 December 2026 under the name <span class="ui">“Drift Gate”</span> and is in Atlassian's review.</p>
 <p>What runs where:</p>
 <ul class="points">
 <li><strong>Forge runtime</strong> (<code>nodejs24.x</code>): all backend code. It holds the resolver behind the work item panel and the settings page, the function behind the workflow rule (<code>gate-validator</code>), the action functions, the job consumer (<code>run-consumer</code>), the use cases with the domain rules, and the engine, which is bundled in.
@@ -529,7 +529,7 @@
 </ul>
 <h3 id="13-3-environments-and-editions">13.3 Environments and editions</h3>
 <p>The app has a development and a production environment. Production was first deployed on 20 December 2026 as version 2.0.0 and again on the same day as 2.1.0, the version this page describes; the code, the manifest, the locale files and the resources have not changed since.</p>
-<p>The Marketplace edition is built from the same code: nothing under <code>src/</code>, <code>locales/</code> or <code>resources/</code> differs. Its manifest has its own app id, no <code>app.compatibility</code> entry and only the two Jira scopes. It works with Jira alone: the record is the Markdown file, and the Context tab searches work items only. As of 21 December 2026 the Marketplace edition is registered and not yet deployed.</p>
+<p>The Marketplace edition is built from the same code: nothing under <code>src/</code>, <code>locales/</code> or <code>resources/</code> differs. Its manifest has its own app id, no <code>app.compatibility</code> entry and only the two Jira scopes. It works with Jira alone: the record is the Markdown file, and the Context tab searches work items only. On 22 December 2026 the Marketplace edition was deployed to production as version 2.0.0, walked once on the publisher's demo site and submitted for listing under the name <span class="ui">“Drift Gate”</span>; the listing is in Atlassian's review.</p>
 <p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
 </section>
 <section class="chapter" id="sec-14-known-limits" aria-labelledby="14-known-limits">
