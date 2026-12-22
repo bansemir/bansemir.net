@@ -46,50 +46,8 @@
     </div>
   </header>
 
-  <div class="video-row frame">
-    <section class="sheet essays" aria-labelledby="video-title">
-      <div>
-        <h2 class="sheet-title" id="video-title">Video</h2>
-        <p>The app in 2 minutes and 24 seconds, from an AI change to the acceptance record. With English captions and music, without speech.</p>
-      </div>
-      <div class="video-player">
-        <div class="demo">
-          <video class="demo-video" width="1920" height="1080" controls playsinline preload="none" poster="/drift-gate/video/drift-gate-for-abap.webp" src="/drift-gate/video/drift-gate-for-abap.mp4" aria-label="Video: Drift Gate for ABAP in 2 minutes and 24 seconds"></video>
-          <button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Play video</button>
-        </div>
-        <details class="essay">
-          <summary><h3>The captions as text</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
-          <ol class="prose">
-            <li>An AI tool rewrote this query. The plant filter is gone.</li>
-            <li>Now the program can read the orders of every plant.</li>
-            <li>AI tools rewrite ABAP a whole package at a time. Who signs off?</li>
-            <li>An acceptance gate in Jira for ABAP code that an AI tool has changed.</li>
-            <li>For QA, transport owners and development leads who manage SAP changes in Jira.</li>
-            <li>Attach two abapGit exports to a work item: before and after.</li>
-            <li>We run the bundled demo. The gate says BLOCKED.</li>
-            <li>Every object gets a verdict: PASS, REVIEW or FAIL.</li>
-            <li>Each finding names its rule, the file and the line.</li>
-            <li>It shows the code before and after: here, a new check suppression.</li>
-            <li>With the workflow rule in place, Jira refuses the transition.</li>
-            <li>A FAIL cannot be approved. It needs corrected code.</li>
-            <li>In the demo, whoever started the audit may approve. With your own archives, another person must, by default.</li>
-            <li>The decision is recorded. The failed objects still hold the gate.</li>
-            <li>Corrected code, new run: decisions on unchanged objects carry over.</li>
-            <li>Every object passed or was approved: the gate is CLEARED.</li>
-            <li>The acceptance record states who decided what, on which archives.</li>
-            <li>Your own archives get the same audit. Here: real code, 19 objects.</li>
-            <li>A Rovo agent explains the results. It can only read.</li>
-            <li>Over MCP, an AI client checks one file of its own, before and after. Nothing is stored.</li>
-            <li>Fixed rules, no language model: same archives, same verdicts.</li>
-            <li>Run the two-step demo in Jira. No SAP system is needed.</li>
-          </ol>
-        </details>
-      </div>
-    </section>
-  </div>
-
-  <div class="essays-row frame">
-    <section class="sheet essays" aria-labelledby="essays-title">
+  <div class="background-row frame">
+    <section class="sheet essays main" aria-labelledby="essays-title">
       <h2 class="sheet-title" id="essays-title">Background</h2>
       <div class="essay-list">
         <details class="essay">
@@ -104,6 +62,13 @@
           <summary><h3>How it works</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
           <div class="prose"><p>The engine reads both archives, pairs the objects and their statements and applies the rules of its catalogue: 27 rules, 14 of them active in this version. They look for what an automatic rewrite tends to lose: a WHERE condition, an ORDER BY, an AUTHORITY-CHECK, a lock, a function module's signature, or for what it adds, such as a new check suppression. An object with a FAIL finding is FAIL, one with a REVIEW finding is REVIEW, the rest pass.</p><p>The gate adds the people. A FAIL is resolved only by a new run on corrected code. A REVIEW object is approved or rejected in the panel, and a decision carries over to the next run only while the object's files and findings stay the same. The workflow rule reads the gate from the app's own database and blocks when it cannot read it. The engine is a TypeScript port of a Python reference; the port is checked by replaying 13,059 recorded calls of the reference and comparing the results.</p></div>
         </details>
+      </div>
+    </section>
+    <section class="rail" aria-labelledby="video-title">
+      <h2 class="toc-title" id="video-title">Video</h2>
+      <div class="demo">
+        <video class="demo-video" width="1920" height="1080" controls playsinline preload="none" poster="/drift-gate/video/drift-gate-for-abap.webp" src="/drift-gate/video/drift-gate-for-abap.mp4" aria-label="Video: Drift Gate for ABAP in 2 minutes and 24 seconds"></video>
+        <button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Play video</button>
       </div>
     </section>
   </div>
@@ -491,7 +456,7 @@
 <p>This section applies only to the edition installed by link.</p>
 <p>The acceptance record is always attached to the work item as a Markdown file. With Confluence, the app also writes it as a Confluence page, and the Context tab also searches Confluence pages.</p>
 <ol class="steps">
-<li>A site admin connects Confluence to the app, when installing it or later under Atlassian Administration &gt; Apps &gt; Sites &gt; your site &gt; <span class="ui">“Connected apps”</span> &gt; <span class="ui">“Drift Gate for ABAP”</span>. This path is taken from Atlassian's documentation; the publisher connected Confluence with Atlassian's command-line tool <span class="name">(<code class="long">forge install -p Confluence</code>)</span> on its development installation and has not walked it. The app's permissions already include the Confluence ones (see Install).
+<li>A site admin connects Confluence to the app: when installing it, with the box <span class="ui">“Confluence”</span> in the installation dialog, or later under Atlassian Administration &gt; Apps &gt; Sites &gt; your site &gt; <span class="ui">“Connected apps”</span> &gt; <span class="ui">“Drift Gate for ABAP”</span> &gt; <span class="ui">“View app details”</span> &gt; <span class="ui">“Manage connections”</span>. The publisher connected Confluence the later way on 22 December 2026 and saw the box in the dialog without ticking it. The app's permissions already include the Confluence ones (see Install).
 <ul class="notes">
 <li class="expect"><span class="expect-label">Expected</span><span>On a work item, the record section no longer says <span class="ui">“Confluence is not connected to this app.”</span>; instead it says <span class="ui">“No Confluence space is chosen for this project, so the record is the Markdown file alone.”</span> until step 2 is done.</span>
 </li>
