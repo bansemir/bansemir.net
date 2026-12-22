@@ -60,7 +60,8 @@ find "$DEPLOY" -type f -exec chmod 644 {} +
 find "$DEPLOY" -type d -exec chmod 755 {} +
 
 FILE_COUNT=$(find "$DEPLOY" -type f | wc -l | tr -d ' ')
-MIRROR_OPTS="--verbose"
+# macOS helper files (.DS_Store, ._*) stay local: they would be readable on the live site
+MIRROR_OPTS="--verbose --exclude-glob .DS_Store --exclude-glob ._*"
 [[ $DRY_RUN  -eq 1 ]] && MIRROR_OPTS="$MIRROR_OPTS --dry-run"
 [[ $DO_DELETE -eq 1 ]] && MIRROR_OPTS="$MIRROR_OPTS --delete"
 
