@@ -59,6 +59,7 @@ bansemir.net/
 ├── de/index.html           ← Landing Page (German)
 ├── en/index.html           ← Landing Page (English)
 ├── case-study/             ← Case Study (DE + EN, static HTML)
+├── drift-gate/             ← Pages of the Jira app Drift Gate for ABAP (EN + DE, static HTML): guide with video, specifications, legal pages, samples
 ├── app/webapp/             ← SAPUI5 Application
 │   ├── Component.js        ← Root Component
 │   ├── manifest.json       ← App Descriptor, Models, Routing
