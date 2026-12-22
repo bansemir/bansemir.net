@@ -162,7 +162,7 @@ p,dd{text-wrap:pretty}
 .portrait .slot-item{width:100%;height:100%;object-fit:cover;border-radius:.125rem}
 
 /* Glatte Paneele in Wandfarbe: Fließtext steht nie über Löchern. */
-.brief-row .evidence .rail-title,.profile-row .history,.read-head,.read-sub,.toc,.stage-panel,.zone-intro,.zone-foot{background-color:var(--board);box-shadow:0 0 0 1rem var(--board)}
+.brief-row .evidence .rail-title,.profile-row .history,.read-head,.read-sub,.aside-next,.toc,.stage-panel,.zone-intro,.zone-foot{background-color:var(--board);box-shadow:0 0 0 1rem var(--board)}
 .panel-row{position:relative;isolation:isolate}
 .panel-row::before{content:"";position:absolute;inset:-1rem var(--page-x);z-index:-1;background:var(--board)}
 
@@ -452,7 +452,6 @@ h1 .role-line{color:var(--ink-2)}
 .case-driftgate .read-head .btn{white-space:normal;text-align:center}
 .case-driftgate .shot img{padding:clamp(.625rem,1.5vw,1.125rem);background:#fff}
 .case-driftgate .shot-night img{background:#1f1f21}
-.case-driftgate .sheet-foot+.note{margin-top:1.25rem}
 .app-shot{margin:.75rem .375rem .375rem}
 .app-shot a{display:block}
 .app-shot .slot-item{width:100%;height:auto;border-radius:.125rem;background:var(--sheet)}
@@ -474,6 +473,9 @@ h1 .role-line{color:var(--ink-2)}
 .shot img{width:100%;box-shadow:0 0 0 .0625rem var(--sheet-edge)}
 .shot figcaption{margin-top:.5rem;font-size:var(--fs-sm);line-height:1.45;color:var(--ink-3)}
 .read-aside{position:sticky;top:6.25rem;display:grid;gap:1.75rem}
+.aside-next{color:var(--ink-2)}
+.aside-next .link-arrow{display:inline-block;margin-top:.25rem;font-size:1.0625rem;line-height:1.35;text-wrap:balance;color:var(--ink)}
+.aside-next .link-arrow .icon{display:inline-block;margin-left:.5rem;vertical-align:-.1875rem}
 .toc-title{font-family:var(--font-label);font-weight:700;font-size:1.125rem;letter-spacing:.08em;text-transform:uppercase}
 .toc ol{list-style:none;padding:0;margin-top:.75rem;counter-reset:chapter}
 .toc li{counter-increment:chapter}
@@ -481,6 +483,12 @@ h1 .role-line{color:var(--ink-2)}
 .toc a::before{content:counter(chapter);min-width:1.25rem;font-weight:600;color:var(--ink-3)}
 .toc a:hover,.toc a[aria-current]{color:var(--ink)}
 .toc a[aria-current]{font-weight:600}
+/* Die Spalte bleibt beim Scrollen stehen: enger gesetzt, damit die Knoepfe bei 900 px Hoehe sichtbar bleiben */
+@media (min-width:70.0625rem){
+  .page-casestudy .read-aside{gap:1.25rem}
+  .page-casestudy .read-aside .nameplate-rows div{padding:.5rem 0}
+  .page-casestudy .toc a{padding:.3125rem 0}
+}
 .legal .subtitle{margin-top:.75rem;color:var(--ink-3)}
 .legal h2{margin-top:2.5rem}
 .legal h3{margin-top:1.5rem;font-size:1.125rem;font-weight:700}

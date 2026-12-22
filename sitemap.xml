@@ -56,18 +56,18 @@
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>https://bansemir.net/case-study/</loc>
-        <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/case-study/" />
-        <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/case-study/en/" />
-        <lastmod>2026-12-12</lastmod>
+        <loc>https://bansemir.net/case-study/sapui5-profil/</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/case-study/sapui5-profil/" />
+        <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/case-study/en/sapui5-profile/" />
+        <lastmod>2026-12-22</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>https://bansemir.net/case-study/en/</loc>
-        <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/case-study/" />
-        <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/case-study/en/" />
-        <lastmod>2026-12-12</lastmod>
+        <loc>https://bansemir.net/case-study/en/sapui5-profile/</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/case-study/sapui5-profil/" />
+        <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/case-study/en/sapui5-profile/" />
+        <lastmod>2026-12-22</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>

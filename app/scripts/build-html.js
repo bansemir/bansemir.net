@@ -240,7 +240,9 @@ var PAGES = {
     start: { de: "/de/", en: "/en/" },
     profile: { de: "/de/profil/", en: "/en/profile/" },
     toolkit: { de: "/de/toolkit/", en: "/en/toolkit/" },
-    casestudy: { de: "/case-study/", en: "/case-study/en/" },
+    // /case-study/ und /case-study/en/ haben keine eigene Seite: .htaccess leitet
+    // sie auf die aktuelle Case Study weiter (dieselbe wie im Menue, sign.html).
+    casestudy: { de: "/case-study/sapui5-profil/", en: "/case-study/en/sapui5-profile/" },
     casestudydriftgate: { de: "/case-study/drift-gate/", en: "/case-study/en/drift-gate/" },
     impressum: { de: "/legal/impressum.html" },
     datenschutz: { de: "/legal/datenschutz.html" },
@@ -262,8 +264,8 @@ var templates = [
     { tpl: "templates/profile.html", page: "profile", lang: "en", out: "en/profile/index.html" },
     { tpl: "templates/toolkit.html", page: "toolkit", lang: "de", out: "de/toolkit/index.html" },
     { tpl: "templates/toolkit.html", page: "toolkit", lang: "en", out: "en/toolkit/index.html" },
-    { tpl: "templates/case-study.html", page: "casestudy", lang: "de", out: "case-study/index.html", content: "content/casestudy-de.json" },
-    { tpl: "templates/case-study.html", page: "casestudy", lang: "en", out: "case-study/en/index.html", content: "content/casestudy-en.json" },
+    { tpl: "templates/case-study.html", page: "casestudy", lang: "de", out: "case-study/sapui5-profil/index.html", content: "content/casestudy-de.json" },
+    { tpl: "templates/case-study.html", page: "casestudy", lang: "en", out: "case-study/en/sapui5-profile/index.html", content: "content/casestudy-en.json" },
     { tpl: "templates/case-study-drift-gate.html", page: "casestudydriftgate", nav: "casestudy", lang: "de", out: "case-study/drift-gate/index.html", content: "content/casestudy-driftgate-de.json" },
     { tpl: "templates/case-study-drift-gate.html", page: "casestudydriftgate", nav: "casestudy", lang: "en", out: "case-study/en/drift-gate/index.html", content: "content/casestudy-driftgate-en.json" },
     { tpl: "legal/impressum.template.html", page: "impressum", lang: "de", out: "legal/impressum.html" },

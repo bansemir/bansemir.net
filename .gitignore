@@ -20,8 +20,8 @@ en/toolkit/index.html
 legal/impressum.html
 legal/datenschutz.html
 # Generated case-study pages (build-html.js outputs, same as de/en/legal above)
-case-study/index.html
-case-study/en/index.html
+case-study/sapui5-profil/index.html
+case-study/en/sapui5-profile/index.html
 case-study/drift-gate/index.html
 case-study/en/drift-gate/index.html
 # Generated Drift Gate pages (build-html.js outputs of drift-gate/**/index.template.html)

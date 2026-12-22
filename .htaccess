@@ -16,6 +16,11 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 # --- 301 redirect bare root to the German landing page --------------------------
 RewriteRule ^$ /de/ [R=301,L]
 
+# --- Bare case study address opens the current case study ------------------------
+# 302, not 301: the target changes when a newer case study is published.
+RewriteRule ^case-study/?$ /case-study/drift-gate/ [R=302,L]
+RewriteRule ^case-study/en/?$ /case-study/en/drift-gate/ [R=302,L]
+
 # --- Security headers -----------------------------------------------------------
 <IfModule mod_headers.c>
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://ui5.sap.com https://plausible.io; style-src 'self' 'unsafe-inline' https://ui5.sap.com; font-src 'self' https://ui5.sap.com; img-src 'self' data:; connect-src 'self' https://ui5.sap.com https://plausible.io; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"

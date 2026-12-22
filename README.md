@@ -2,7 +2,7 @@
 
 > A freelancer portfolio website built as a SAPUI5 application — because the best way to prove SAPUI5 expertise is to build with it.
 
-**[Live Site](https://bansemir.net)** · **[SAPUI5 App](https://bansemir.net/app/)** · **[Case Study](https://bansemir.net/case-study/)** · **[Case Study (EN)](https://bansemir.net/case-study/en/)** · **[Case Study: Drift Gate (EN)](https://bansemir.net/case-study/en/drift-gate/)**
+**[Live Site](https://bansemir.net)** · **[SAPUI5 App](https://bansemir.net/app/)** · **[Case Study](https://bansemir.net/case-study/sapui5-profil/)** · **[Case Study (EN)](https://bansemir.net/case-study/en/sapui5-profile/)** · **[Case Study: Drift Gate (EN)](https://bansemir.net/case-study/en/drift-gate/)**
 
 
 ## The Build
@@ -21,7 +21,7 @@ This site was built in a single evening session — from PRD to production — u
 | Commits | 19 in the initial build session |
 | UI5 Linter violations | 0 errors, 0 warnings |
 
-The full build process is documented as a [Case Study](https://bansemir.net/case-study/) with 13 screenshots showing every phase. The [PRD](docs/PRD.md) that started it all is in this repo.
+The full build process is documented as a [Case Study](https://bansemir.net/case-study/sapui5-profil/) with 13 screenshots showing every phase. The [PRD](docs/PRD.md) that started it all is in this repo.
 
 ![Implementation Timeline](assets/case-study/11-timeline.webp)
 

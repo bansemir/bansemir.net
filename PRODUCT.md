@@ -36,7 +36,7 @@ Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen
 ## Operating Context
 
 - **Einstieg:** Statische Landing Pages `/de/` und `/en/` (Root leitet auf `/de/`). Sie tragen SEO und den 30-Sekunden-Überblick.
-- **Vertiefung:** SAPUI5-Profil-App unter `/app/` mit Projekthistorie, Projektdetails, Skill-Matrix, Toolkit-Tabs und Case Study. Die Case Study gibt es zusätzlich als statische Seiten `/case-study/` und `/case-study/en/`.
+- **Vertiefung:** SAPUI5-Profil-App unter `/app/` mit Projekthistorie, Projektdetails, Skill-Matrix, Toolkit-Tabs und Case Study. Die Case Study gibt es zusätzlich als statische Seiten `/case-study/sapui5-profil/` und `/case-study/en/sapui5-profile/`; `/case-study/` leitet auf die aktuelle Case Study weiter (Drift Gate).
 - **Kontakt:** Calendly-Terminbuchung, dazu Kontakt- und Social-Links.
 - **Toolkit live:** Gehostete Toolkit-Apps im Portal app.bansemir.net, Zugang per Passkey oder Trial-Code.
 - **Inhaltspflege:** Projekthistorie, Skills und Toolkit-Kennzahlen werden außerhalb dieses Repos im CV-Master gepflegt und als Patch übernommen. Die Website ist Ausgabe, nicht Quelle dieser Inhalte.

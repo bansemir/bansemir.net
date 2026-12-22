@@ -99,7 +99,13 @@ check() { # label, url, grep-pattern ('' = just expect 200)
 check "landing page /de/"                  "https://$DOMAIN/de/"                       "favicon.png"
 check "UI5 app bootstrap (sap_horizon)"    "https://$DOMAIN/app/"                      "sap_horizon"
 check "app JSON model readable (perms)"    "https://$DOMAIN/app/model/projects.json"   ""
-check "case study (corrected narrative)"   "https://$DOMAIN/case-study/"               ""
+check "case study: Drift Gate"             "https://$DOMAIN/case-study/drift-gate/"    ""
+check "case study: SAPUI5 profile"         "https://$DOMAIN/case-study/sapui5-profil/" ""
+if curl -sI --max-time 15 "https://$DOMAIN/case-study/" | grep -qi "^location:.*/case-study/drift-gate/"; then
+    echo "  OK   /case-study/ opens the current case study"
+else
+    echo "  WARN /case-study/ does not redirect to /case-study/drift-gate/"
+fi
 if curl -sI --max-time 15 "https://$DOMAIN/de/" | grep -qi "content-security-policy"; then
     echo "  OK   security headers (.htaccess active)"
 else
