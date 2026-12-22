@@ -75,6 +75,8 @@
   "chapter8Img2Caption": "Example image caption.",
   "railLabel": "Page navigation",
   "chaptersLabel": "Chapters",
+  "otherCaseStudyLabel": "Another case study",
+  "otherCaseStudyTitle": "An Acceptance Gate for AI-Changed ABAP",
   "railMoreLabel": "More",
   "navHome": "Home",
   "navApp": "SAPUI5 profile",

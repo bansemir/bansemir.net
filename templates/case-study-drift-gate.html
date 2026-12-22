@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{L.title}} — {{NAME}}</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="{{L.metaDescription}}">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}{{URL.de}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}{{URL.en}}">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}{{URL.de}}">
+<meta property="og:title" content="{{L.title}} — {{NAME}}">
+<meta property="og:description" content="{{L.ogDescription}}">
+<meta property="og:image" content="https://{{DOMAIN}}/assets/drift-gate-finding-light.webp">
+<meta property="og:url" content="https://{{DOMAIN}}{{URL.self}}">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="{{OG_LOCALE}}">
+<meta property="og:locale:alternate" content="{{OG_LOCALE_ALT}}">
+<meta property="og:site_name" content="{{NAME}} — SAP Software Architect">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{L.title}} — {{NAME}}">
+<meta name="twitter:description" content="{{L.ogDescription}}">
+<meta name="twitter:image" content="https://{{DOMAIN}}/assets/drift-gate-finding-light.webp">
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "{{L.title}}",
+    "author": { "@type": "Person", "name": "{{NAME}}" },
+    "datePublished": "2026-12-22",
+    "image": "https://{{DOMAIN}}/assets/drift-gate-finding-light.webp",
+    "publisher": { "@type": "Person", "name": "{{NAME}}" }
+}
+</script>
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-casestudy case-driftgate" data-cta="page">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content" class="read">
+  <header class="read-head">
+    <h1 id="cs-title">{{L.title}}</h1>
+    <div class="read-head-body">
+      <div class="read-head-text">
+        <p class="lead">{{L.subtitle}}</p>
+        <p class="read-result">{{L.appTeaser}}</p>
+        <div class="actions" data-bar-anchor>
+          <a class="btn btn-plate" href="{{URL.driftgate}}">{{L.ctaGuide}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+      <figure class="app-shot">
+        <a href="{{URL.driftgate}}"><span class="slot"><img class="slot-item" data-themed="/assets/drift-gate-finding" src="/assets/drift-gate-finding-light.webp" alt="{{L.appShotAlt}}" width="1200" height="891" decoding="async"></span></a>
+        <figcaption>{{L.appShotCaption}}</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <div class="read-body">
+  <h2 class="read-sub" id="cs-sub">{{L.sheetTitle}}</h2>
+  <article class="sheet read-sheet" aria-labelledby="cs-sub">
+      <section class="chapter" id="kapitel-1" aria-labelledby="kapitel-1-title">
+        <h3 id="kapitel-1-title">{{L.chapter1Title}}</h3>
+        <p>{{L.chapter1Text}}</p>
+      </section>
+      <section class="chapter" id="kapitel-2" aria-labelledby="kapitel-2-title">
+        <h3 id="kapitel-2-title">{{L.chapter2Title}}</h3>
+        <p>{{L.chapter2Text}}</p>
+        <div class="shots">
+          <figure class="shot has-dark">
+            <a class="shot-day" href="/{{L.chapter2Img1Src}}"><img src="/{{L.chapter2Img1Src}}" alt="{{L.chapter2Img1Alt}}" width="1600" height="1492" loading="lazy" decoding="async"></a>
+            <a class="shot-night" href="/drift-gate/img/dark/settings-page.png"><img src="/drift-gate/img/dark/settings-page.png" alt="{{L.chapter2Img1Alt}}" width="1600" height="1492" loading="lazy" decoding="async"></a>
+            <figcaption>{{L.chapter2Img1Caption}}</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="chapter" id="kapitel-3" aria-labelledby="kapitel-3-title">
+        <h3 id="kapitel-3-title">{{L.chapter3Title}}</h3>
+        <p>{{L.chapter3Text}}</p>
+        <div class="shots shots--2">
+          <figure class="shot has-dark">
+            <a class="shot-day" href="/{{L.chapter3Img1Src}}"><img src="/{{L.chapter3Img1Src}}" alt="{{L.chapter3Img1Alt}}" width="1600" height="810" loading="lazy" decoding="async"></a>
+            <a class="shot-night" href="/drift-gate/img/dark/form-two-archives.png"><img src="/drift-gate/img/dark/form-two-archives.png" alt="{{L.chapter3Img1Alt}}" width="1600" height="810" loading="lazy" decoding="async"></a>
+            <figcaption>{{L.chapter3Img1Caption}}</figcaption>
+          </figure>
+          <figure class="shot has-dark">
+            <a class="shot-day" href="/{{L.chapter3Img2Src}}"><img src="/{{L.chapter3Img2Src}}" alt="{{L.chapter3Img2Alt}}" width="1600" height="921" loading="lazy" decoding="async"></a>
+            <a class="shot-night" href="/drift-gate/img/dark/object-table.png"><img src="/drift-gate/img/dark/object-table.png" alt="{{L.chapter3Img2Alt}}" width="1600" height="921" loading="lazy" decoding="async"></a>
+            <figcaption>{{L.chapter3Img2Caption}}</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="chapter" id="kapitel-4" aria-labelledby="kapitel-4-title">
+        <h3 id="kapitel-4-title">{{L.chapter4Title}}</h3>
+        <p>{{L.chapter4Text}}</p>
+        <div class="shots shots--2">
+          <figure class="shot has-dark">
+            <a class="shot-day" href="/{{L.chapter4Img1Src}}"><img src="/{{L.chapter4Img1Src}}" alt="{{L.chapter4Img1Alt}}" width="1600" height="489" loading="lazy" decoding="async"></a>
+            <a class="shot-night" href="/drift-gate/img/dark/transition-refused-blocked.png"><img src="/drift-gate/img/dark/transition-refused-blocked.png" alt="{{L.chapter4Img1Alt}}" width="1600" height="489" loading="lazy" decoding="async"></a>
+            <figcaption>{{L.chapter4Img1Caption}}</figcaption>
+          </figure>
+          <figure class="shot has-dark">
+            <a class="shot-day" href="/{{L.chapter4Img2Src}}"><img src="/{{L.chapter4Img2Src}}" alt="{{L.chapter4Img2Alt}}" width="1600" height="546" loading="lazy" decoding="async"></a>
+            <a class="shot-night" href="/drift-gate/img/dark/gate-cleared.png"><img src="/drift-gate/img/dark/gate-cleared.png" alt="{{L.chapter4Img2Alt}}" width="1600" height="546" loading="lazy" decoding="async"></a>
+            <figcaption>{{L.chapter4Img2Caption}}</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="chapter" id="kapitel-5" aria-labelledby="kapitel-5-title">
+        <h3 id="kapitel-5-title">{{L.chapter5Title}}</h3>
+        <p>{{L.chapter5Text}}</p>
+      </section>
+      <section class="chapter" id="kapitel-6" aria-labelledby="kapitel-6-title">
+        <h3 id="kapitel-6-title">{{L.chapter6Title}}</h3>
+        <p>{{L.chapter6Text}}</p>
+      </section>
+      <section class="chapter" id="kapitel-7" aria-labelledby="kapitel-7-title">
+        <h3 id="kapitel-7-title">{{L.chapter7Title}}</h3>
+        <p>{{L.chapter7Text}}</p>
+        <div class="shots">
+          <figure class="shot has-dark">
+            <a class="shot-day" href="/{{L.chapter7Img1Src}}"><img src="/{{L.chapter7Img1Src}}" alt="{{L.chapter7Img1Alt}}" width="1520" height="640" loading="lazy" decoding="async"></a>
+            <a class="shot-night" href="/drift-gate/img/dark/record-page-hashes.png"><img src="/drift-gate/img/dark/record-page-hashes.png" alt="{{L.chapter7Img1Alt}}" width="1520" height="640" loading="lazy" decoding="async"></a>
+            <figcaption>{{L.chapter7Img1Caption}}</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="chapter" id="kapitel-8" aria-labelledby="kapitel-8-title">
+        <h3 id="kapitel-8-title">{{L.chapter8Title}}</h3>
+        <p>{{L.chapter8Text}}</p>
+        <div class="shots">
+          <figure class="shot has-dark">
+            <a class="shot-day" href="/{{L.chapter8Img1Src}}"><img src="/{{L.chapter8Img1Src}}" alt="{{L.chapter8Img1Alt}}" width="1600" height="1291" loading="lazy" decoding="async"></a>
+            <a class="shot-night" href="/drift-gate/img/dark/details-review-decision.png"><img src="/drift-gate/img/dark/details-review-decision.png" alt="{{L.chapter8Img1Alt}}" width="1600" height="1291" loading="lazy" decoding="async"></a>
+            <figcaption>{{L.chapter8Img1Caption}}</figcaption>
+          </figure>
+        </div>
+      </section>
+      <p class="sheet-foot">{{L.otherCaseStudyLabel}}<br><a class="link-arrow" href="{{URL.casestudy}}">{{L.otherCaseStudyTitle}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+      <p class="note">{{L.notice}}</p>
+  </article>
+  </div>
+
+  <aside class="read-aside">
+    <section class="nameplate" aria-labelledby="session-title">
+      <h2 class="nameplate-title" id="session-title">{{L.statsLabel}}</h2>
+      <dl class="nameplate-rows">
+        <div><dt>{{L.stat0Label}}</dt><dd>{{L.stat0Value}}</dd></div>
+        <div><dt>{{L.stat1Label}}</dt><dd>{{L.stat1Value}}</dd></div>
+        <div><dt>{{L.stat2Label}}</dt><dd>{{L.stat2Value}}</dd></div>
+        <div><dt>{{L.stat3Label}}</dt><dd>{{L.stat3Value}}</dd></div>
+      </dl>
+    </section>
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">{{L.chaptersLabel}}</h2>
+      <ol id="tocList">
+          <li><a href="#kapitel-1">{{L.chapter1Title}}</a></li>
+          <li><a href="#kapitel-2">{{L.chapter2Title}}</a></li>
+          <li><a href="#kapitel-3">{{L.chapter3Title}}</a></li>
+          <li><a href="#kapitel-4">{{L.chapter4Title}}</a></li>
+          <li><a href="#kapitel-5">{{L.chapter5Title}}</a></li>
+          <li><a href="#kapitel-6">{{L.chapter6Title}}</a></li>
+          <li><a href="#kapitel-7">{{L.chapter7Title}}</a></li>
+          <li><a href="#kapitel-8">{{L.chapter8Title}}</a></li>
+      </ol>
+    </nav>
+    <div class="actions actions-stack aside-actions">
+      <a class="btn btn-go" href="{{CALENDLY_URL}}" target="_blank" rel="noopener">{{L.ctaCalendly}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.ctaCalendlyHint}}</span></a>
+      <a class="btn btn-line" href="{{URL.start}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-back"/></svg>{{L.ctaBack}}</a>
+    </div>
+  </aside>
+
+  <div class="read-close actions">
+    <a class="btn btn-go" href="{{CALENDLY_URL}}" target="_blank" rel="noopener">{{L.ctaCalendly}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> {{L.ctaCalendlyHint}}</span></a>
+    <a class="btn btn-line" href="{{URL.start}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-back"/></svg>{{L.ctaBack}}</a>
+  </div>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

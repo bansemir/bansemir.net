@@ -448,6 +448,11 @@ h1 .role-line{color:var(--ink-2)}
 .read-head .actions{margin-top:1.25rem}
 .read-head-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2rem;align-items:start;margin-top:1rem}
 .read-head-body .lead{margin-top:0}
+.case-driftgate .read{overflow-wrap:anywhere}
+.case-driftgate .read-head .btn{white-space:normal;text-align:center}
+.case-driftgate .shot img{padding:clamp(.625rem,1.5vw,1.125rem);background:#fff}
+.case-driftgate .shot-night img{background:#1f1f21}
+.case-driftgate .sheet-foot+.note{margin-top:1.25rem}
 .app-shot{margin:.75rem .375rem .375rem}
 .app-shot a{display:block}
 .app-shot .slot-item{width:100%;height:auto;border-radius:.125rem;background:var(--sheet)}
@@ -464,6 +469,8 @@ h1 .role-line{color:var(--ink-2)}
 .shots{display:grid;gap:1.25rem;margin-top:1.5rem}
 .shots--2{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto}
 .shots--2 .shot{display:grid;grid-row:span 2;grid-template-rows:subgrid}
+.shot.has-dark{min-width:0}
+.shot>a{display:block;align-self:start}
 .shot img{width:100%;box-shadow:0 0 0 .0625rem var(--sheet-edge)}
 .shot figcaption{margin-top:.5rem;font-size:var(--fs-sm);line-height:1.45;color:var(--ink-3)}
 .read-aside{position:sticky;top:6.25rem;display:grid;gap:1.75rem}
@@ -500,7 +507,7 @@ h1 .role-line{color:var(--ink-2)}
 .doc .chapter h3.fault strong,.doc .chapter h3.fault strong .ui{font-weight:700}
 .doc .chapter h3.fault+p{margin-top:.375rem}
 .doc .ui{font-weight:600}
-.doc code{padding:.0625rem .3125rem;border-radius:.125rem;background:color-mix(in srgb,var(--ink) 9%,transparent);font-family:var(--font-text);font-weight:600;font-size:.9375em;letter-spacing:.03em;font-variant-ligatures:none;white-space:nowrap}
+.doc code,.case-driftgate code{padding:.0625rem .3125rem;border-radius:.125rem;background:color-mix(in srgb,var(--ink) 9%,transparent);font-family:var(--font-text);font-weight:600;font-size:.9375em;letter-spacing:.03em;font-variant-ligatures:none;white-space:nowrap}
 .doc code.long{white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .doc .name{display:inline-block;max-width:100%;vertical-align:baseline}
 .doc td .name{display:inline}
@@ -574,10 +581,10 @@ h1 .role-line{color:var(--ink-2)}
 .doc-shot.is-narrow a{max-width:27.5rem}
 .doc-shot img{display:block;box-sizing:border-box;width:100%;height:auto;padding:clamp(.625rem,1.5vw,1.125rem);border:.0625rem solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:.125rem;background:#fff}
 /* a picture that exists in both themes: the night theme shows the one taken in the product's dark theme */
-.doc-shot .shot-night{display:none}
+:is(.doc-shot,.shot) .shot-night{display:none}
 .doc-shot .shot-night img{background:#1f1f21}
-[data-theme="dark"] .doc-shot.has-dark .shot-day{display:none}
-[data-theme="dark"] .doc-shot.has-dark .shot-night{display:block}
+[data-theme="dark"] :is(.doc-shot,.shot).has-dark .shot-day{display:none}
+[data-theme="dark"] :is(.doc-shot,.shot).has-dark .shot-night{display:block}
 .doc .notes>li.shot{padding-left:0}
 .doc .notes>li.shot::before{content:none}
 .doc .notes>li.shot .doc-shot{margin-top:.25rem}

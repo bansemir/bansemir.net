@@ -75,6 +75,8 @@
   "chapter8Img2Caption": "Beispiel-Bildunterschrift.",
   "railLabel": "Seitennavigation",
   "chaptersLabel": "Kapitel",
+  "otherCaseStudyLabel": "Weitere Case Study",
+  "otherCaseStudyTitle": "Ein Abnahme-Gate für KI-geändertes ABAP",
   "railMoreLabel": "Weiter",
   "navHome": "Startseite",
   "navApp": "SAPUI5-Profil",

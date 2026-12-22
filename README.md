@@ -2,7 +2,7 @@
 
 > A freelancer portfolio website built as a SAPUI5 application — because the best way to prove SAPUI5 expertise is to build with it.
 
-**[Live Site](https://bansemir.net)** · **[SAPUI5 App](https://bansemir.net/app/)** · **[Case Study](https://bansemir.net/case-study/)** · **[Case Study (EN)](https://bansemir.net/case-study/en/)**
+**[Live Site](https://bansemir.net)** · **[SAPUI5 App](https://bansemir.net/app/)** · **[Case Study](https://bansemir.net/case-study/)** · **[Case Study (EN)](https://bansemir.net/case-study/en/)** · **[Case Study: Drift Gate (EN)](https://bansemir.net/case-study/en/drift-gate/)**
 
 
 ## The Build
@@ -58,7 +58,7 @@ bansemir.net/
 ├── index.html              ← Root redirect (language detection)
 ├── de/index.html           ← Landing Page (German)
 ├── en/index.html           ← Landing Page (English)
-├── case-study/             ← Case Study (DE + EN, static HTML)
+├── case-study/             ← Case studies: this site, Drift Gate (DE + EN, static HTML)
 ├── drift-gate/             ← Pages of the Jira app Drift Gate for ABAP (EN + DE, static HTML): guide with video, specifications, legal pages, samples
 ├── app/webapp/             ← SAPUI5 Application
 │   ├── Component.js        ← Root Component
@@ -131,6 +131,8 @@ cp content/landing-de.example.json     content/landing-de.json
 cp content/landing-en.example.json     content/landing-en.json
 cp content/casestudy-de.example.json   content/casestudy-de.json
 cp content/casestudy-en.example.json   content/casestudy-en.json
+cp content/casestudy-driftgate-de.example.json   content/casestudy-driftgate-de.json
+cp content/casestudy-driftgate-en.example.json   content/casestudy-driftgate-en.json
 ```
 
 The SAPUI5 app reads `app/webapp/model/config.json` directly. The static landing

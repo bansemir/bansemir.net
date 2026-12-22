@@ -25,7 +25,7 @@ bansemir.net/
 ├── index.html                  ← Root-Einstieg (noindex); .htaccess leitet / → /de/ (301)
 ├── templates/                  ← gemeinsame Templates DE/EN: start, profile, toolkit, case-study (+ partials/)
 ├── de/ en/                     ← generiert: Start (index.html), de/profil/ bzw. en/profile/, de/toolkit/ bzw. en/toolkit/
-├── case-study/ (+ en/)         ← generiert aus templates/case-study.html
+├── case-study/ (+ en/)         ← generiert aus templates/case-study.html; darunter drift-gate/ und en/drift-gate/ aus templates/case-study-drift-gate.html
 ├── legal/                      ← Impressum, Datenschutz: *.template.html → *.html (generiert, nur DE)
 ├── drift-gate/ (+ de/)         ← Seiten zur Jira-App „Drift Gate for ABAP“: Anleitung, funktionale und technische Spezifikation, Datenschutz, Nutzungsbedingungen (EN/DE), Beispielarchive und Pipeline-Schritt (EN) + Downloads.
 │                                 Die *.template.html erzeugt ein Konverter außerhalb dieses Repos aus den Markdown-Dokumenten der App: nicht von Hand ändern.
@@ -81,7 +81,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 
 **Landing Pages / Case Study** (`content/`, gitignored):
 - `content/landing-{de,en}.json` — Texte für Start, Profil, Toolkit-Seite und die gemeinsame Navigation (auch Basis für Case Study und Rechtliches); neue Schlüssel immer auch in `*.example.json`
-- `content/casestudy-{de,en}.json` — Case-Study-Seiten
+- `content/casestudy-{de,en}.json` — Case Study zum Bau der Website; `content/casestudy-driftgate-{de,en}.json` — Case Study zu Drift Gate. Beide verweisen aufeinander (`otherCaseStudyTitle` = Titel der jeweils anderen Seite)
 - Die übrigen Dateien in `content/` (`projects.json`, `skills.json`, `toolkit.json`, `i18n/`, `projects/`, `site-config.json`) sind Altbestand eines früheren Layouts. Der Build liest sie nicht.
 
 **Profil-Abgleich** (`assets/abgleich.js`): gleicht eingefügte Anforderungen im Browser gegen `app/model/skills.json` und `projects.json` ab. Die Regeln (Schreibweisen → Skill) stehen in `RULES`/`FACTS`. Ein neuer Skill in `skills.json` braucht ggf. eine Regel dort.
@@ -91,7 +91,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 ## Gitignored (nur im Hauptverzeichnis, nicht in Worktrees)
 
 - `.env`, `app/webapp/model/config.json`, `content/*` (außer `*.example.json`)
-- generierte HTML: `de/index.html`, `en/index.html`, `de/profil/`, `de/toolkit/`, `en/profile/`, `en/toolkit/` (je `index.html`), `legal/*.html`, `case-study/index.html`, `case-study/en/index.html`, `drift-gate/**/index.html`
+- generierte HTML: `de/index.html`, `en/index.html`, `de/profil/`, `de/toolkit/`, `en/profile/`, `en/toolkit/` (je `index.html`), `legal/*.html`, `case-study/index.html`, `case-study/en/index.html`, `case-study/drift-gate/index.html`, `case-study/en/drift-gate/index.html`, `drift-gate/**/index.html`
 - `dist/`, `/assets/toolkit/` (Staging-Duplikat; die App nutzt `app/webapp/assets/toolkit/`)
 - Ein frischer Klon läuft mit Kopien der `*.example.json` (README „Running from a Clone“). In Git-Worktrees fehlen die echten Dateien → `build-html.js` bricht ab. Dort die Dateien kopieren oder im Hauptverzeichnis bauen.
 

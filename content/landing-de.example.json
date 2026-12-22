@@ -169,6 +169,7 @@
   "driftGateGuide": "Anleitung und Installation",
   "driftGateFunctional": "Funktionale Spezifikation",
   "driftGateTechnical": "Technische Spezifikation",
+  "driftGateCaseStudy": "Zur Case Study",
   "driftGateMeta": "Regelbasiert, deterministisch, läuft ohne LLM – mit KI gebaut.",
   "essaysTitle": "Hintergrund",
   "stageLabel": "Ausgewählte Anwendung",
