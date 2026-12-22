@@ -44,6 +44,10 @@
     {
       "title": "Example card 3",
       "text": "Placeholder text for the third profile card."
+    },
+    {
+      "title": "Example card 4",
+      "text": "Placeholder text for the fourth profile card."
     }
   ],
   "toolkitDemoLabel": "Demo",
@@ -66,6 +70,7 @@
   "navSteckbrief": "At a glance",
   "navAbgleich": "Profile match",
   "navToolkit": "Toolkit",
+  "navDriftGate": "Drift Gate",
   "railMoreLabel": "More",
   "navApp": "SAPUI5 profile",
   "navCaseStudy": "Case study",
@@ -148,6 +153,23 @@
   "toolkitRuntimeValue": "rule-based, no LLM",
   "toolkitIntroLead": "Deterministic, traceable results based on SAP domain rules",
   "toolkitIntroNote": "Reproducible and without an LLM at runtime, built with Claude Code and Codex",
+  "driftGateHeading": "Drift Gate for ABAP",
+  "driftGateLabel": "Jira app",
+  "driftGateLead": "An acceptance gate in Jira for ABAP code that an AI tool has changed.",
+  "driftGateNote": "Rule-based, deterministic, and no AI decides.",
+  "driftGateText": "You attach two abapGit exports to a Jira work item, the state before and the state after, and every object gets the verdict PASS, REVIEW or FAIL. A FAIL needs corrected code. A REVIEW needs a person, and by default not the one who started the run. A workflow rule keeps the work item from moving on, on the transitions you add it to, until the gate is cleared, and an acceptance record states who decided what, on which archives. The audit is a heuristic one, not a proof of correctness: a PASS means that the rules found nothing to report.",
+  "driftGatePanelAlt": "The panel shows BLOCKED for Demo step 1 with the summary ‘11 object(s): 6 FAIL · 3 REVIEW · 2 PASS’.",
+  "driftGatePanelCaption": "The panel on the work item: the gate is blocked, and every object has its verdict.",
+  "driftGateDetailsAlt": "For ZCL_PM_COST_CALC, Details shows FAIL and DR-SUP-001 (New check suppression added), with the same SELECT under Before and After and the pseudo comment #EC CI_NOORDER added under After.",
+  "driftGateDetailsCaption": "A finding with its rule, the file and the line, and the code before and after.",
+  "driftGateTransitionAlt": "In front of the object table, Jira shows ‘Transition failed’ and reports that Drift Gate is ‘blocked — 6 failed, 0 rejected, 3 open review(s)’.",
+  "driftGateTransitionCaption": "Jira refuses the transition while the gate is blocked.",
+  "driftGateVideoLabel": "Video: Drift Gate for ABAP in 2 minutes and 24 seconds",
+  "driftGatePlay": "Play video",
+  "driftGateGuide": "Guide and installation",
+  "driftGateFunctional": "Functional specification",
+  "driftGateTechnical": "Technical specification",
+  "driftGateMeta": "Rule-based, deterministic, runs without an LLM — built with AI.",
   "essaysTitle": "Background",
   "stageLabel": "Selected application",
   "langLabel": "Language",

@@ -44,6 +44,10 @@
     {
       "title": "Beispiel-Karte 3",
       "text": "Platzhalter-Text für die dritte Profil-Karte."
+    },
+    {
+      "title": "Beispiel-Karte 4",
+      "text": "Platzhalter-Text für die vierte Profil-Karte."
     }
   ],
   "toolkitDemoLabel": "Demo",
@@ -66,6 +70,7 @@
   "navSteckbrief": "Steckbrief",
   "navAbgleich": "Profil-Abgleich",
   "navToolkit": "Toolkit",
+  "navDriftGate": "Drift Gate",
   "railMoreLabel": "Weiter",
   "navApp": "SAPUI5-Profil",
   "navCaseStudy": "Case Study",
@@ -148,6 +153,23 @@
   "toolkitRuntimeValue": "regelbasiert, ohne LLM",
   "toolkitIntroLead": "Deterministische, nachvollziehbare Ergebnisse auf Basis von SAP-Fachregeln",
   "toolkitIntroNote": "Reproduzierbar und ohne LLM zur Laufzeit, entwickelt mit Claude Code und Codex",
+  "driftGateHeading": "Drift Gate für ABAP",
+  "driftGateLabel": "Jira-App",
+  "driftGateLead": "Ein Abnahme-Gate in Jira für ABAP-Code, den ein KI-Werkzeug geändert hat.",
+  "driftGateNote": "Regelbasiert, deterministisch, und keine KI entscheidet.",
+  "driftGateText": "Sie hängen zwei abapGit-Exporte an einen Jira-Vorgang, den Stand vorher und den Stand nachher, und jedes Objekt erhält das Urteil PASS, REVIEW oder FAIL. Ein FAIL braucht korrigierten Code. Ein REVIEW braucht eine Person, und standardmäßig nicht die, die den Lauf gestartet hat. Eine Workflow-Regel verhindert an den Übergängen, an denen Sie sie hinzufügen, dass der Vorgang weitergeht, bis das Gate freigegeben ist, und ein Abnahmeprotokoll hält fest, wer was entschieden hat und auf welchen Archiven. Das Audit ist ein Heuristik-Audit, kein Korrektheitsbeweis: Ein PASS bedeutet, dass die Regeln nichts zu melden gefunden haben.",
+  "driftGatePanelAlt": "Das Panel nach Demo-Schritt 1: Status BLOCKED mit dem Grund, die Kennzeichen DEMO und Demo step 1, der Demo-Hinweis und die Zusammenfassung mit 6 FAIL, 3 REVIEW und 2 PASS.",
+  "driftGatePanelCaption": "Das Panel am Vorgang: Das Gate ist gesperrt, und jedes Objekt hat sein Urteil.",
+  "driftGateDetailsAlt": "Das Details-Fenster von ZCL_PM_COST_CALC: Der Befund DR-SUP-001 zeigt dieselbe SELECT-Anweisung unter Before und unter After; die Fassung unter After endet mit dem Pseudokommentar EC CI_NOORDER.",
+  "driftGateDetailsCaption": "Ein Befund mit Regel, Datei und Zeile und dem Code vorher und nachher.",
+  "driftGateTransitionAlt": "Die Meldung Transition failed von Jira mit dem Text der Regel: blocked, 6 failed, 0 rejected, 3 open reviews, vor der Objekttabelle.",
+  "driftGateTransitionCaption": "Jira lehnt den Übergang ab, solange das Gate gesperrt ist.",
+  "driftGateVideoLabel": "Video: Drift Gate für ABAP in 2 Minuten und 24 Sekunden",
+  "driftGatePlay": "Video abspielen",
+  "driftGateGuide": "Anleitung und Installation",
+  "driftGateFunctional": "Funktionale Spezifikation",
+  "driftGateTechnical": "Technische Spezifikation",
+  "driftGateMeta": "Regelbasiert, deterministisch, läuft ohne LLM – mit KI gebaut.",
   "essaysTitle": "Hintergrund",
   "stageLabel": "Ausgewählte Anwendung",
   "langLabel": "Sprache",

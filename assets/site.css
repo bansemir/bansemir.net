@@ -253,6 +253,23 @@ h1 .role-line{color:var(--ink-2)}
 .close-facts dt{font-family:var(--font-label);font-weight:600;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 
 .zone-start{max-width:var(--max);margin:var(--section) auto 0;margin-inline:max(var(--page-x),calc((100% - var(--max)) / 2 + var(--page-x)))}
+
+/* Drift Gate trägt dasselbe gelbe Band wie das Toolkit. */
+.drift-gate{background:var(--board)}
+.drift-gate .zone-intro,.drift-gate .zone-foot{box-shadow:none}
+.drift-gate .zone-plate a:focus-visible{outline-color:var(--plate-ink)}
+.drift-gate-text{max-width:66ch}
+.drift-gate-media{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:1.5rem}
+.drift-gate-media .doc-shot{margin:0}
+.drift-gate-media figcaption{margin-top:.5rem}
+.drift-gate-media .demo{margin-block:.375rem}
+.drift-gate-media .demo-video{aspect-ratio:16/9}
+.drift-gate-media .demo-play{width:max-content;max-width:95%;white-space:normal;line-height:1.15}
+@media (width > 60rem){
+  .drift-gate-text{max-width:none;columns:2;column-gap:var(--gap)}
+  .drift-gate-media{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+}
+
 .wall-start{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem 1.5rem}
 .wall-start li:nth-child(1){grid-column:span 2;grid-row:span 2}
 .wall-start li:nth-child(1) .plate{font-size:1.0625rem;min-height:2.5rem}
@@ -699,8 +716,11 @@ h1 .role-line{color:var(--ink-2)}
 }
 
 /* ---- Stationsschild zwischen Phone und Schreibtisch ---- */
-/* Von 68rem abwaerts ruecken Abstaende und Schrift des Schilds stufenlos zusammen, damit eine Zeile reicht;
-   unter 54rem bekommt die Navigation eine eigene Zeile, der Knopf bleibt oben. Ab 68rem gelten die Grundwerte. */
+/* Bis 70rem steht die Navigation unter dem Knopf. Darueber bleibt das Schild
+   einzeilig, mit engeren Abstaenden bis zur vollen Breite von 1180px. */
+@media (70rem < width < 73.75rem){
+  .sign,.sign-nav{gap:1rem}
+}
 @media (min-width:48.0625rem) and (max-width:67.9375rem){
   .sign{gap:clamp(1rem,7.4286vw - 3.0114rem,2.75rem);padding-left:clamp(1.5rem,3.5714vw - .4286rem,2rem);padding-right:clamp(1.5rem,1.7857vw + .5357rem,1.75rem)}
   .sign-mark{font-size:clamp(1.0625rem,.3393rem + 1.3393vw,1.25rem)}
@@ -709,7 +729,7 @@ h1 .role-line{color:var(--ink-2)}
   .sign-tools{gap:clamp(.625rem,2.6786vw - .8214rem,1rem)}
   .sign-cta{padding:0 clamp(.75rem,2.6786vw - .6964rem,1.125rem);font-size:clamp(1rem,.7589rem + .4464vw,1.0625rem)}
 }
-@media (min-width:48.0625rem) and (max-width:53.9375rem){
+@media (48rem < width <= 70rem){
   html{scroll-padding-top:9rem}
   .sign{flex-wrap:wrap;row-gap:0}
   .sign::before,.sign::after{top:1.875rem}
@@ -771,6 +791,14 @@ h1 .role-line{color:var(--ink-2)}
   .action-bar .bar-state{display:flex;align-items:center;gap:.5rem;font-family:var(--font-label);font-weight:700;font-size:1.0625rem;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
   .action-bar .btn{flex:1;min-height:2.875rem;font-size:1.125rem}
   .bar-visible body{padding-bottom:4.5rem}
+}
+
+@media (width < 30rem){
+  .sign{padding-inline:1.25rem;column-gap:.5rem}
+  .sign-tools,.lang-switch{gap:.5rem}
+  .sign-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;justify-items:center}
+  .sign-nav a{grid-column:span 2}
+  .sign-nav a:nth-child(4){grid-column:2 / span 2}
 }
 
 @media (prefers-reduced-motion:reduce){
