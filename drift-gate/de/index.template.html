@@ -97,7 +97,7 @@
 <p>Drift Gate gibt es in zwei Editionen. Die kostenlose Edition für den Atlassian Marketplace funktioniert mit Jira allein und deklariert zwei Berechtigungen; sie wurde am 22. Dezember 2026 unter dem Namen <span class="ui">„Drift Gate“</span> zur Aufnahme in den Marketplace eingereicht und wird von Atlassian geprüft. Die per Link installierte Edition funktioniert zusätzlich mit Confluence und deklariert sechs. Diese Anleitung kennzeichnet, was nur für eine der beiden Editionen gilt.</p>
 <p>Gehen Sie die Abschnitte der Reihe nach durch. Jeder Schritt sagt, was Sie sehen sollten. Text in Anführungszeichen ist genau das, was auf dem Bildschirm steht oder was Sie eingeben. Die eigenen Texte der App sind auf Deutsch zitiert, so wie die App sie zeigt, wenn Jira auf Deutsch eingestellt ist. Auf Englisch zitiert sind die Texte der App, die es nur auf Englisch gibt (Name und Meldungen der Workflow-Regel, die Gesprächseinstiege des Agenten, der Titel der Protokollseite in Confluence), und die Antworten der Tools an MCP-Clients, die ohne Sprachangabe englisch sind. Die Texte von Jira, Confluence und der Atlassian-Administration sind ebenfalls auf Englisch zitiert, so wie sie bei der Prüfung dieser Schritte auf dem Bildschirm standen; ist Ihr Jira auf Deutsch eingestellt, tragen diese Menüpunkte und Schaltflächen deutsche Bezeichnungen.</p>
 <p>Die Navigation von Jira nennt ein Projekt einen Bereich (<span class="ui">„space“</span>). Die eigenen Texte der App sagen <span class="ui">„Projekt“</span>. Beides bedeutet hier dasselbe.</p>
-<p>Die Bilder in dieser Anleitung zeigen die Version 2.1.0 der App in englischer Sprache, auf der Demo-Site des Herausgebers mit den mitgelieferten Demodaten, so wie sie am 21. Dezember 2026 aussah. Wo das Panel die Person nennt, die den Lauf gestartet hat, verdeckt ein grauer Balken den Namen.</p>
+<p>Die Bilder in dieser Anleitung zeigen die Version 2.1.0 der App in englischer Sprache, auf der Demo-Site des Herausgebers mit den mitgelieferten Demodaten, so wie sie am 21. Dezember 2026 aussah. Fünf Bilder stammen vom 22. Dezember 2026: der Installationsdialog, die Einstellungsseite, der Dialog <span class="ui">„Add rule“</span> im Workflow-Editor von Jira, das Formular mit zwei gewählten Beispielarchiven und die Tools-Einstellung in Atlassian Administration. Wo das Panel die Person nennt, die den Lauf gestartet hat, oder der Installationsdialog den Herausgeber nennt, verdeckt ein grauer Balken den Namen.</p>
 
     </div>
 <section class="chapter" id="sec-was-sie-brauchen" aria-labelledby="was-sie-brauchen">
@@ -129,6 +129,8 @@
 </li>
 <li>Wählen Sie Ihre Jira-Site und bestätigen Sie die Installation.
 <ul class="notes">
+<li class="shot"><figure class="doc-shot"><a href="/drift-gate/img/install-dialog.png"><img src="/drift-gate/img/install-dialog.png" alt="Der Installationsdialog: die Liste Select a site to install this app on für die Site, darunter Jira als Ziel der Installation und Confluence als zusätzliche App mit leerem Kästchen; ein grauer Balken verdeckt den Namen des Herausgebers im Titel." width="1440" height="1142" loading="lazy" decoding="async"></a></figure>
+</li>
 <li>Die per Link installierte Edition deklariert sechs Berechtigungen: <code>read:jira-work</code> und <code>write:jira-work</code> für Jira sowie <span class="name"><code class="long">read:<wbr>space:<wbr>confluence</code>,</span> <span class="name"><code class="long">read:<wbr>page:<wbr>confluence</code>,</span> <span class="name"><code class="long">write:<wbr>page:<wbr>confluence</code></span> und <code>search:confluence</code> für Confluence. Die Marketplace-Edition deklariert nur die beiden Jira-Berechtigungen. Der Zustimmungsbildschirm kann zusätzlich <code>offline_access</code> aufführen.
 </li>
 <li>Confluence ist optional. Die App funktioniert mit Jira allein und nutzt die vier Confluence-Berechtigungen erst, wenn Confluence mit ihr verbunden ist.
@@ -158,6 +160,8 @@
 <li>Optional: Öffnen Sie die Einstellungsseite unter Space settings &gt; Apps &gt; <span class="ui">„Drift Gate“</span>.
 <ul class="notes">
 <li class="expect"><span class="expect-label">Erwartet</span><span>Die Überschrift <span class="ui">„Drift-Gate-Einstellungen“</span> und zwei Schalter. <span class="ui">„Unabhängige Freigabe“</span> ist eingeschaltet. <span class="ui">„Demoläufe erlauben“</span> ist eingeschaltet.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/settings-page.png"><img src="/drift-gate/img/settings-page.png" alt="Die Einstellungsseite Drift Gate settings mit den Schaltern Independent approval und Allow demo runs, beide eingeschaltet, und der Liste Confluence space for the acceptance record, die erscheint, sobald Confluence verbunden ist." width="1600" height="1492" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/settings-page.png"><img src="/drift-gate/img/dark/settings-page.png" alt="Die Einstellungsseite Drift Gate settings mit den Schaltern Independent approval und Allow demo runs, beide eingeschaltet, und der Liste Confluence space for the acceptance record, die erscheint, sobald Confluence verbunden ist." width="1600" height="1492" loading="lazy" decoding="async"></a></figure>
 </li>
 <li>Lassen Sie für die Demo beide eingeschaltet.
 </li>
@@ -306,6 +310,8 @@
 </li>
 <li>Wählen Sie <span class="ui">„Drift Gate: acceptance cleared“</span> im Dialog <span class="ui">„Add rule“</span>. Der Dialog nennt die App, zu der die Regel gehört; das sollte <span class="ui">„Drift Gate for ABAP“</span> sein. Wählen Sie dann <span class="ui">„Select“</span>.
 <ul class="notes">
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/add-rule-dialog.png"><img src="/drift-gate/img/add-rule-dialog.png" alt="Der Dialog Add rule im Workflow-Editor: Unter Validate details ist die Regel Drift Gate: acceptance cleared ausgewählt, und die linke Spalte führt Drift Gate for ABAP unter MARKETPLACE RULES auf." width="1600" height="1400" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/add-rule-dialog.png"><img src="/drift-gate/img/dark/add-rule-dialog.png" alt="Der Dialog Add rule im Workflow-Editor: Unter Validate details ist die Regel Drift Gate: acceptance cleared ausgewählt, und die linke Spalte führt Drift Gate for ABAP unter MARKETPLACE RULES auf." width="1600" height="1400" loading="lazy" decoding="async"></a></figure>
+</li>
 <li class="expect"><span class="expect-label">Erwartet</span><span>Die Seite zeigt <span class="ui">„This rule requires no configuration.“</span></span>
 </li>
 </ul>
@@ -401,6 +407,8 @@
 <li><span class="ui">„Name der Welle“</span>: optional, eine Zeile mit höchstens 120 Zeichen. Eine Welle sind die Objekte eines Archivpaars, die in einem Lauf geprüft werden. Ihr Urteil ist das höchste Urteil ihrer Objekte; das Abnahmeprotokoll nennt es, das Panel nicht.
 </li>
 <li><span class="ui">„Erzeuger (angegeben, nicht geprüft)“</span>: das Werkzeug, das die Änderung erzeugt hat, oder <span class="ui">„Nicht angegeben“</span>. Die App hält es so fest, wie Sie es angeben, und prüft es nicht.
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/drift-gate/img/form-two-archives.png"><img src="/drift-gate/img/form-two-archives.png" alt="Das Formular Audit two attachments mit real-code-old.zip als Archiv vorher und real-code-new.zip als Archiv nachher, dem Wellennamen Persistence rewrite, dem Erzeuger Not declared und der Schaltfläche Start the acceptance run." width="1600" height="810" loading="lazy" decoding="async"></a><a class="shot-night" href="/drift-gate/img/dark/form-two-archives.png"><img src="/drift-gate/img/dark/form-two-archives.png" alt="Das Formular Audit two attachments mit real-code-old.zip als Archiv vorher und real-code-new.zip als Archiv nachher, dem Wellennamen Persistence rewrite, dem Erzeuger Not declared und der Schaltfläche Start the acceptance run." width="1600" height="810" loading="lazy" decoding="async"></a></figure>
 </li>
 </ul>
 </li>
@@ -506,6 +514,8 @@
 <li><strong>Schalten Sie die Tools ein</strong> (ein Site- oder Organisationsadministrator, einmal je Site). Öffnen Sie in Atlassian Administration Apps &gt; Sites &gt; Ihre Site &gt; <span class="ui">„Connected apps“</span>, wählen Sie <span class="ui">„Drift Gate for ABAP“</span> und dann <span class="ui">„View app details“</span>. Suchen Sie auf dem Tab <span class="ui">„Details“</span> den Abschnitt <span class="ui">„TOOLS“</span>. Wählen Sie <span class="ui">„Enable tools“</span> unter <span class="ui">„Expose tools to MCP-compatible apps“</span> und bestätigen Sie mit <span class="ui">„Enable“</span>.
 <ul class="notes">
 <li class="expect"><span class="expect-label">Erwartet</span><span>Die Einstellung lautet <span class="ui">„Enabled“</span>.</span>
+</li>
+<li class="shot"><figure class="doc-shot"><a href="/drift-gate/img/mcp-tools-enabled.png"><img src="/drift-gate/img/mcp-tools-enabled.png" alt="Atlassian Administration, Tab Details der App: Im Abschnitt TOOLS steht Expose tools to MCP-compatible apps auf Enabled, darunter die Schaltfläche Disable tools." width="1600" height="569" loading="lazy" decoding="async"></a></figure>
 </li>
 <li>Der externe Zugriff ist standardmäßig ausgeschaltet und wird je Site eingestellt. Nach der Dokumentation von Atlassian schalten Sie die Tools ein, die Sie bereitstellen möchten. Schalten Sie alle sieben ein, die die App anbietet, damit die folgenden Schritte funktionieren.
 </li>
