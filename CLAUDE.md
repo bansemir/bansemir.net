@@ -166,7 +166,7 @@ Alle Agenten aus `~/.claude/agents/`. Der `project-planner` teilt größere Arbe
 - `@ui5/mcp-server`: `get_guidelines`, `run_ui5_linter`, `run_manifest_validation`, `get_api_reference`
 - `@sap-ux/fiori-mcp-server`: `search_docs`, `list_functionality`
 
-**SAP Accelerator Toolkit** (die auf der Seite gezeigten Apps) ist ein separates lokales Projekt. Pfade, Ports und Startbefehl stehen in der Projekt-Memory. Claude Code startet die Toolkit-Server selbständig (z. B. für Screenshots oder Demo-Clips); bei Fehlern nachfragen statt abbrechen.
+**Rulekit for SAP** (die auf der Seite gezeigten Apps) ist ein separates lokales Projekt. Pfade, Ports und Startbefehl stehen in der Projekt-Memory. Claude Code startet die Toolkit-Server selbständig (z. B. für Screenshots oder Demo-Clips); bei Fehlern nachfragen statt abbrechen.
 
 ## Commit-Format
 

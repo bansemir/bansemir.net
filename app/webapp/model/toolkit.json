@@ -1,6 +1,6 @@
 {
   "toolkit": {
-    "name": "SAP Accelerator Toolkit",
+    "name": "Rulekit for SAP",
     "gitRepos": "Alle Repos im Git-Account des Owners",
     "totalLines": 150000,
     "totalRules": 300,
@@ -35,8 +35,8 @@
       "id": "agent-access-check",
       "port": 9009,
       "title": {
-        "de": "SAP-Agenten-Zugriffscheck",
-        "en": "SAP agent access check"
+        "de": "Agenten-Zugriffscheck für SAP",
+        "en": "Agent access check for SAP"
       },
       "description": {
         "de": "Liest Code und Konfiguration von KI-Agenten aus einem Upload und zeigt, wo sie SAP-Systeme erreichen, auf welchem Weg und was SAP selbst zu diesem Weg veröffentlicht hat.",
@@ -91,8 +91,8 @@
       "id": "joule-enablement",
       "port": 9005,
       "title": {
-        "de": "SAP Joule & BTP-AI Enablement",
-        "en": "SAP Joule & BTP AI enablement"
+        "de": "Joule & BTP-AI Enablement für SAP",
+        "en": "Joule & BTP AI enablement for SAP"
       },
       "description": {
         "de": "Erzeugt aus einem Joule-Use-Case und bestehender On-Premise-Landschaft einen vollständigen Enablement-Blueprint plus Starter-Scaffolds — inklusive Alternative über SAP AI Core / Generative AI Hub bzw. ABAP AI SDK. Regelbasiert und deterministisch, kein Runtime-LLM.",
@@ -110,8 +110,8 @@
       "id": "rise-readiness",
       "port": 9006,
       "title": {
-        "de": "SAP Joule for RISE — Embedded Readiness",
-        "en": "SAP Joule for RISE — embedded readiness"
+        "de": "Joule for RISE — Embedded Readiness für SAP",
+        "en": "Joule for RISE — embedded readiness for SAP"
       },
       "description": {
         "de": "Prüft eine S/4HANA-Cloud-Private-Edition-Landschaft (RISE) darauf, ob embedded Joule aktiviert werden kann: Readiness-Gap-Analyse, Aktivierungs-Runbook und ausfüllbare Aktivierungsartefakte. Regelbasiert und deterministisch, kein Runtime-LLM.",

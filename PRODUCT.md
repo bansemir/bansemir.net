@@ -27,7 +27,7 @@ Kein einzelnes Merkmal trägt die Positionierung, sondern die Kombination, und z
 
 - **SAP-Tiefe:** 12+ Jahre SAP Fiori, ABAP, BTP und MII/MES. Fachlicher Schwerpunkt Produktion (PP, PM), Logistik (WM, eWM, YL) und Service (CS). Kunden u. a. Schwarz IT/Lidl, Zeppelin, ARYZTA, HUK-Coburg.
 - **Architektur-Breite:** Seit 2002 in der IT, 20+ Jahre Softwarearchitektur in vier Branchen (Versicherung, Logistik, Lebensmittelproduktion, Bauindustrie), davon 12 Jahre außerhalb der SAP-Welt (Java EE, WebSphere). Diplom-Informatiker mit Schwerpunkt KI (FAU Erlangen-Nürnberg).
-- **Eigene AI-Werkzeuge, nachprüfbar:** Das SAP Accelerator Toolkit ist regelbasiert und deterministisch, ohne LLM zur Laufzeit. Weder Code noch Fachdaten verlassen die Kundenumgebung. Die KI steckt im Bauen, nicht im Betrieb. Und die Website selbst ist eine SAPUI5-App, deren AI-gestützter Build offen dokumentiert ist (öffentliches Repo, Case Study).
+- **Eigene AI-Werkzeuge, nachprüfbar:** Das Rulekit for SAP ist regelbasiert und deterministisch, ohne LLM zur Laufzeit. Weder Code noch Fachdaten verlassen die Kundenumgebung. Die KI steckt im Bauen, nicht im Betrieb. Und die Website selbst ist eine SAPUI5-App, deren AI-gestützter Build offen dokumentiert ist (öffentliches Repo, Case Study).
 
 - **Schwerpunkte 2026 laut CV-Master:** Migration SAP MII/ME → SAP Digital Manufacturing (Wartungsende 2030; Anker ist die MII/ME/PCo-Praxis, keine DM-Projektreferenz behaupten) und AI-Enablement für SAP-Entwicklungsteams. Die Website führt Digital Manufacturing derzeit nicht als eigenen Schwerpunkt.
 
@@ -51,8 +51,8 @@ Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen
 - **Öffentliches Repo.** Getrackte Dateien enthalten keine Zugangsdaten, keine privaten Kontaktdaten und keine lokalen Pfade. Echte Inhalte (`content/*.json`, `config.json`) sind gitignored.
 - **Angebot:** Dienstleistung (Freelance-Projekte). Stundensatz 85–105 €/h, je nach Laufzeit und Auslastung: seit 06.08.2026 öffentlich, steht in der SAPUI5-App, die Landing führt ihn derzeit nicht. CV und Beraterprofil auf Anfrage.
 - **Zeitabhängige Aussagen:** „Verfügbar ab sofort · Stand <Monat Jahr>“ (ohne Prozentangabe) gilt nur, solange es stimmt; das Datum muss gepflegt werden.
-- **Toolkit-Umfang:** Die Seite zeigt aktuell zehn Toolkit-Apps, zuletzt ergänzt der SAP AI Test Acceptance Check (`app/webapp/model/toolkit.json`; der CV-Master nennt noch sechs). Drift Gate, die Jira-App auf Basis der Drift-Auditor-Engine, steht nur als Hinweis beim Drift-Audit, solange sie nicht veröffentlicht ist. Kennzahlen kommen aus dieser Datei und den i18n-Bundles, nicht aus Freitext.
-- **Begriffe:** „SAP Accelerator Toolkit“, „Interaktives SAPUI5-Profil“, „Case Study“, „Verfügbarkeit prüfen“, „AI-assisted Development“.
+- **Toolkit-Umfang:** Die Seite zeigt aktuell zehn Toolkit-Apps, zuletzt ergänzt der AI Test Acceptance Check für SAP (`app/webapp/model/toolkit.json`; der CV-Master nennt noch sechs). Drift Gate, die Jira-App auf Basis der Drift-Auditor-Engine, steht nur als Hinweis beim Drift-Audit, solange sie nicht veröffentlicht ist. Kennzahlen kommen aus dieser Datei und den i18n-Bundles, nicht aus Freitext.
+- **Begriffe:** „Rulekit for SAP“, „Interaktives SAPUI5-Profil“, „Case Study“, „Verfügbarkeit prüfen“, „AI-assisted Development“.
 - **Bewusst ausgeklammert:** Blog/Newsletter und ein Clean-Core-Check sind spätere Phasen, nicht Teil des heutigen Produkts.
 
 ## Brand Commitments

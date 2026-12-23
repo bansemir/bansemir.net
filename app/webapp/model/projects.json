@@ -89,8 +89,8 @@
       ],
       "highlight": true,
       "description": {
-        "de": "Gründung der freiberuflichen Selbstständigkeit als Software Architect für SAP-Projekte im DACH-Raum. Zwei Schwerpunkte: MES/MII → SAP Digital Manufacturing (Migrations-Assessment, Zielarchitektur, Schnittstellen-Redesign) und AI-Enablement für SAP-Entwicklungsteams (SAP Joule, ABAP AI, Claude Code – Rollout, Guardrails, Governance, Schulung). Toolkit-Ausbau auf zehn Anwendungen (150.000+ Zeilen Code, 17.000+ Tests): zwei Joule-Accelerator, ABAP Drift Auditor für KI-Änderungswellen, MII→DM Migration Accelerator für das Migrations-Assessment, SAP Agent Access Check für den Zugriff von KI-Agenten auf SAP-Systeme und SAP AI Test Acceptance Check für die Abnahme KI-erzeugter Testfälle. Eigene KI-Infrastruktur: Wissensbasis Alexandria, Job-Scout, Freelance Cockpit.",
-        "en": "Founded my freelance practice as a software architect for SAP projects across the DACH region. Two focus areas: MES/MII → SAP Digital Manufacturing (migration assessment, target architecture, interface redesign) and AI enablement for SAP development teams (SAP Joule, ABAP AI, Claude Code – rollout, guardrails, governance, training). Extended the toolkit to ten applications (150,000+ lines of code, 17,000+ tests): two Joule accelerators, the ABAP drift auditor for AI change waves, the MII→DM migration accelerator for migration assessments, the SAP agent access check for AI agents reaching SAP systems and the SAP AI test acceptance check for accepting AI-generated test cases. Own AI infrastructure: knowledge base Alexandria, job scout, freelance cockpit."
+        "de": "Gründung der freiberuflichen Selbstständigkeit als Software Architect für SAP-Projekte im DACH-Raum. Zwei Schwerpunkte: MES/MII → SAP Digital Manufacturing (Migrations-Assessment, Zielarchitektur, Schnittstellen-Redesign) und AI-Enablement für SAP-Entwicklungsteams (SAP Joule, ABAP AI, Claude Code – Rollout, Guardrails, Governance, Schulung). Ausbau von Rulekit auf zehn Anwendungen (150.000+ Zeilen Code, 17.000+ Tests): zwei Joule-Accelerator, ABAP Drift Auditor für KI-Änderungswellen, MII→DM Migration Accelerator für das Migrations-Assessment, Agent Access Check für den Zugriff von KI-Agenten auf SAP-Systeme und AI Test Acceptance Check für die Abnahme KI-erzeugter Testfälle. Eigene KI-Infrastruktur: Wissensbasis Alexandria, Job-Scout, Freelance Cockpit.",
+        "en": "Founded my freelance practice as a software architect for SAP projects across the DACH region. Two focus areas: MES/MII → SAP Digital Manufacturing (migration assessment, target architecture, interface redesign) and AI enablement for SAP development teams (SAP Joule, ABAP AI, Claude Code – rollout, guardrails, governance, training). Extended Rulekit to ten applications (150,000+ lines of code, 17,000+ tests): two Joule accelerators, the ABAP drift auditor for AI change waves, the MII→DM migration accelerator for migration assessments, the agent access check for AI agents reaching SAP systems and the AI test acceptance check for accepting AI-generated test cases. Own AI infrastructure: knowledge base Alexandria, job scout, freelance cockpit."
       }
     },
     {
@@ -101,8 +101,8 @@
         "en": "Dec 2024 – May 2026"
       },
       "role": {
-        "de": "Neuausrichtung – AI-assisted SAP Development & Aufbau des Accelerator-Toolkits",
-        "en": "Reorientation – AI-assisted SAP development & building the accelerator toolkit"
+        "de": "Neuausrichtung – AI-assisted SAP Development & Aufbau von Rulekit for SAP",
+        "en": "Reorientation – AI-assisted SAP development & building Rulekit for SAP"
       },
       "company": "Selbstständig",
       "client": {
@@ -131,8 +131,8 @@
       ],
       "highlight": true,
       "description": {
-        "de": "Bewusste Pause nach zehn Jahren PARAGON/INTECIO und Neuausrichtung auf KI-gestützte SAP-Entwicklung (Claude Code, OpenAI Codex, SAP Joule for Developers, Agenten-Orchestrierung). Aufbau der vier Kern-Anwendungen des eigenen regelbasierten SAP Accelerator-Toolkits (Ticket-Analyse, RAP/Fiori-Generator, Field-Change-Analyse, Code Review mit 250+ Prüfregeln; Python/FastAPI, kein Laufzeit-LLM), einer Bibliothek von 100+ Agenten-Definitionen und der Rule Engine RuleCore. Validierung durch die Case Study auf dieser Website (SAPUI5-Site in 63 Minuten orchestriert, ~4.000 Zeilen) und adversariale Audit-Runden. Zertifikat Anthropic Academy „Claude Code in Action“ (03/2026).",
-        "en": "Deliberate break after ten years at PARAGON/INTECIO and reorientation towards AI-assisted SAP development (Claude Code, OpenAI Codex, SAP Joule for Developers, agent orchestration). Built the four core applications of my rule-based SAP Accelerator Toolkit (ticket analysis, RAP/Fiori generator, field-change analysis, code review with 250+ validation rules; Python/FastAPI, no LLM at runtime), a library of 100+ agent definitions and the RuleCore rule engine. Validated by the case study on this site (SAPUI5 site orchestrated in 63 minutes, ~4,000 lines) and adversarial audit rounds. Anthropic Academy certificate “Claude Code in Action” (03/2026)."
+        "de": "Bewusste Pause nach zehn Jahren PARAGON/INTECIO und Neuausrichtung auf KI-gestützte SAP-Entwicklung (Claude Code, OpenAI Codex, SAP Joule for Developers, Agenten-Orchestrierung). Aufbau der vier Kern-Anwendungen des eigenen regelbasierten Toolkits Rulekit for SAP (Ticket-Analyse, RAP/Fiori-Generator, Field-Change-Analyse, Code Review mit 250+ Prüfregeln; Python/FastAPI, kein Laufzeit-LLM), einer Bibliothek von 100+ Agenten-Definitionen und der Rule Engine RuleCore. Validierung durch die Case Study auf dieser Website (SAPUI5-Site in 63 Minuten orchestriert, ~4.000 Zeilen) und adversariale Audit-Runden. Zertifikat Anthropic Academy „Claude Code in Action“ (03/2026).",
+        "en": "Deliberate break after ten years at PARAGON/INTECIO and reorientation towards AI-assisted SAP development (Claude Code, OpenAI Codex, SAP Joule for Developers, agent orchestration). Built the four core applications of my rule-based toolkit Rulekit for SAP (ticket analysis, RAP/Fiori generator, field-change analysis, code review with 250+ validation rules; Python/FastAPI, no LLM at runtime), a library of 100+ agent definitions and the RuleCore rule engine. Validated by the case study on this site (SAPUI5 site orchestrated in 63 minutes, ~4,000 lines) and adversarial audit rounds. Anthropic Academy certificate “Claude Code in Action” (03/2026)."
       }
     },
     {
