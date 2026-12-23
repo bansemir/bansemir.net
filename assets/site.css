@@ -270,8 +270,12 @@ h1 .role-line{color:var(--ink-2)}
   .drift-gate-media{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 }
 
-.wall-start{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem 1.5rem}
-.wall-start li:nth-child(1){grid-column:span 2;grid-row:span 2}
+/* Zehn Werkzeuge in drei vollen Reihen: das erste gross, daneben vier, darunter fuenf.
+   20 Spalten, weil vier und fuenf Kacheln nebeneinander darin aufgehen. */
+.wall-start{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:1.25rem 1.5rem}
+.wall-start li{grid-column:span 5}
+.wall-start li:nth-child(n+6){grid-column:span 4}
+.wall-start li:nth-child(1){grid-column:span 10;grid-row:span 2}
 .wall-start li:nth-child(1) .plate{font-size:1.0625rem;min-height:2.5rem}
 
 /* ---- Startseite: Kurzprofil, Belege, Kontakt ---- */
@@ -391,7 +395,7 @@ h1 .role-line{color:var(--ink-2)}
 .bench-grid .wall-kit{grid-column:1}
 .bench-grid .stage{grid-column:2 / span 2}
 .wall-kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 1.375rem}
-.wall-kit li:first-child{grid-column:span 2}
+.wall-kit li:first-child,.wall-kit li:nth-child(even):last-child{grid-column:span 2}
 .wall-kit .plate{min-height:2.75rem;font-size:.875rem}
 .tool[aria-selected="true"] .slot-item{opacity:0;transform:translate(-.75rem,-1rem);box-shadow:none}
 .tool[aria-selected="true"] .slot::after{content:attr(data-state);position:absolute;inset:.625rem;display:flex;align-items:center;justify-content:center;border:.125rem dashed var(--plate-seam);border-radius:.125rem;font-family:var(--font-label);font-weight:600;font-size:.875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--plate-ink-2)}
@@ -698,13 +702,16 @@ h1 .role-line{color:var(--ink-2)}
   .brief-row .nameplate-rows div:nth-last-child(2){border-bottom:0}
   .evidence .plates{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wall-start{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wall-start li:nth-child(n){grid-column:auto}
+  .wall-start li:nth-child(1){grid-column:1/-1;grid-row:auto}
   .bench-grid{grid-template-columns:minmax(0,1fr)}
   .bench-grid .wall-kit,.bench-grid .stage{grid-column:auto}
   .bench-grid .stage{order:-1}
   .wall-kit .tool[aria-selected="true"] .slot-item{display:none}
   .wall-kit .tool[aria-selected="true"] .slot{min-height:3.25rem}
   .wall-kit{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .wall-kit li:first-child{grid-row:span 2}
+  .wall-kit li:nth-child(even):last-child{grid-column:auto}
+  .wall-kit li:first-child{grid-column:span 3}
   .stage{position:static}
   .read{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "aside" "sheet" "close"}
   .read-single{grid-template-areas:none}

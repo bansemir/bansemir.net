@@ -4,7 +4,7 @@
     "gitRepos": "Alle Repos im Git-Account des Owners",
     "totalLines": 150000,
     "totalRules": 300,
-    "totalTests": 15000,
+    "totalTests": 17000,
     "totalDomains": 10,
     "result": {
       "de": "Deterministische, nachvollziehbare Ergebnisse auf Basis von SAP-Fachregeln – reproduzierbar und ohne LLM zur Laufzeit.",
@@ -46,7 +46,7 @@
         "rules": 23,
         "sources": 69,
         "functionModules": 5371,
-        "tests": 6849,
+        "tests": 6885,
         "lines": 33600
       }
     },
@@ -69,6 +69,25 @@
       }
     },
     {
+      "id": "test-acceptance-check",
+      "port": 9010,
+      "title": {
+        "de": "KI-Testfall-Abnahme",
+        "en": "AI test acceptance check"
+      },
+      "description": {
+        "de": "Prüft KI-erzeugte Testfälle gegen das BPMN-Prozessmodell und liefert ein Urteil je Testfall (bestanden, prüfen oder fehlgeschlagen), die Abdeckung und eine Lückenliste, mit der die KI nachbessern kann.",
+        "en": "Checks AI-generated test cases against the BPMN process model and returns a verdict per test case (passed, review or failed), the coverage and a gap list the AI can work from."
+      },
+      "stats": {
+        "rules": 44,
+        "modelRules": 18,
+        "testCaseRules": 26,
+        "tests": 734,
+        "lines": 7400
+      }
+    },
+    {
       "id": "joule-enablement",
       "port": 9005,
       "title": {
@@ -83,7 +102,7 @@
         "capabilities": 10,
         "catalogEntries": 121,
         "scaffolds": 15,
-        "tests": 577,
+        "tests": 648,
         "lines": 11100
       }
     },
@@ -102,7 +121,7 @@
         "readinessChecks": 9,
         "activationSteps": 17,
         "artifactTemplates": 6,
-        "tests": 296,
+        "tests": 412,
         "lines": 6900
       }
     },
@@ -122,7 +141,7 @@
         "impactLayers": 9,
         "examples": 29,
         "lines": 34500,
-        "tests": 896
+        "tests": 936
       }
     },
     {
@@ -140,7 +159,7 @@
         "rules": 259,
         "ruleModules": 26,
         "examples": 31,
-        "tests": 1767,
+        "tests": 1995,
         "lines": 32000
       }
     },
@@ -160,7 +179,7 @@
         "requestSubtypes": 28,
         "solutionTemplates": 78,
         "examples": 31,
-        "tests": 1691,
+        "tests": 1774,
         "lines": 25900
       }
     },
@@ -179,7 +198,7 @@
         "floorplans": 6,
         "templates": 19,
         "examples": 24,
-        "tests": 1841,
+        "tests": 1917,
         "lines": 30400
       }
     }

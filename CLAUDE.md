@@ -73,7 +73,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 **SAPUI5-App** (`app/webapp/`, getrackt):
 - `model/projects.json` — Projekthistorie mit DE/EN-Beschreibungen
 - `model/skills.json` — Skill-Matrix nach Kategorie (Jahre, Level, Projektbezug)
-- `model/toolkit.json` — Toolkit-Kennzahlen und die Tools (aktuell 9)
+- `model/toolkit.json` — Toolkit-Kennzahlen und die Tools (aktuell 10)
 - `model/casestudy.json` — Case Study der App
 - `model/config.json` — Kontakt/Social (**gitignored**, Vorlage `config.example.json`)
 - `i18n/*.properties` — alle UI-Texte
@@ -86,7 +86,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 
 **Profil-Abgleich** (`assets/abgleich.js`): gleicht eingefügte Anforderungen im Browser gegen `app/model/skills.json` und `projects.json` ab. Die Regeln (Schreibweisen → Skill) stehen in `RULES`/`FACTS`. Ein neuer Skill in `skills.json` braucht ggf. eine Regel dort.
 
-**Toolkit an zwei Stellen:** Die Werkzeugwand auf Start- und Toolkit-Seite liest ihre Texte über `build-html.js` aus `i18n_de.properties` / `i18n_en.properties` und `model/toolkit.json` (eine Quelle, keine Kopie). Die Reihenfolge der `tools`-Liste in `toolkit.json` gilt **nur** für die statischen Seiten (Templates wiederholen `<!--#each tool-->` je Anwendung; die erste hängt auf der Startseite groß). Die Tabs im SAPUI5-Profil sind separat in `view/fragment/ToolkitTab.fragment.xml` verdrahtet. Ein neues Tool braucht also `toolkit.json` **und** das Fragment **und** die i18n-Keys in allen Bundles (inklusive `toolkit.<id>.question`, `.input`, `.output` für die Kacheln der Startseite), und Demo-Dateien `assets/toolkit-demo/<id>-<de|en>-<dark|light>.mp4`, `.webp` (Poster) und `-640.webp` (Vorschau).
+**Toolkit an zwei Stellen:** Die Werkzeugwand auf Start- und Toolkit-Seite liest ihre Texte über `build-html.js` aus `i18n_de.properties` / `i18n_en.properties` und `model/toolkit.json` (eine Quelle, keine Kopie). Die Reihenfolge der `tools`-Liste in `toolkit.json` gilt **nur** für die statischen Seiten (Templates wiederholen `<!--#each tool-->` je Anwendung; die erste hängt auf der Startseite groß). Die Aufteilung beider Wände in `assets/site.css` ist für zehn Anwendungen gebaut (DESIGN.md, „The Wall“): Bei einer anderen Anzahl neu aufteilen, sonst bleibt ein Platz leer. Die Tabs im SAPUI5-Profil sind separat in `view/fragment/ToolkitTab.fragment.xml` verdrahtet. Ein neues Tool braucht also `toolkit.json` **und** das Fragment **und** die i18n-Keys in allen Bundles (inklusive `toolkit.<id>.question`, `.input`, `.output` für die Kacheln der Startseite), und Demo-Dateien `assets/toolkit-demo/<id>-<de|en>-<dark|light>.mp4`, `.webp` (Poster) und `-640.webp` (Vorschau).
 
 ## Gitignored (nur im Hauptverzeichnis, nicht in Worktrees)
 

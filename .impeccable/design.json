@@ -637,7 +637,7 @@
       "kind": "card",
       "refersTo": "zone-plate",
       "description": "Yellow-taped field with an overlapping black zone plate.",
-      "html": "<section class=\"ds-zone\"><h2 class=\"ds-zone-plate\">SAP Accelerator Toolkit <span>9 Anwendungen</span></h2><p class=\"ds-zone-meta\">Regelbasiert, ohne LLM</p></section>",
+      "html": "<section class=\"ds-zone\"><h2 class=\"ds-zone-plate\">SAP Accelerator Toolkit <span>10 Anwendungen</span></h2><p class=\"ds-zone-meta\">Regelbasiert, ohne LLM</p></section>",
       "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif} .ds-zone{position:relative;margin-top:1.75rem;padding:3.25rem 1.5rem 1.5rem;border:.75rem solid var(--tape);border-radius:.125rem;background:var(--board)} .ds-zone-plate{position:absolute;top:-1.5rem;left:1rem;margin:0;display:flex;align-items:baseline;gap:1rem;padding:.5rem 1rem .4375rem;border-radius:.1875rem;background:var(--plate);color:var(--plate-ink);font-family:var(--font-label);font-weight:700;font-size:1.625rem;line-height:1.1;letter-spacing:.05em;text-transform:uppercase} .ds-zone-plate span{font-weight:600;font-size:.68em;letter-spacing:.08em;color:var(--plate-ink-2)} .ds-zone-meta{margin:0;font-family:var(--font-label);font-weight:600;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}"
     },
     {
