@@ -60,6 +60,7 @@
   "ctaCalendly": "Check availability",
   "ctaCalendlyHint": "(opens new window)",
   "chaptersLabel": "Chapters",
-  "otherCaseStudyLabel": "Another case study",
-  "otherCaseStudyTitle": "An SAPUI5 Profile in 63 Minutes"
+  "otherCaseStudyLabel": "More case studies",
+  "otherCaseStudyTitle": "An SAPUI5 Profile in 63 Minutes",
+  "otherCaseStudy2Title": "An AI Consultant That Has to Show Its Receipts"
 }

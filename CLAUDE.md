@@ -25,14 +25,14 @@ bansemir.net/
 ├── index.html                  ← Root-Einstieg (noindex); .htaccess leitet / → /de/ (301)
 ├── templates/                  ← gemeinsame Templates DE/EN: start, profile, toolkit, case-study (+ partials/)
 ├── de/ en/                     ← generiert: Start (index.html), de/profil/ bzw. en/profile/, de/toolkit/ bzw. en/toolkit/
-├── case-study/ (+ en/)         ← generiert: sapui5-profil/ und en/sapui5-profile/ aus templates/case-study.html, drift-gate/ und en/drift-gate/ aus templates/case-study-drift-gate.html; /case-study/ selbst leitet per .htaccess auf drift-gate/ weiter
+├── case-study/ (+ en/)         ← generiert: sapui5-profil/ und en/sapui5-profile/ aus templates/case-study.html, drift-gate/ und en/drift-gate/ aus templates/case-study-drift-gate.html, checked-twice/ und en/checked-twice/ aus templates/case-study-checked-twice.html; /case-study/ selbst leitet per .htaccess auf drift-gate/ weiter
 ├── legal/                      ← Impressum, Datenschutz: *.template.html → *.html (generiert, nur DE)
 ├── drift-gate/ (+ de/)         ← Seiten zur Jira-App „Drift Gate for ABAP“: Anleitung, funktionale und technische Spezifikation, Datenschutz, Nutzungsbedingungen (EN/DE), Beispielarchive und Pipeline-Schritt (EN) + Downloads.
 │                                 Die *.template.html erzeugt ein Konverter außerhalb dieses Repos aus den Markdown-Dokumenten der App: nicht von Hand ändern.
 │                                 Nur über die Adresse erreichbar (kein Eintrag in der Navigation); Styles: Block „Anleitung“ in assets/site.css
 ├── checked-twice/ (+ de/)      ← Seiten zum OpenClaw-Plugin „Checked Twice“: Anleitung mit Video, funktionale und technische Spezifikation (EN/DE).
 │                                 Die *.template.html, img/ und video/ erzeugt ein Skript außerhalb dieses Repos aus den Markdown-Dokumenten des Plugins: nicht von Hand ändern.
-│                                 Bereich „Checked Twice“ auf der Startseite (img/start-*.png nur dort); kein Eintrag in der Navigation
+│                                 Bereich „Checked Twice“ auf der Startseite (img/start-*.png dort und in der Case Study); eigener Eintrag in der Navigation
 ├── content/                    ← Landing-/Case-Study-Texte (gitignored, nur *.example.json getrackt)
 ├── assets/                     ← site.css, landing.js, abgleich.js, theme-init.js, Fonts, Bilder, Demo-Clips
 ├── app/                        ← SAPUI5-Anwendung (/app/ auf der Live-Site)
@@ -68,7 +68,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 - Ohne `--yes` wartet `deploy-ionos.sh` auf eine Eingabe (y/N). Nicht-interaktiv also `--yes`.
 - lftp `mirror` lädt inkrementell. Rechte werden vorher auf 644/755 normalisiert (600er-JSONs führten einmal zu 403). `--delete` entfernt Dateien auf dem Server, die lokal fehlen — nur bewusst einsetzen.
 - Zugangsdaten: `.env` im Repo-Root (gitignored), Vorlage `.env.example`.
-- Live-Check nach dem Upload: `/de/`, `/app/` (Bootstrap `sap_horizon`), Lesbarkeit von `app/model/projects.json`, beide Case Studies und die Weiterleitung von `/case-study/`, CSP-Header aus `.htaccess`.
+- Live-Check nach dem Upload: `/de/`, `/app/` (Bootstrap `sap_horizon`), Lesbarkeit von `app/model/projects.json`, alle Case Studies und die Weiterleitung von `/case-study/`, CSP-Header aus `.htaccess`.
 - **Nach jedem Deploy committen und pushen.** Live-Site und `main` sollen übereinstimmen.
 
 ## Datenquellen
@@ -84,7 +84,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 
 **Landing Pages / Case Study** (`content/`, gitignored):
 - `content/landing-{de,en}.json` — Texte für Start, Profil, Toolkit-Seite und die gemeinsame Navigation (auch Basis für Case Study und Rechtliches); neue Schlüssel immer auch in `*.example.json`
-- `content/casestudy-{de,en}.json` — Case Study zum Bau der Website; `content/casestudy-driftgate-{de,en}.json` — Case Study zu Drift Gate. Beide verweisen aufeinander (`otherCaseStudyTitle` = Titel der jeweils anderen Seite)
+- `content/casestudy-{de,en}.json` — Case Study zum Bau der Website; `content/casestudy-driftgate-{de,en}.json` — Case Study zu Drift Gate; `content/casestudy-checkedtwice-{de,en}.json` — Case Study zu Checked Twice. Jede verweist in der Randspalte auf die beiden anderen (`otherCaseStudyTitle`, `otherCaseStudy2Title` = Titel der anderen Seiten)
 - Die übrigen Dateien in `content/` (`projects.json`, `skills.json`, `toolkit.json`, `i18n/`, `projects/`, `site-config.json`) sind Altbestand eines früheren Layouts. Der Build liest sie nicht.
 
 **Profil-Abgleich** (`assets/abgleich.js`): gleicht eingefügte Anforderungen im Browser gegen `app/model/skills.json` und `projects.json` ab. Die Regeln (Schreibweisen → Skill) stehen in `RULES`/`FACTS`. Ein neuer Skill in `skills.json` braucht ggf. eine Regel dort.
@@ -94,7 +94,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 ## Gitignored (nur im Hauptverzeichnis, nicht in Worktrees)
 
 - `.env`, `app/webapp/model/config.json`, `content/*` (außer `*.example.json`)
-- generierte HTML: `de/index.html`, `en/index.html`, `de/profil/`, `de/toolkit/`, `en/profile/`, `en/toolkit/` (je `index.html`), `legal/*.html`, `case-study/sapui5-profil/index.html`, `case-study/en/sapui5-profile/index.html`, `case-study/drift-gate/index.html`, `case-study/en/drift-gate/index.html`, `drift-gate/**/index.html`, `checked-twice/**/index.html`
+- generierte HTML: `de/index.html`, `en/index.html`, `de/profil/`, `de/toolkit/`, `en/profile/`, `en/toolkit/` (je `index.html`), `legal/*.html`, `case-study/sapui5-profil/index.html`, `case-study/en/sapui5-profile/index.html`, `case-study/drift-gate/index.html`, `case-study/en/drift-gate/index.html`, `case-study/checked-twice/index.html`, `case-study/en/checked-twice/index.html`, `drift-gate/**/index.html`, `checked-twice/**/index.html`
 - `dist/`, `/assets/toolkit/` (Staging-Duplikat; die App nutzt `app/webapp/assets/toolkit/`)
 - Ein frischer Klon läuft mit Kopien der `*.example.json` (README „Running from a Clone“). In Git-Worktrees fehlen die echten Dateien → `build-html.js` bricht ab. Dort die Dateien kopieren oder im Hauptverzeichnis bauen.
 

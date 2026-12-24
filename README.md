@@ -2,7 +2,7 @@
 
 > A freelancer portfolio website built as a SAPUI5 application — because the best way to prove SAPUI5 expertise is to build with it.
 
-**[Live Site](https://bansemir.net)** · **[SAPUI5 App](https://bansemir.net/app/)** · **[Case Study](https://bansemir.net/case-study/sapui5-profil/)** · **[Case Study (EN)](https://bansemir.net/case-study/en/sapui5-profile/)** · **[Case Study: Drift Gate (EN)](https://bansemir.net/case-study/en/drift-gate/)**
+**[Live Site](https://bansemir.net)** · **[SAPUI5 App](https://bansemir.net/app/)** · **[Case Study](https://bansemir.net/case-study/sapui5-profil/)** · **[Case Study (EN)](https://bansemir.net/case-study/en/sapui5-profile/)** · **[Case Study: Drift Gate (EN)](https://bansemir.net/case-study/en/drift-gate/)** · **[Case Study: Checked Twice (EN)](https://bansemir.net/case-study/en/checked-twice/)**
 
 
 ## The Build
@@ -58,7 +58,7 @@ bansemir.net/
 ├── index.html              ← Root redirect (language detection)
 ├── de/index.html           ← Landing Page (German)
 ├── en/index.html           ← Landing Page (English)
-├── case-study/             ← Case studies: this site, Drift Gate (DE + EN, static HTML)
+├── case-study/             ← Case studies: this site, Drift Gate, Checked Twice (DE + EN, static HTML)
 ├── drift-gate/             ← Pages of the Jira app Drift Gate for ABAP (EN + DE, static HTML): guide with video, specifications, legal pages, samples
 ├── checked-twice/          ← Pages of the OpenClaw plugin Checked Twice (EN + DE, static HTML): guide with video, specifications
 ├── app/webapp/             ← SAPUI5 Application

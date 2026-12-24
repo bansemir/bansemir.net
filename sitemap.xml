@@ -87,4 +87,20 @@
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
+    <url>
+        <loc>https://bansemir.net/case-study/checked-twice/</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/case-study/checked-twice/" />
+        <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/case-study/en/checked-twice/" />
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://bansemir.net/case-study/en/checked-twice/</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://bansemir.net/case-study/checked-twice/" />
+        <xhtml:link rel="alternate" hreflang="en" href="https://bansemir.net/case-study/en/checked-twice/" />
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
 </urlset>

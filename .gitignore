@@ -24,6 +24,8 @@ case-study/sapui5-profil/index.html
 case-study/en/sapui5-profile/index.html
 case-study/drift-gate/index.html
 case-study/en/drift-gate/index.html
+case-study/checked-twice/index.html
+case-study/en/checked-twice/index.html
 # Generated Drift Gate pages (build-html.js outputs of drift-gate/**/index.template.html)
 drift-gate/**/index.html
 # Generated Checked Twice pages (build-html.js outputs of checked-twice/**/index.template.html)

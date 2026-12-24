@@ -60,6 +60,7 @@
   "ctaCalendly": "Verf&uuml;gbarkeit pr&uuml;fen",
   "ctaCalendlyHint": "(&ouml;ffnet neues Fenster)",
   "chaptersLabel": "Kapitel",
-  "otherCaseStudyLabel": "Weitere Case Study",
-  "otherCaseStudyTitle": "Ein SAPUI5-Profil in 63 Minuten"
+  "otherCaseStudyLabel": "Weitere Case Studies",
+  "otherCaseStudyTitle": "Ein SAPUI5-Profil in 63 Minuten",
+  "otherCaseStudy2Title": "Ein KI-Berater, der seine Befunde belegen muss"
 }

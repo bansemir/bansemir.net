@@ -16,7 +16,9 @@ var requiredFiles = [
     path.join("content", "casestudy-de.json"),
     path.join("content", "casestudy-en.json"),
     path.join("content", "casestudy-driftgate-de.json"),
-    path.join("content", "casestudy-driftgate-en.json")
+    path.join("content", "casestudy-driftgate-en.json"),
+    path.join("content", "casestudy-checkedtwice-de.json"),
+    path.join("content", "casestudy-checkedtwice-en.json")
 ];
 var missing = requiredFiles.filter(function (rel) {
     return !fs.existsSync(path.join(root, rel));
@@ -36,7 +38,9 @@ if (missing.length > 0) {
     console.error("  cp content/casestudy-de.example.json content/casestudy-de.json");
     console.error("  cp content/casestudy-en.example.json content/casestudy-en.json");
     console.error("  cp content/casestudy-driftgate-de.example.json content/casestudy-driftgate-de.json");
-    console.error("  cp content/casestudy-driftgate-en.example.json content/casestudy-driftgate-en.json\n");
+    console.error("  cp content/casestudy-driftgate-en.example.json content/casestudy-driftgate-en.json");
+    console.error("  cp content/casestudy-checkedtwice-de.example.json content/casestudy-checkedtwice-de.json");
+    console.error("  cp content/casestudy-checkedtwice-en.example.json content/casestudy-checkedtwice-en.json\n");
     process.exit(1);
 }
 
@@ -244,6 +248,7 @@ var PAGES = {
     // sie auf die aktuelle Case Study weiter (dieselbe wie im Menue, sign.html).
     casestudy: { de: "/case-study/sapui5-profil/", en: "/case-study/en/sapui5-profile/" },
     casestudydriftgate: { de: "/case-study/drift-gate/", en: "/case-study/en/drift-gate/" },
+    casestudycheckedtwice: { de: "/case-study/checked-twice/", en: "/case-study/en/checked-twice/" },
     impressum: { de: "/legal/impressum.html" },
     datenschutz: { de: "/legal/datenschutz.html" },
     // Drift Gate for ABAP: Anleitung und Rechtstexte der Jira-App (englisch zuerst,
@@ -272,6 +277,8 @@ var templates = [
     { tpl: "templates/case-study.html", page: "casestudy", lang: "en", out: "case-study/en/sapui5-profile/index.html", content: "content/casestudy-en.json" },
     { tpl: "templates/case-study-drift-gate.html", page: "casestudydriftgate", nav: "casestudy", lang: "de", out: "case-study/drift-gate/index.html", content: "content/casestudy-driftgate-de.json" },
     { tpl: "templates/case-study-drift-gate.html", page: "casestudydriftgate", nav: "casestudy", lang: "en", out: "case-study/en/drift-gate/index.html", content: "content/casestudy-driftgate-en.json" },
+    { tpl: "templates/case-study-checked-twice.html", page: "casestudycheckedtwice", nav: "casestudy", lang: "de", out: "case-study/checked-twice/index.html", content: "content/casestudy-checkedtwice-de.json" },
+    { tpl: "templates/case-study-checked-twice.html", page: "casestudycheckedtwice", nav: "casestudy", lang: "en", out: "case-study/en/checked-twice/index.html", content: "content/casestudy-checkedtwice-en.json" },
     { tpl: "legal/impressum.template.html", page: "impressum", lang: "de", out: "legal/impressum.html" },
     { tpl: "legal/datenschutz.template.html", page: "datenschutz", lang: "de", out: "legal/datenschutz.html" },
     { tpl: "drift-gate/index.template.html", page: "driftgate", lang: "en", out: "drift-gate/index.html" },
