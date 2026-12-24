@@ -37,7 +37,7 @@ Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen
 
 - **Einstieg:** Statische Landing Pages `/de/` und `/en/` (Root leitet auf `/de/`). Sie tragen SEO und den 30-Sekunden-Überblick.
 - **Vertiefung:** SAPUI5-Profil-App unter `/app/` mit Projekthistorie, Projektdetails, Skill-Matrix, Toolkit-Tabs und Case Study. Die Case Study gibt es zusätzlich als statische Seiten `/case-study/sapui5-profil/` und `/case-study/en/sapui5-profile/`; dazu kommen Case Studies zu Drift Gate (`/case-study/drift-gate/`) und Checked Twice (`/case-study/checked-twice/`), je DE und EN. `/case-study/` leitet auf Drift Gate weiter.
-- **Eigene Produkte:** Drift Gate for ABAP (Jira-App, `/drift-gate/`) und Checked Twice (OpenClaw-Plugin, `/checked-twice/`) haben je einen Bereich auf der Startseite, einen Menüpunkt und eigene Seiten mit Anleitung, Film und Spezifikationen (EN und DE). Der Quelltext beider ist öffentlich.
+- **Eigene Produkte:** Drift Gate for ABAP (Jira-App, `/drift-gate/`) und Checked Twice (OpenClaw-Plugin, `/checked-twice/`) haben je einen Bereich auf der Startseite, einen Eintrag im Menü unter „Projekte“ und eigene Seiten mit Anleitung, Film und Spezifikationen (EN und DE). Der Quelltext beider ist öffentlich.
 - **Kontakt:** Calendly-Terminbuchung, dazu Kontakt- und Social-Links.
 - **Toolkit live:** Gehostete Toolkit-Apps im Portal app.bansemir.net, Zugang per Passkey oder Trial-Code.
 - **Inhaltspflege:** Projekthistorie, Skills und Toolkit-Kennzahlen werden außerhalb dieses Repos im CV-Master gepflegt und als Patch übernommen. Die Website ist Ausgabe, nicht Quelle dieser Inhalte.

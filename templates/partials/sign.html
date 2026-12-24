@@ -3,11 +3,23 @@
   <div class="sign">
     <a class="sign-mark" href="{{URL.start}}"{{CURRENT:start}}>bansemir<span>.net</span></a>
     <nav class="sign-nav" aria-label="{{L.navLabel}}">
-      <a href="{{URL.profile}}"{{CURRENT:profile}}>{{L.navProfile}}</a>
-      <a href="{{URL.toolkit}}"{{CURRENT:toolkit}}>{{L.navToolkit}}</a>
-      <a href="{{URL.driftgate}}"{{CURRENT:driftgate}}>{{L.navDriftGate}}</a>
-      <a href="{{URL.checkedtwice}}"{{CURRENT:checkedtwice}}>{{L.navCheckedTwice}}</a>
-      <a href="{{URL.casestudydriftgate}}"{{CURRENT:casestudy}}>{{L.navCaseStudy}}</a>
+      <details class="nav-group" name="sign-nav">
+        <summary{{CURRENT_GROUP:toolkit|driftgate|checkedtwice}}>{{L.navProjects}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+        <ul class="nav-sub">
+          <li><a href="{{URL.toolkit}}"{{CURRENT:toolkit}}>{{L.navToolkit}}</a></li>
+          <li><a href="{{URL.driftgate}}"{{CURRENT:driftgate}}>{{L.navDriftGate}}</a></li>
+          <li><a href="{{URL.checkedtwice}}"{{CURRENT:checkedtwice}}>{{L.navCheckedTwice}}</a></li>
+        </ul>
+      </details>
+      <details class="nav-group" name="sign-nav">
+        <summary{{CURRENT_GROUP:casestudydriftgate|casestudycheckedtwice|casestudy}}>{{L.navCaseStudies}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+        <ul class="nav-sub">
+          <li><a href="{{URL.casestudydriftgate}}"{{CURRENT:casestudydriftgate}}>{{L.navDriftGate}}</a></li>
+          <li><a href="{{URL.casestudycheckedtwice}}"{{CURRENT:casestudycheckedtwice}}>{{L.navCheckedTwice}}</a></li>
+          <li><a href="{{URL.casestudy}}"{{CURRENT:casestudy}}>{{L.navCaseStudyProfile}}</a></li>
+        </ul>
+      </details>
+      <a href="{{URL.profile}}"{{CURRENT:profile}} data-nav="profile">{{L.navProfile}}</a>
     </nav>
     <div class="sign-tools">
       <p class="lang-switch lang-{{LANG}}"><span class="sr-only">{{L.langLabel}}: </span><strong>{{LANG_LABEL}}</strong><a href="{{URL.alt}}" hreflang="{{LANG_ALT}}" lang="{{LANG_ALT}}">{{LANG_ALT_LABEL}}</a></p>

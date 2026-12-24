@@ -29,10 +29,10 @@ bansemir.net/
 ├── legal/                      ← Impressum, Datenschutz: *.template.html → *.html (generiert, nur DE)
 ├── drift-gate/ (+ de/)         ← Seiten zur Jira-App „Drift Gate for ABAP“: Anleitung, funktionale und technische Spezifikation, Datenschutz, Nutzungsbedingungen (EN/DE), Beispielarchive und Pipeline-Schritt (EN) + Downloads.
 │                                 Die *.template.html erzeugt ein Konverter außerhalb dieses Repos aus den Markdown-Dokumenten der App: nicht von Hand ändern.
-│                                 Bereich „Drift Gate“ auf der Startseite, eigener Eintrag in der Navigation; Styles: Block „Anleitung“ in assets/site.css
+│                                 Bereich „Drift Gate“ auf der Startseite, Eintrag im Menü unter „Projekte“; Styles: Block „Anleitung“ in assets/site.css
 ├── checked-twice/ (+ de/)      ← Seiten zum OpenClaw-Plugin „Checked Twice“: Anleitung mit Video, funktionale und technische Spezifikation (EN/DE).
 │                                 Die *.template.html, img/ und video/ erzeugt ein Skript außerhalb dieses Repos aus den Markdown-Dokumenten des Plugins: nicht von Hand ändern.
-│                                 Bereich „Checked Twice“ auf der Startseite (img/start-*.png dort und in der Case Study); eigener Eintrag in der Navigation
+│                                 Bereich „Checked Twice“ auf der Startseite (img/start-*.png dort und in der Case Study); Eintrag im Menü unter „Projekte“
 ├── content/                    ← Landing-/Case-Study-Texte (gitignored, nur *.example.json getrackt)
 ├── assets/                     ← site.css, landing.js, abgleich.js, theme-init.js, Fonts, Bilder, Demo-Clips
 ├── app/                        ← SAPUI5-Anwendung (/app/ auf der Live-Site)
@@ -87,9 +87,9 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 - `content/casestudy-{de,en}.json` — Case Study zum Bau der Website; `content/casestudy-driftgate-{de,en}.json` — Case Study zu Drift Gate; `content/casestudy-checkedtwice-{de,en}.json` — Case Study zu Checked Twice. Jede verweist in der Randspalte auf die beiden anderen (`otherCaseStudyTitle`, `otherCaseStudy2Title` = Titel der anderen Seiten)
 - Die übrigen Dateien in `content/` (`projects.json`, `skills.json`, `toolkit.json`, `i18n/`, `projects/`, `site-config.json`) sind Altbestand eines früheren Layouts. Der Build liest sie nicht.
 
-**Neue Case Study:** Template, `PAGES` und `templates` in `build-html.js`, `content/*.json` samt `*.example.json`, Links in den anderen Case Studies, `.gitignore`, `sitemap.xml`, `cp`-Liste im README, Live-Check in `deploy-ionos.sh`.
+**Neue Case Study:** Eintrag im Untermenü (`sign.html`), Template, `PAGES` und `templates` in `build-html.js`, `content/*.json` samt `*.example.json`, Links in den anderen Case Studies, `.gitignore`, `sitemap.xml`, `cp`-Liste im README, Live-Check in `deploy-ionos.sh`.
 
-**Menü** (`templates/partials/sign.html`, Texte `nav*` in `content/landing-*.json`): Profil, Rulekit, Drift Gate, Checked Twice, Case Study (führt zu Drift Gate, wie `/case-study/`). Die Abstände in `assets/site.css` sind auf diese fünf Einträge eingestellt. Nach jeder Änderung an Eintrag oder Text von 320 bis 1280 px in DE und EN nachmessen, eng wird es unter 544 px und zwischen 1120 und 1248 px. Die SAPUI5-App hat ein eigenes Menü (`nav.*` in den i18n-Bundles).
+**Menü** (`templates/partials/sign.html`, Texte `nav*` in `content/landing-*.json`): Projekte (Rulekit, Drift Gate, Checked Twice), Case Studies (Drift Gate, Checked Twice, SAPUI5-Profil), Profil. Die beiden Untermenüs sind `details.nav-group`, `assets/landing.js` schließt sie bei Klick daneben, Escape und Hinaustabben. `{{CURRENT_GROUP:a|b}}` markiert das Untermenü der aktuellen Seite. `/case-study/` leitet auf den ersten Eintrag der Case Studies weiter. Die Abstände in `assets/site.css` sind auf diese drei Einträge eingestellt. Nach jeder Änderung an Eintrag oder Text von 320 bis 1280 px in DE und EN nachmessen, eng wird es unter 352 px und zwischen 960 und 1088 px. Die SAPUI5-App hat ein eigenes Menü (`nav.*` in den i18n-Bundles).
 
 **Profil-Abgleich** (`assets/abgleich.js`): gleicht eingefügte Anforderungen im Browser gegen `app/model/skills.json` und `projects.json` ab. Die Regeln (Schreibweisen → Skill) stehen in `RULES`/`FACTS`. Ein neuer Skill in `skills.json` braucht ggf. eine Regel dort.
 

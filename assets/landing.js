@@ -81,6 +81,36 @@
     }
 })();
 
+// Untermenues im Stationsschild: Es ist hoechstens eines offen. Ein Klick daneben,
+// Escape oder das Verlassen mit der Tabulatortaste schliesst es.
+(function () {
+    var groups = Array.prototype.slice.call(document.querySelectorAll(".nav-group"));
+
+    function closeExcept(target) {
+        groups.forEach(function (group) {
+            if (group.open && !(target && group.contains(target))) {
+                group.open = false;
+            }
+        });
+    }
+
+    document.addEventListener("click", function (event) { closeExcept(event.target); });
+    document.addEventListener("focusin", function (event) { closeExcept(event.target); });
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") {
+            return;
+        }
+        groups.forEach(function (group) {
+            if (group.open && group.contains(document.activeElement)) {
+                group.querySelector("summary").focus();
+            }
+        });
+        closeExcept(null);
+    });
+    // Beim Zurueckblaettern zeigt der Browser die Seite so, wie sie verlassen wurde.
+    window.addEventListener("pageshow", function () { closeExcept(null); });
+})();
+
 // Der Profil-Abgleich lag frueher auf der Startseite. Links wie /de/#abgleich
 // oder /de/#beispiel fuehren jetzt auf die Profilseite.
 (function () {
@@ -88,7 +118,7 @@
         return;
     }
     var moved = ["#abgleich", "#beispiel", "#example", "#steckbrief"];
-    var profileLink = document.querySelector(".sign-nav a");
+    var profileLink = document.querySelector('.sign-nav a[data-nav="profile"]');
     if (profileLink && moved.indexOf(location.hash) >= 0) {
         location.replace(profileLink.getAttribute("href") + (location.hash === "#steckbrief" ? "" : location.hash));
     }

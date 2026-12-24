@@ -245,7 +245,7 @@ var PAGES = {
     profile: { de: "/de/profil/", en: "/en/profile/" },
     toolkit: { de: "/de/toolkit/", en: "/en/toolkit/" },
     // /case-study/ und /case-study/en/ haben keine eigene Seite: .htaccess leitet
-    // sie auf die aktuelle Case Study weiter (dieselbe wie im Menue, sign.html).
+    // sie auf die erste Case Study im Menue weiter (sign.html).
     casestudy: { de: "/case-study/sapui5-profil/", en: "/case-study/en/sapui5-profile/" },
     casestudydriftgate: { de: "/case-study/drift-gate/", en: "/case-study/en/drift-gate/" },
     casestudycheckedtwice: { de: "/case-study/checked-twice/", en: "/case-study/en/checked-twice/" },
@@ -275,10 +275,10 @@ var templates = [
     { tpl: "templates/toolkit.html", page: "toolkit", lang: "en", out: "en/toolkit/index.html" },
     { tpl: "templates/case-study.html", page: "casestudy", lang: "de", out: "case-study/sapui5-profil/index.html", content: "content/casestudy-de.json" },
     { tpl: "templates/case-study.html", page: "casestudy", lang: "en", out: "case-study/en/sapui5-profile/index.html", content: "content/casestudy-en.json" },
-    { tpl: "templates/case-study-drift-gate.html", page: "casestudydriftgate", nav: "casestudy", lang: "de", out: "case-study/drift-gate/index.html", content: "content/casestudy-driftgate-de.json" },
-    { tpl: "templates/case-study-drift-gate.html", page: "casestudydriftgate", nav: "casestudy", lang: "en", out: "case-study/en/drift-gate/index.html", content: "content/casestudy-driftgate-en.json" },
-    { tpl: "templates/case-study-checked-twice.html", page: "casestudycheckedtwice", nav: "casestudy", lang: "de", out: "case-study/checked-twice/index.html", content: "content/casestudy-checkedtwice-de.json" },
-    { tpl: "templates/case-study-checked-twice.html", page: "casestudycheckedtwice", nav: "casestudy", lang: "en", out: "case-study/en/checked-twice/index.html", content: "content/casestudy-checkedtwice-en.json" },
+    { tpl: "templates/case-study-drift-gate.html", page: "casestudydriftgate", lang: "de", out: "case-study/drift-gate/index.html", content: "content/casestudy-driftgate-de.json" },
+    { tpl: "templates/case-study-drift-gate.html", page: "casestudydriftgate", lang: "en", out: "case-study/en/drift-gate/index.html", content: "content/casestudy-driftgate-en.json" },
+    { tpl: "templates/case-study-checked-twice.html", page: "casestudycheckedtwice", lang: "de", out: "case-study/checked-twice/index.html", content: "content/casestudy-checkedtwice-de.json" },
+    { tpl: "templates/case-study-checked-twice.html", page: "casestudycheckedtwice", lang: "en", out: "case-study/en/checked-twice/index.html", content: "content/casestudy-checkedtwice-en.json" },
     { tpl: "legal/impressum.template.html", page: "impressum", lang: "de", out: "legal/impressum.html" },
     { tpl: "legal/datenschutz.template.html", page: "datenschutz", lang: "de", out: "legal/datenschutz.html" },
     { tpl: "drift-gate/index.template.html", page: "driftgate", lang: "en", out: "drift-gate/index.html" },
@@ -355,9 +355,12 @@ templates.forEach(function (entry) {
     var content = resolveIncludes(fs.readFileSync(src, "utf8"));
     content = expandToolBlocks(content);
 
-    // Markiert den Navigationspunkt der aktuellen Seite.
+    // Markiert den Navigationspunkt der aktuellen Seite und das Untermenue, in dem er steht.
     content = content.replace(/\{\{CURRENT:([a-z]+)\}\}/g, function (_, page) {
-        return page === (entry.nav || entry.page) ? ' aria-current="page"' : "";
+        return page === entry.page ? ' aria-current="page"' : "";
+    });
+    content = content.replace(/\{\{CURRENT_GROUP:([a-z|]+)\}\}/g, function (_, pages) {
+        return pages.split("|").indexOf(entry.page) >= 0 ? ' aria-current="true"' : "";
     });
 
     content = applyAll(content, pageReplacements(entry));
