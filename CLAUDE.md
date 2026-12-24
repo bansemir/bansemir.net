@@ -66,6 +66,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 - `build-deploy.sh` bricht ab, wenn `ui5lint` nicht 0 Befunde meldet.
 - **Immer mit `--build` deployen** (oder vorher `./build-deploy.sh`): `dist/deploy/` kann älter sein als die Quellen. Das Skript warnt dann nur, es baut nicht selbst.
 - Ohne `--yes` wartet `deploy-ionos.sh` auf eine Eingabe (y/N). Nicht-interaktiv also `--yes`.
+- `build-html.js` hängt an Stylesheet und Skripte einen Fingerabdruck (`?v=…`). So lädt der Browser nach einem Deploy nie altes CSS zu neuem HTML.
 - lftp `mirror` lädt inkrementell. Rechte werden vorher auf 644/755 normalisiert (600er-JSONs führten einmal zu 403). `--delete` entfernt Dateien auf dem Server, die lokal fehlen — nur bewusst einsetzen.
 - Zugangsdaten: `.env` im Repo-Root (gitignored), Vorlage `.env.example`.
 - Live-Check nach dem Upload: `/de/`, `/app/` (Bootstrap `sap_horizon`), Lesbarkeit von `app/model/projects.json`, alle Case Studies und die Weiterleitung von `/case-study/`, CSP-Header aus `.htaccess`.
@@ -89,7 +90,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 
 **Neue Case Study:** Eintrag im Untermenü (`sign.html`), Template, `PAGES` und `templates` in `build-html.js`, `content/*.json` samt `*.example.json`, Links in den anderen Case Studies, `.gitignore`, `sitemap.xml`, `cp`-Liste im README, Live-Check in `deploy-ionos.sh`.
 
-**Menü** (`templates/partials/sign.html`, Texte `nav*` in `content/landing-*.json`): Projekte (Rulekit, Drift Gate, Checked Twice), Case Studies (Drift Gate, Checked Twice, SAPUI5-Profil), Profil. Die beiden Untermenüs sind `details.nav-group`, `assets/landing.js` schließt sie bei Klick daneben, Escape und Hinaustabben. `{{CURRENT_GROUP:a|b}}` markiert das Untermenü der aktuellen Seite. `/case-study/` leitet auf den ersten Eintrag der Case Studies weiter. Die Abstände in `assets/site.css` sind auf diese drei Einträge eingestellt. Nach jeder Änderung an Eintrag oder Text von 320 bis 1280 px in DE und EN nachmessen, eng wird es unter 352 px und zwischen 960 und 1088 px. Die SAPUI5-App hat ein eigenes Menü (`nav.*` in den i18n-Bundles).
+**Menü** (`templates/partials/sign.html`, Texte `nav*` in `content/landing-*.json`): Projekte (Rulekit, Drift Gate, Checked Twice), cAIse Studies (Drift Gate, Checked Twice, SAPUI5-Profil), Profil. „cAIse Studies“ ist ein gewolltes Wortspiel mit AI, kein Tippfehler; es steht nur im Menü. Die beiden Untermenüs sind `details.nav-group`, `assets/landing.js` schließt sie bei Klick daneben, Escape und Hinaustabben. `{{CURRENT_GROUP:a|b}}` markiert das Untermenü der aktuellen Seite. `/case-study/` leitet auf den ersten Eintrag der cAIse Studies weiter. Jeder Eintrag trägt sein Wort in `.nav-label`, Schrift, Farbe und Balken kommen für alle Ebenen aus einer Regel. Die Abstände in `assets/site.css` sind auf diese drei Einträge eingestellt. Nach jeder Änderung an Eintrag oder Text von 320 bis 1280 px in DE und EN nachmessen, eng wird es unter 368 px und zwischen 960 und 1088 px. Die SAPUI5-App hat ein eigenes Menü (`nav.*` in den i18n-Bundles).
 
 **Profil-Abgleich** (`assets/abgleich.js`): gleicht eingefügte Anforderungen im Browser gegen `app/model/skills.json` und `projects.json` ab. Die Regeln (Schreibweisen → Skill) stehen in `RULES`/`FACTS`. Ein neuer Skill in `skills.json` braucht ggf. eine Regel dort.
 

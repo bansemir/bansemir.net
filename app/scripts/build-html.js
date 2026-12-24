@@ -3,6 +3,7 @@
 
 var fs = require("fs");
 var path = require("path");
+var crypto = require("crypto");
 
 var root = path.join(__dirname, "..", "..");
 
@@ -102,6 +103,16 @@ function addImageSizes(html) {
         var file = path.join(root, rel);
         var size = fs.existsSync(file) ? webpSize(file) : null;
         return size ? tag + ' width="' + size.w + '" height="' + size.h + '"' : tag;
+    });
+}
+
+// Stylesheet und Skripte tragen einen Fingerabdruck ihres Inhalts in der Adresse.
+// Der Browser haelt sie im Zwischenspeicher (.htaccess), die Seiten nicht: Ohne ihn
+// traefe nach einem Deploy das neue HTML auf das alte Stylesheet.
+function addAssetVersions(html) {
+    return html.replace(/(href|src)="\/(assets\/[a-z-]+\.(?:css|js))"/g, function (_, attribute, rel) {
+        var hash = crypto.createHash("sha256").update(fs.readFileSync(path.join(root, rel))).digest("hex");
+        return attribute + '="/' + rel + "?v=" + hash.slice(0, 8) + '"';
     });
 }
 
@@ -387,6 +398,6 @@ templates.forEach(function (entry) {
     }
 
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.writeFileSync(dest, addImageSizes(content));
+    fs.writeFileSync(dest, addAssetVersions(addImageSizes(content)));
     console.log(entry.tpl, "->", entry.out);
 });
