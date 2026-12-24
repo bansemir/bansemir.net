@@ -30,6 +30,9 @@ bansemir.net/
 ├── drift-gate/ (+ de/)         ← Seiten zur Jira-App „Drift Gate for ABAP“: Anleitung, funktionale und technische Spezifikation, Datenschutz, Nutzungsbedingungen (EN/DE), Beispielarchive und Pipeline-Schritt (EN) + Downloads.
 │                                 Die *.template.html erzeugt ein Konverter außerhalb dieses Repos aus den Markdown-Dokumenten der App: nicht von Hand ändern.
 │                                 Nur über die Adresse erreichbar (kein Eintrag in der Navigation); Styles: Block „Anleitung“ in assets/site.css
+├── checked-twice/ (+ de/)      ← Seiten zum OpenClaw-Plugin „Checked Twice“: Anleitung mit Video, funktionale und technische Spezifikation (EN/DE).
+│                                 Die *.template.html, img/ und video/ erzeugt ein Skript außerhalb dieses Repos aus den Markdown-Dokumenten des Plugins: nicht von Hand ändern.
+│                                 Bereich „Checked Twice“ auf der Startseite (img/start-*.png nur dort); kein Eintrag in der Navigation
 ├── content/                    ← Landing-/Case-Study-Texte (gitignored, nur *.example.json getrackt)
 ├── assets/                     ← site.css, landing.js, abgleich.js, theme-init.js, Fonts, Bilder, Demo-Clips
 ├── app/                        ← SAPUI5-Anwendung (/app/ auf der Live-Site)
@@ -91,7 +94,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 ## Gitignored (nur im Hauptverzeichnis, nicht in Worktrees)
 
 - `.env`, `app/webapp/model/config.json`, `content/*` (außer `*.example.json`)
-- generierte HTML: `de/index.html`, `en/index.html`, `de/profil/`, `de/toolkit/`, `en/profile/`, `en/toolkit/` (je `index.html`), `legal/*.html`, `case-study/sapui5-profil/index.html`, `case-study/en/sapui5-profile/index.html`, `case-study/drift-gate/index.html`, `case-study/en/drift-gate/index.html`, `drift-gate/**/index.html`
+- generierte HTML: `de/index.html`, `en/index.html`, `de/profil/`, `de/toolkit/`, `en/profile/`, `en/toolkit/` (je `index.html`), `legal/*.html`, `case-study/sapui5-profil/index.html`, `case-study/en/sapui5-profile/index.html`, `case-study/drift-gate/index.html`, `case-study/en/drift-gate/index.html`, `drift-gate/**/index.html`, `checked-twice/**/index.html`
 - `dist/`, `/assets/toolkit/` (Staging-Duplikat; die App nutzt `app/webapp/assets/toolkit/`)
 - Ein frischer Klon läuft mit Kopien der `*.example.json` (README „Running from a Clone“). In Git-Worktrees fehlen die echten Dateien → `build-html.js` bricht ab. Dort die Dateien kopieren oder im Hauptverzeichnis bauen.
 

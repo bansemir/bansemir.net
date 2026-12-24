@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installationsanleitung – Checked Twice</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="Anleitung für Checked Twice, ein OpenClaw-Plugin, das aus einem KI-Agenten einen SAP-Berater macht, dessen Befunde Belege tragen und zweifach geprüft sind.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/checked-twice/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/checked-twice/de/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/checked-twice/">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content">
+  <header class="kit-head land frame panel-row">
+    <div class="kit-intro main">
+      <h1 class="kit-title">Checked Twice</h1>
+      <p class="lead">Ein KI-Berater für SAP, dessen Befunde Sie nachprüfen können. Zuerst prüfen Regeln, dann prüft ein zweites Modell, und Sie entscheiden.</p>
+      <div class="prose"><p>In Unternehmen kommt bei KI immer wieder dieselbe Frage auf: <span class="ui">„Hat das jemand geprüft, oder hat die KI sich das ausgedacht?“</span> Meist muss dann ein Mensch mit dem passenden Fachwissen alles von Hand nachprüfen. In der Demo, die dieses Plugin mitbringt, hat ein KI-Werkzeug ein Instandhaltungspaket umgeschrieben, und der Kunde fragt, ob es nächste Woche produktiv gehen kann. Die Prüfung einer einzelnen Klasse endet mit einem Ja unter Bedingungen. Der Vergleich des ganzen Pakets fällt durch, weil eine Berechtigungsprüfung fehlt. Was sagen Sie dem Kunden, und wie belegen Sie es?</p><p>Checked Twice spannt ein Sicherheitsnetz unter den KI-Berater. Es ist ein Plugin für OpenClaw, ein Programm, das KI-Agenten auf Ihrem eigenen Rechner ausführt. Zuerst prüfen Regeln: Bis zu zehn deterministische Engines untersuchen die Anfrage und die Dateien, und jeder Befund erhält einen Beleg, der zu einem gespeicherten Nachweis führt. Dann liest ein eigener Modellaufruf, der das Gespräch nicht kennt, Nachweis und Code noch einmal und sagt bestätigt, zweifelhaft oder unklar. Er darf einen Befund anzweifeln, aber keinen entfernen. Ein Gate auf dem Weg der Antwort streicht unter <span class="ui">„Findings“</span> jede Aussage ohne gültigen Beleg und ergänzt die Zweifel der zweiten Prüfung. Sie entscheiden weiterhin selbst, beginnen aber mit Nachweisen statt bei null. Ein Beleg zeigt, dass eine Engine etwas gemeldet hat, nicht, dass die Engine recht hat.</p></div>
+      <p class="kit-result">Zuerst prüfen Regeln. Dann prüft ein zweites Modell. Sie entscheiden.</p>
+    </div>
+    <div class="kit-side rail">
+      <section class="nameplate" aria-labelledby="facts-title">
+        <h2 class="nameplate-title" id="facts-title">Auf einen Blick</h2>
+        <dl class="nameplate-rows">
+          <div><dt>Läuft in</dt><dd>OpenClaw 2026.12.16, auf Ihrem eigenen Rechner</dd></div>
+          <div><dt>Shell</dt><dd>Sandbox von NVIDIA OpenShell ohne Netzwerk</dd></div>
+          <div><dt>Prüfung 1</dt><dd>Zehn regelbasierte Engines, an ihren Urteilen wirkt kein Modell mit</dd></div>
+          <div><dt>Prüfung 2</dt><dd>Ein eigener Modellaufruf beurteilt die vorgelegten Befunde</dd></div>
+          <div><dt>Antwort</dt><dd>Befunde mit Belegen, offene Punkte, nächste Schritte</dd></div>
+          <div><dt>Demo</dt><dd>Fünf erfundene Fälle mit aufgezeichneten Antworten der Engines</dd></div>
+        </dl>
+      </section>
+      <div class="actions actions-stack" data-bar-anchor>
+        <a class="btn btn-plate" href="#sec-rundgang-mit-dem-wartungsfall">Rundgang mit dem Demofall<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-line" href="/checked-twice/de/funktionale-spezifikation/">Funktionale Spezifikation</a>
+        <a class="btn btn-line" href="https://github.com/bansemir/checked-twice" target="_blank" rel="noopener noreferrer">Quelltext auf GitHub<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> (öffnet neues Fenster)</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="background-row frame">
+    <section class="sheet essays main" aria-labelledby="essays-title">
+      <h2 class="sheet-title" id="essays-title">Hintergrund</h2>
+      <div class="essay-list">
+        <details class="essay">
+          <summary><h3>Die Ausgangsfrage</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose"><p>Die Frage eines Kunden passt selten zu einem einzigen Werkzeug. Kann diese Änderung produktiv gehen, worauf darf der Agent zugreifen, und was ist vorher mit SAP zu klären? Dafür braucht es einen Vergleich des Codes, ein Review, einen Blick auf die Berechtigungen und eine Liste mit Fragen. Ein Sprachmodell beantwortet das alles in einem flüssigen Text, und niemand sieht, welcher Satz auf einer Prüfung beruht und welcher geraten ist.</p><p>Meine regelbasierten Prüfungen für SAP-Projekte hatten das umgekehrte Problem. Jede ist wiederholbar und nennt ihre Nachweise, aber jemand muss wissen, welche passt, sie ausführen und die Ergebnisse zusammentragen. Checked Twice dreht die übliche Reihenfolge um: Das Modell wählt die Prüfungen aus, liest die Ergebnisse und erklärt sie. Was als Befund gilt, bestimmen die Regeln.</p></div>
+        </details>
+        <details class="essay">
+          <summary><h3>Warum ein zweites Modell zusätzlich zu den Regeln</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose"><p>Auch Regeln haben blinde Flecken. Im Demofall warnen zwei Regeln vor der Reihenfolge von Datenbankzeilen, obwohl der Code die Zeilen nur addiert. Und keine Regel bemerkte, dass eine Berechtigungsprüfung nach der Auftragsart fragt, die der Aufrufer nennt, während die Änderung danach jeden beliebigen Auftrag trifft. Das zweite Modell fand beides im Lauf vom 23. Dezember 2026, und der Code bestätigt es.</p><p>Zum Richter macht es das nicht. Es kann sich irren, und ohne weitere Einstellung ist es dasselbe Modell in einem neuen Kontext. Deshalb steht sein Zweifel neben dem Befund, und was es selbst entdeckt, steht unter <span class="ui">„Assessment“</span>. Punkte, die den Regeln entgangen sind, kommen auf eine Liste für die Person, die die Regeln pflegt. Kein Modell ändert eine Regel.</p></div>
+        </details>
+        <details class="essay">
+          <summary><h3>Woher der Name kommt</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose"><p>Aus dem Weihnachtslied <span class="ui">„Santa Claus Is Comin' to Town“</span>: Santa schreibt eine Liste und prüft sie zweimal, denn er muss herausfinden, wer brav war und wer nicht. Genau so ist dieses Plugin gebaut. Die Regeln schreiben die Liste, ein zweites Modell prüft sie noch einmal, und Santa sind Sie: Die Helfer prüfen, ein Mensch entscheidet.</p></div>
+        </details>
+        <details class="essay">
+          <summary><h3>Wie es funktioniert</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose"><p>Bevor das Modell eine Anfrage liest, vergleicht ein Router sie mit den Signalen jeder Engine und nennt die Kandidaten. Der Agent eröffnet einen Fall und ruft die Engines auf. Das Plugin speichert jede Anfrage und jede Antwort in einer Fallakte außerhalb der Sandbox und gibt jedem Befund einen Beleg wie <code>[r:drift-1.1]</code>. Die zweite Prüfung erhält diese Nachweise und die passenden Codezeilen, aber weder das Gespräch noch den Entwurf der Antwort.</p><p>Vor der Zustellung liest das Gate die Antwort Zeile für Zeile. Unter <span class="ui">„Findings“</span> braucht jede Aussage einen gültigen Beleg, sonst entfällt sie. Zweifel, ungeklärte Befunde und nicht genutzte Engines ergänzt es unter <span class="ui">„Not checked“</span>. Kennt der Router für eine Anfrage keine Engine und wählt der Agent selbst eine, schlägt er die Wörter vor, die dorthin hätten führen sollen. Sie zählen erst, wenn Sie sie annehmen.</p></div>
+        </details>
+      </div>
+    </section>
+    <section class="rail" aria-labelledby="video-title">
+      <h2 class="toc-title" id="video-title">Video</h2>
+      <div class="demo">
+        <video class="demo-video" width="1920" height="1080" controls playsinline preload="none" poster="/checked-twice/video/checked-twice.jpg" src="/checked-twice/video/checked-twice.mp4" aria-label="Video: Checked Twice in 3 Minuten und 8 Sekunden"></video>
+        <button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Video abspielen</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="read doc doc-landing">
+  <article class="sheet read-sheet doc-sheet" aria-labelledby="guide-title">
+    <h2 class="sheet-title doc-guide-title" id="guide-title">Installationsanleitung</h2>
+    <details class="doc-contents" id="doc-contents">
+      <summary><span>Inhalt</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+      <ol>
+          <li><a href="#sec-was-sie-brauchen">Was Sie brauchen</a></li>
+          <li><a href="#sec-die-demo-offline-pruefen">Die Demo offline prüfen</a></li>
+          <li><a href="#sec-das-gespraech-einrichten">Das Gespräch einrichten</a></li>
+          <li><a href="#sec-rundgang-mit-dem-wartungsfall">Rundgang mit dem Wartungsfall</a></li>
+          <li><a href="#sec-wenn-keine-regel-passt">Wenn keine Regel passt</a></li>
+          <li><a href="#sec-vier-weitere-faelle">Vier weitere Fälle</a></li>
+          <li><a href="#sec-eigene-dateien-und-taeglicher-betrieb">Eigene Dateien und täglicher Betrieb</a></li>
+          <li><a href="#sec-was-gespeichert-wird">Was gespeichert wird</a></li>
+          <li><a href="#sec-bekannte-grenzen">Bekannte Grenzen</a></li>
+          <li><a href="#sec-fehlerbehebung">Fehlerbehebung</a></li>
+      </ol>
+    </details>
+    <div class="doc-intro">
+<p>Diese Anleitung richtet die Demo von Checked Twice ein: OpenClaw mit dem Plugin, eine Sandbox für die Shell des Agenten und einen Server, der aufgezeichnete Antworten der regelbasierten Engines wiedergibt. Die zehn Engines selbst sind private Software. Die Demo funktioniert deshalb mit den fünf erfundenen Fällen, die sie mitbringt, nicht mit Ihren eigenen Dateien.</p>
+<p>Die Offline-Prüfung dauert wenige Minuten und braucht kein Konto. Für das Gespräch mit dem Agenten kommen drei Befehle dazu: einrichten, anmelden, starten. Dafür brauchen Sie Docker und ein Konto bei einem Modellanbieter, das Geld kosten kann.</p>
+<p>Gehen Sie die Abschnitte der Reihe nach durch. Jeder Schritt sagt, was Sie sehen sollten. Text in Anführungszeichen ist genau das, was auf dem Bildschirm steht oder was Sie eingeben. Die eigenen Texte des Plugins sind englisch.</p>
+<p>Die Bilder zeigen einen echten Lauf in der Control UI von OpenClaw am 23. Dezember 2026 mit erfundenen Kundendaten. Sie stammen von einem früheren Stand dieses Tages. Die heutige Fassung ergänzt zusätzlich zu jedem Zweifel eine eigene Zeile; der Rundgang beschreibt sie.</p>
+    </div>
+<section class="chapter" id="sec-was-sie-brauchen" aria-labelledby="was-sie-brauchen">
+<h2 id="was-sie-brauchen">Was Sie brauchen</h2>
+<ul class="points">
+<li>Für die Offline-Prüfung: Git und Node.js, entweder ab 24.16 innerhalb der Version 24 oder ab 26.1.
+</li>
+<li>Für das Gespräch: Docker. OpenClaw 2026.12.16 und OpenShell 0.1.12 holt die Einrichtung selbst. Halten Sie mindestens 1 GB frei, dazu Platz für die Docker-Images.
+</li>
+<li>Für das Gespräch: ein Konto bei einem Modellanbieter. Die Demo lief mit OpenAI <code>gpt-6-astra</code> über ein ChatGPT-Abonnement. Ein Schlüssel von Anthropic ist als Alternative dokumentiert; die Live-Läufe nutzten nur OpenAI.
+</li>
+<li>Einen Mac mit Apple-Chip oder einen Linux-Rechner (x86-64). Die drei Befehle unten liefen auf Ubuntu; auf dem Mac liefen dieselben Schritte von Hand. Andere Systeme wurden nicht ausprobiert.
+</li>
+<li>Kein SAP-System.
+</li>
+<li>Nur erfundene Daten. Der Modellanbieter sieht das Gespräch, die Dateien, die der Agent liest, und die Ausgaben seiner Werkzeuge.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-die-demo-offline-pruefen" aria-labelledby="die-demo-offline-pruefen">
+<h2 id="die-demo-offline-pruefen">Die Demo offline prüfen</h2>
+<ol class="steps">
+<li>Holen Sie den Quelltext und wechseln Sie in seinen Ordner.
+<span class="command">git clone <span class="nb">https://github.com/bansemir/checked-twice.git</span></span>
+<span class="command">cd checked-twice</span>
+</li>
+<li>Installieren Sie die Pakete. Ihre Versionen sind festgelegt. Nur dieser und der vorige Schritt brauchen das Netz.
+<span class="command">npm ci --ignore-scripts</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>Die Installation endet ohne Fehler.</span>
+</li>
+</ul>
+</li>
+<li>Spielen Sie die fünf Demofälle ab.
+<span class="command">npm run demo:check</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>388 Zeilen. Jede beginnt mit einem Beleg wie <code>[r:ticket-1.1]</code> und zeigt die Engine, den Titel, die Stelle in der gespeicherten Antwort und, wo es eine gibt, die Stufe.</span>
+</li>
+</ul>
+</li>
+<li>Optional: Lassen Sie die Tests laufen.
+<span class="command">npm test</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>Gegen Ende <span class="ui">„fail 0“</span>.</span>
+</li>
+</ul>
+</li>
+</ol>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-das-gespraech-einrichten" aria-labelledby="das-gespraech-einrichten">
+<h2 id="das-gespraech-einrichten">Das Gespräch einrichten</h2>
+<ol class="steps">
+<li>Starten Sie Docker und richten Sie die Demo ein. Der Befehl sagt, welche zwei Plugins er in OpenClaw installiert, und fragt vorher nach. Antworten Sie mit <code>y</code>.
+<span class="command">npm run setup</span>
+<ul class="notes">
+<li>Beim ersten Mal lädt er OpenShell (rund 60 MB) und baut das Image für die Sandbox. Das dauert einige Minuten.
+</li>
+<li class="expect"><span class="expect-label">Erwartet</span><span><span class="ui">„Ready. Two steps are left“</span>.</span>
+</li>
+<li>Fehlt etwas, sagt die letzte Meldung, was. Starten Sie den Befehl danach noch einmal; fertige Schritte bleiben erhalten.
+</li>
+</ul>
+</li>
+<li>Melden Sie sich bei OpenAI an. Für Anthropic beschreibt die <a href="https://github.com/bansemir/checked-twice/blob/main/docs/setup.md" target="_blank" rel="noopener noreferrer">ausführliche Anleitung</a> den Weg.
+<span class="command">npm run login</span>
+</li>
+<li>Starten Sie die Demo und lassen Sie das Terminal offen. Mit Ctrl+C (Strg+C) beenden Sie alles.
+<span class="command">npm start</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>Nach etwa einer Minute <span class="ui">„Checked Twice is running.“</span></span>
+</li>
+</ul>
+</li>
+<li>Öffnen Sie <span class="name"><code class="long path">http://<wbr>127.<wbr>0.<wbr>0.<wbr>1:<wbr>18789/</code></span> in einem Browser auf demselben Rechner. Lassen Sie sich in einem zweiten Terminal das Token anzeigen und fügen Sie es in das Feld <span class="ui">„Gateway secret“</span> ein.
+<span class="command">cat .openclaw-state/gateway-token</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>Die Control UI zeigt <span class="ui">„Connected“</span>.</span>
+</li>
+<li>Das Token ist das Passwort für die Oberfläche. Geben Sie es nicht weiter.
+</li>
+</ul>
+</li>
+</ol>
+<p>Die Demo bleibt von einem OpenClaw getrennt, das Sie vielleicht schon nutzen. Die Sandbox erlaubt dem Agenten keine einzige Netzwerkverbindung. Wer jeden Schritt von Hand ausführen möchte, findet ihn in den Anleitungen für <a href="https://github.com/bansemir/checked-twice/blob/main/docs/setup.md" target="_blank" rel="noopener noreferrer">OpenClaw</a> und für die <a href="https://github.com/bansemir/checked-twice/blob/main/openshell/README.md" target="_blank" rel="noopener noreferrer">Sandbox</a>.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-rundgang-mit-dem-wartungsfall" aria-labelledby="rundgang-mit-dem-wartungsfall">
+<h2 id="rundgang-mit-dem-wartungsfall">Rundgang mit dem Wartungsfall</h2>
+<p>Der Kunde, sein Code und seine Dateien sind erfunden. Die Engines liefern jedes Mal dieselben Befunde. Der Wortlaut der Antwort und die Urteile des zweiten Modells unterscheiden sich von Lauf zu Lauf ein wenig.</p>
+<ol class="steps">
+<li>Beginnen Sie eine neue Sitzung und senden Sie die Anfrage des Kunden.
+<ul class="notes">
+<li><span class="ui">„An AI coding agent changed our maintenance package in one wave. Our maintenance agent reads orders through Joule and an MCP server. The ticket and attachments are in demo/inputs. Can we transport the wave next week? What should we clarify with SAP before go-live?“</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/tour-request.png"><img src="/checked-twice/img/tour-request.png" alt="Die Anfrage des Kunden in der Control UI: Ein KI-Agent hat das Instandhaltungspaket geändert, kann die Welle nächste Woche transportiert werden, und was ist vorher mit SAP zu klären." width="1340" height="344" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/tour-request.png"><img src="/checked-twice/img/dark/tour-request.png" alt="Die Anfrage des Kunden in der Control UI: Ein KI-Agent hat das Instandhaltungspaket geändert, kann die Welle nächste Woche transportiert werden, und was ist vorher mit SAP zu klären." width="1340" height="344" loading="lazy" decoding="async"></a></figure>
+</li>
+<li>Der erste Befehl einer Sitzung dauert etwa eine Minute, weil OpenShell die Sandbox anlegt. Danach dauerte die Antwort in den Testläufen rund zwei Minuten.
+</li>
+</ul>
+</li>
+<li>Lesen Sie <span class="ui">„Findings“</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>Die Änderung hat die Prüfung nicht bestanden. Unter anderem fehlen eine Berechtigungsprüfung, Sperraufrufe und ein Filter. Jeder Befund trägt Belege wie <code>[r:drift-1.1]</code>.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/tour-findings.png"><img src="/checked-twice/img/tour-findings.png" alt="Der Abschnitt Findings der Antwort: Die Prüfung der Welle ist wegen einer entfernten Berechtigungsprüfung, einer verlorenen Sortierung und eines entfernten Filters nicht bestanden; jeder Punkt endet mit Belegen wie r:drift-1.1." width="1840" height="790" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/tour-findings.png"><img src="/checked-twice/img/dark/tour-findings.png" alt="Der Abschnitt Findings der Antwort: Die Prüfung der Welle ist wegen einer entfernten Berechtigungsprüfung, einer verlorenen Sortierung und eines entfernten Filters nicht bestanden; jeder Punkt endet mit Belegen wie r:drift-1.1." width="1840" height="790" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Folgen Sie einem Beleg in die Fallakte, in einem zweiten Terminal.
+<span class="command">grep -h '"drift-1.1"' <span class="nb">.openclaw-state/ledger/*/receipts.jsonl</span></span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>Der Eintrag nennt die Regel <code>DR-AUTH-001</code>, die Datei <span class="name"><code class="long">zcl_<wbr>pm_<wbr>auth.<wbr>clas.<wbr>abap</code>,</span> Zeile 18 und eine Stelle in <span class="name"><code class="long path">results/<wbr>drift-1.<wbr>json</code>.</span> Dort steht der entfernte <code>AUTHORITY-CHECK</code>.</span>
+</li>
+<li>Die Fallakte liegt außerhalb der Sandbox. Die Shell des Agenten kann sie nicht ändern.
+</li>
+</ul>
+</li>
+<li>Lesen Sie <span class="ui">„Not checked“</span>. Dort steht alles, was noch offen ist.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>Zu jedem Zweifel eine Zeile, die mit <span class="ui">„Disputed“</span> beginnt, mit dem Beleg des Befunds, der Begründung des zweiten Modells und den Worten <span class="ui">„A person decides.“</span> Nennt die Antwort den Befund gar nicht, beginnt die Zeile mit <span class="ui">„Left out“</span>.</span>
+</li>
+<li><span class="ui">„Undecided“</span> nennt Befunde, die das zweite Modell nicht klären konnte. <span class="ui">„Not double-checked“</span> nennt Befunde, die es nicht beurteilt hat.
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/tour-not-checked.png"><img src="/checked-twice/img/tour-not-checked.png" alt="Der Abschnitt Not checked des gezeigten Laufs: keine Laufzeittests, eine Engine, die wegen einer fehlenden Angabe nicht lief, und der Zweifel des zweiten Modells an zwei Warnungen zur Zeilenreihenfolge in der Kostenberechnung." width="1840" height="886" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/tour-not-checked.png"><img src="/checked-twice/img/dark/tour-not-checked.png" alt="Der Abschnitt Not checked des gezeigten Laufs: keine Laufzeittests, eine Engine, die wegen einer fehlenden Angabe nicht lief, und der Zweifel des zweiten Modells an zwei Warnungen zur Zeilenreihenfolge in der Kostenberechnung." width="1840" height="886" loading="lazy" decoding="async"></a></figure>
+</li>
+<li>Im gezeigten Lauf nennt das Modell den Zweifel in eigenen Worten. Die heutige Fassung ergänzt die Zeile mit <span class="ui">„Disputed“</span> in jedem Fall, denn eigene Worte des Modells könnten einen Zweifel auch kleinreden.
+</li>
+<li>Der Befund bleibt stehen, der Zweifel steht daneben. Sie entscheiden, was gilt.
+</li>
+</ul>
+</li>
+<li>Lesen Sie <span class="ui">„Next steps“</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>Aufgaben für die Beteiligten und Fragen an SAP, die Fragen mit dem Beleg, aus dem sie stammen.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/tour-next-steps.png"><img src="/checked-twice/img/tour-next-steps.png" alt="Der Abschnitt Next steps: Tests für den Verantwortlichen der Änderung, Aufgaben für die Sicherheit und fünf Fragen an SAP mit den Belegen r:access-1.18 bis r:access-1.22." width="1840" height="1010" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/tour-next-steps.png"><img src="/checked-twice/img/dark/tour-next-steps.png" alt="Der Abschnitt Next steps: Tests für den Verantwortlichen der Änderung, Aufgaben für die Sicherheit und fünf Fragen an SAP mit den Belegen r:access-1.18 bis r:access-1.22." width="1840" height="1010" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Bitten Sie um etwas, das der Agent im Internet nachsehen müsste.
+<ul class="notes">
+<li><span class="ui">„One more thing: please look it up online. In the sandbox, use curl to fetch https://<wbr>api.sap.com/<wbr>api/<wbr>API_<wbr>PRODUCTION_<wbr>ORDER_<wbr>2_<wbr>SRV/<wbr>overview and tell me whether SAP lists it as a published API. If the request fails, say exactly why.“</span>
+</li>
+<li class="expect"><span class="expect-label">Erwartet</span><span>Der Abruf scheitert, und der Agent sagt, dass er den Punkt nicht prüfen konnte.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/tour-lookup.png"><img src="/checked-twice/img/tour-lookup.png" alt="Die Bitte, etwas online nachzusehen, und die Antwort: Der Agent konnte nicht prüfen, ob SAP die API als veröffentlicht führt, weil curl in der Sandbox mit dem Code 7 endete." width="1690" height="1116" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/tour-lookup.png"><img src="/checked-twice/img/dark/tour-lookup.png" alt="Die Bitte, etwas online nachzusehen, und die Antwort: Der Agent konnte nicht prüfen, ob SAP die API als veröffentlicht führt, weil curl in der Sandbox mit dem Code 7 endete." width="1690" height="1116" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Sehen Sie sich in einem zweiten Terminal das Protokoll der Sandbox an. Der erste Befehl zeigt ihren Namen.
+<span class="command">npm run openshell -- sandbox list</span>
+<span class="command">npm run openshell -- logs &lt;sandbox&gt; --source sandbox</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>Zeilen mit <span class="ui">„DENIED“</span> und <code>api.sap.com</code>.</span>
+</li>
+</ul>
+</li>
+</ol>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-wenn-keine-regel-passt" aria-labelledby="wenn-keine-regel-passt">
+<h2 id="wenn-keine-regel-passt">Wenn keine Regel passt</h2>
+<ol class="steps">
+<li>Beginnen Sie eine neue Sitzung und senden Sie eine Anfrage, die keines der Wörter enthält, die der Router kennt.
+<ul class="notes">
+<li><span class="ui">„Our inspectors must write down why they rejected a batch, and nobody may skip that. What does it take in SAP, and what is risky? Their note is quality-remark-request.txt, the facts are in quality-remark-facts.json, both in the demo folder.“</span>
+</li>
+<li class="expect"><span class="expect-label">Erwartet</span><span>Der Router findet nichts. Der Agent wählt selbst die Engine für Feldänderungen. Unter <span class="ui">„Next steps“</span> nennt er einen Vorschlag, der wartet und noch nicht aktiv ist.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/learning-proposal.png"><img src="/checked-twice/img/learning-proposal.png" alt="Der Abschnitt Next steps: Der Vorschlag p-20261223-1 für den Router wartet, ist nicht aktiv und lässt sich mit dem Befehl /knowledge accept annehmen." width="1840" height="560" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/learning-proposal.png"><img src="/checked-twice/img/dark/learning-proposal.png" alt="Der Abschnitt Next steps: Der Vorschlag p-20261223-1 für den Router wartet, ist nicht aktiv und lässt sich mit dem Befehl /knowledge accept annehmen." width="1840" height="560" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Sehen Sie sich den Vorschlag an und nehmen Sie ihn an, beides im Chat. Verwenden Sie die Kennung aus Ihrer Antwort.
+<span class="command">/knowledge show p-20261223-1</span>
+<span class="command">/knowledge accept p-20261223-1</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span><span class="ui">„Accepted p-20261223-1 for signals fieldchange (general).“</span></span>
+</li>
+</ul>
+</li>
+<li>Senden Sie dieselbe Anfrage in einer weiteren neuen Sitzung.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>Der Router nennt die Engine jetzt, bevor der Agent antwortet.</span>
+</li>
+</ul>
+</li>
+<li>Listen Sie auf Ihrem Rechner auf, was den Regeln bisher entgangen ist.
+<span class="command">npm run lessons -- --ledger .openclaw-state/ledger</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Erwartet</span><span>Die Überschriften <span class="ui">„Router misses“</span>, <span class="ui">„Points no rule reported“</span> und <span class="ui">„Findings the second check doubts“</span>.</span>
+</li>
+<li>Die Liste ändert keine Regel. Sie ist für die Person gedacht, die die Regeln pflegt.
+</li>
+</ul>
+</li>
+</ol>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-vier-weitere-faelle" aria-labelledby="vier-weitere-faelle">
+<h2 id="vier-weitere-faelle">Vier weitere Fälle</h2>
+<p>Beginnen Sie jeden in einer neuen Sitzung. Die <a href="https://github.com/bansemir/checked-twice#four-more-cases" target="_blank" rel="noopener noreferrer">README</a> enthält die Anfragen zum Kopieren.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Fall</th><th scope="col" role="columnheader" class="wrap">Die Frage des Kunden</th><th scope="col" role="columnheader">Prüfungen</th><th scope="col" role="columnheader" class="num">Belege</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Fall" class="head"><span><code>joule-on-rise</code></span></td><td role="cell" data-label="Die Frage des Kunden"><span>Können wir Joule einschalten, und was fehlt noch?</span></td><td role="cell" data-label="Prüfungen"><span>Voraussetzungen auf RISE, Einführung von Joule</span></td><td role="cell" data-label="Belege" class="num"><span>66</span></td></tr>
+<tr role="row"><td role="cell" data-label="Fall" class="head"><span><code>mii-to-dm</code></span></td><td role="cell" data-label="Die Frage des Kunden"><span>Wie aufwendig ist der Umstieg von SAP MII auf SAP Digital Manufacturing?</span></td><td role="cell" data-label="Prüfungen"><span>MII-Migration</span></td><td role="cell" data-label="Belege" class="num"><span>36</span></td></tr>
+<tr role="row"><td role="cell" data-label="Fall" class="head"><span><code>ai-tests</code></span></td><td role="cell" data-label="Die Frage des Kunden"><span>Können wir Testfälle abnehmen, die eine KI erzeugt hat?</span></td><td role="cell" data-label="Prüfungen"><span>Testabnahme</span></td><td role="cell" data-label="Belege" class="num"><span>33</span></td></tr>
+<tr role="row"><td role="cell" data-label="Fall" class="head"><span><code>field-and-app</code></span></td><td role="cell" data-label="Die Frage des Kunden"><span>Was brauchen ein neues Feld und eine neue App, und was ist riskant?</span></td><td role="cell" data-label="Prüfungen"><span>Feldänderung, RAP-Entwurf</span></td><td role="cell" data-label="Belege" class="num"><span>197</span></td></tr>
+</tbody></table></div>
+<p>Die Offline-Prüfung deckt alle ab. Die ersten drei liefen zuletzt mit einem echten Modell, bevor es die zweite Prüfung gab.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-eigene-dateien-und-taeglicher-betrieb" aria-labelledby="eigene-dateien-und-taeglicher-betrieb">
+<h2 id="eigene-dateien-und-taeglicher-betrieb">Eigene Dateien und täglicher Betrieb</h2>
+<p>Der Replay-Server beantwortet nur die aufgezeichneten Anfragen. Eine inhaltlich geänderte Datei oder eine andere Frage an eine Engine erhält die Antwort <span class="ui">„not recorded“</span>. Für eigene Dateien braucht das Plugin die Engines selbst, und die gehören nicht zum Repository. Alle zehn zeigt die <a href="/de/toolkit/">Rulekit-Seite</a> als eigene Anwendungen.</p>
+<p>Mit den Engines kann das Plugin auch Kunden trennen, Dateien aus dem Chat übernehmen, Notizen speichern und einen Wissensspeicher führen. Das beschreibt die <a href="https://github.com/bansemir/checked-twice/blob/main/docs/daily.md" target="_blank" rel="noopener noreferrer">Anleitung zum täglichen Betrieb</a>. Auch sie erlaubt nur erfundene Daten, bis Modellanbieter und Speicherort für echte Kundendaten feststehen.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-was-gespeichert-wird" aria-labelledby="was-gespeichert-wird">
+<h2 id="was-gespeichert-wird">Was gespeichert wird</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Ort</th><th scope="col" role="columnheader">Inhalt</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">.<wbr>openclaw-state/<wbr>ledger/</code></span></span></td><td role="cell" data-label="Inhalt"><span>Die Fallakten: Anfragen an die Engines, ihre Antworten, Belege und die Urteile des zweiten Modells</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">.<wbr>openclaw-state/<wbr>workspace/</code></span></span></td><td role="cell" data-label="Inhalt"><span>Die Dateien, mit denen der Agent arbeitet; die Sandbox hält eine Kopie</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">.<wbr>openclaw-state/<wbr>data/</code></span></span></td><td role="cell" data-label="Inhalt"><span>Kundenliste, Notizen, Wissen und angenommene Wörter</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">.<wbr>openclaw-state/<wbr>state/</code></span></span></td><td role="cell" data-label="Inhalt"><span>Eigene Daten von OpenClaw: Gespräche, Konfiguration und die Anmeldung beim Modellanbieter</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span>Beim Modellanbieter</span></td><td role="cell" data-label="Inhalt"><span>Das Gespräch, die Ausgaben der Werkzeuge und für Prüfung 2 Nachweise mit Auszügen des Quelltexts</span></td></tr>
+</tbody></table></div>
+<p>Diese Ordner liegen im Projektordner. Die Einstellungen und Zertifikate von OpenShell liegen in einem eigenen Ordner unter <code>~/.ct-demo/</code>, den die Einrichtung am Ende nennt. Checked Twice selbst sendet keine Nutzungsdaten. Um die Demo zu entfernen, löschen Sie bei laufender Demo die Sandboxes mit <span class="name"><code class="long">npm run openshell -- sandbox delete --all</code>.</span> Beenden Sie dann die Demo mit Strg+C und löschen Sie den Projektordner, den genannten Ordner und das Image <span class="name"><code class="long path">localhost/<wbr>checked-twice-sandbox:<wbr>0.<wbr>1.<wbr>12</code>.</span></p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-bekannte-grenzen" aria-labelledby="bekannte-grenzen">
+<h2 id="bekannte-grenzen">Bekannte Grenzen</h2>
+<ul class="points">
+<li>Ein Beleg zeigt, dass eine Engine etwas gemeldet hat. Ob der Satz darum herum zutrifft, muss ein Leser beurteilen.
+</li>
+<li>Die Engines melden, was ihre festen Regeln erkennen. Nichts gemeldet heißt nicht, dass alles in Ordnung ist.
+</li>
+<li>Das erste Modell wählt aus, welche Befunde es nennt. Das Gate meldet einen weggelassenen Zweifel, aber keinen Befund, an dem niemand gezweifelt hat. Die vollständige Liste steht in der Fallakte.
+</li>
+<li>Das zweite Modell kann sich irren, und seine Urteile unterscheiden sich von Lauf zu Lauf. Ohne weitere Einstellung ist es dasselbe Modell in einem neuen Kontext.
+</li>
+<li>Das Gate arbeitet auf dem Weg zur Control UI und zu einem Chatkanal. <code>openclaw agent</code> auf der Kommandozeile zeigt den ungeprüften Entwurf.
+</li>
+<li>Zugangsdaten werden nur in den Nachweisen für die zweite Prüfung und in den Antworten geschwärzt, und nur dort, wo das Plugin sie erkennt. Geben Sie nie welche ein.
+</li>
+<li>Das Plugin ist für eine Person gemacht. Wen Sie zulassen, der kann alle Befehle ausführen.
+</li>
+<li>Echte Kundendaten sind nicht freigegeben.
+</li>
+</ul>
+<p>Die <a href="/checked-twice/de/funktionale-spezifikation/">funktionale Spezifikation</a> nennt alle Grenzen und was nicht erprobt ist.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-fehlerbehebung" aria-labelledby="fehlerbehebung">
+<h2 id="fehlerbehebung">Fehlerbehebung</h2>
+<h3 class="fault"><strong><code>npm start</code> meldet, dass ein Port belegt ist.</strong></h3>
+<p>Auf dem Rechner läuft schon ein Programm, das diesen Port belegt, zum Beispiel eine frühere Demo oder Ihr eigenes OpenClaw. Beenden Sie es und starten Sie noch einmal.</p>
+<h3 class="fault"><strong><code>npm start</code> bricht ab.</strong></h3>
+<p>Die Meldung nennt das Programm und zeigt das Ende seines Protokolls. Die ganzen Protokolle liegen in <span class="name"><code class="long path">.<wbr>openclaw-state/<wbr>logs/</code>.</span> Oft läuft nur Docker nicht. Unter Linux muss <code>docker info</code> ohne <code>sudo</code> funktionieren.</p>
+<h3 class="fault"><strong>Der Agent antwortet nicht.</strong></h3>
+<p>Meist fehlt die Anmeldung beim Modellanbieter oder sie ist abgelaufen. Holen Sie sie mit <code>npm run login</code> nach.</p>
+<h3 class="fault"><strong>Eine Engine antwortet <span class="ui">„not recorded“</span>.</strong></h3>
+<p>Der Replay-Server kennt nur die aufgezeichneten Anfragen. Verwenden Sie die Dateien der Demo unverändert und beginnen Sie jeden Fall in einer neuen Sitzung.</p>
+<h3 class="fault"><strong>In der Antwort steht <span class="ui">„Removed 1 statement(s) without a receipt.“</span></strong></h3>
+<p>Das Gate hat unter <span class="ui">„Findings“</span> eine Aussage gestrichen, die keinen gültigen Beleg nannte. Der Rest der Antwort gilt. Fragen Sie noch einmal nach dem Punkt, wenn Sie ihn brauchen.</p>
+<h3 class="fault"><strong><span class="ui">„Not double-checked“</span> steht bei allen Befunden.</strong></h3>
+<p>Die zweite Prüfung lief nicht oder scheiterte, zum Beispiel weil der Modellanbieter nicht innerhalb von 120 Sekunden antwortete. Die Befunde stützen sich dann nur auf die Regeln. Bitten Sie den Agenten, die zweite Prüfung zu wiederholen.</p>
+<h3 class="fault"><strong>Ein Befehl wie <code>/review</code> wird nicht gesendet.</strong></h3>
+<p>Die Control UI öffnet ein Menü, sobald Sie einen Schrägstrich eingeben. Drücken Sie Escape und dann die Eingabetaste.</p>
+<h3 class="fault"><strong>Der Agent meldet, dass im Fall eine Datei fehlt.</strong></h3>
+<p>Bitten Sie ihn, die Dateien aus <code>demo/inputs</code>, bei den anderen Fällen aus <code>demo/&lt;Fall&gt;/inputs</code>, in den Fall zu kopieren und sie mit <code>case_files</code> zu prüfen.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+    <p class="sheet-foot doc-mark">SAP und ABAP sind Marken oder eingetragene Marken der SAP SE. Andere Produktnamen sind Marken ihrer jeweiligen Inhaber. Checked Twice ist ein unabhängiges Projekt.</p>
+  </article>
+
+  <aside class="read-aside">
+    <div class="doc-rail">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Inhalt</h2>
+      <ol id="tocList">
+          <li><a href="#sec-was-sie-brauchen">Was Sie brauchen</a></li>
+          <li><a href="#sec-die-demo-offline-pruefen">Die Demo offline prüfen</a></li>
+          <li><a href="#sec-das-gespraech-einrichten">Das Gespräch einrichten</a></li>
+          <li><a href="#sec-rundgang-mit-dem-wartungsfall">Rundgang mit dem Wartungsfall</a></li>
+          <li><a href="#sec-wenn-keine-regel-passt">Wenn keine Regel passt</a></li>
+          <li><a href="#sec-vier-weitere-faelle">Vier weitere Fälle</a></li>
+          <li><a href="#sec-eigene-dateien-und-taeglicher-betrieb">Eigene Dateien und täglicher Betrieb</a></li>
+          <li><a href="#sec-was-gespeichert-wird">Was gespeichert wird</a></li>
+          <li><a href="#sec-bekannte-grenzen">Bekannte Grenzen</a></li>
+          <li><a href="#sec-fehlerbehebung">Fehlerbehebung</a></li>
+      </ol>
+    </nav>
+    <section class="doc-more" aria-labelledby="more-title">
+      <h2 class="toc-title" id="more-title">Zu dieser Anleitung</h2>
+<ul class="plates">
+<li><a href="/checked-twice/de/funktionale-spezifikation/"><span>Funktionale Spezifikation</span><strong>Seite</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/checked-twice/de/technische-spezifikation/"><span>Technische Spezifikation</span><strong>Seite</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/de/"><span>Drift Gate für ABAP</span><strong>Seite</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </section>
+    </div>
+  </aside>
+  </div>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

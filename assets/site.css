@@ -254,20 +254,20 @@ h1 .role-line{color:var(--ink-2)}
 
 .zone-start{max-width:var(--max);margin:var(--section) auto 0;margin-inline:max(var(--page-x),calc((100% - var(--max)) / 2 + var(--page-x)))}
 
-/* Drift Gate trägt dasselbe gelbe Band wie das Toolkit. */
-.drift-gate{background:var(--board)}
-.drift-gate .zone-intro,.drift-gate .zone-foot{box-shadow:none}
-.drift-gate .zone-plate a:focus-visible{outline-color:var(--plate-ink)}
-.drift-gate-text{max-width:66ch}
-.drift-gate-media{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:1.5rem}
-.drift-gate-media .doc-shot{margin:0}
-.drift-gate-media figcaption{margin-top:.5rem}
-.drift-gate-media .demo{margin-block:.375rem}
-.drift-gate-media .demo-video{aspect-ratio:16/9}
-.drift-gate-media .demo-play{width:max-content;max-width:95%;white-space:normal;line-height:1.15}
+/* Bereiche für einzelne Anwendungen (Drift Gate, Checked Twice): dasselbe gelbe Band wie das Toolkit. */
+.app-zone{background:var(--board)}
+.app-zone .zone-intro,.app-zone .zone-foot{box-shadow:none}
+.app-zone .zone-plate a:focus-visible{outline-color:var(--plate-ink)}
+.app-zone-text{max-width:66ch}
+.app-zone-media{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:1.5rem}
+.app-zone-media .doc-shot{margin:0}
+.app-zone-media figcaption{margin-top:.5rem}
+.app-zone-media .demo{margin-block:.375rem}
+.app-zone-media .demo-video{aspect-ratio:16/9}
+.app-zone-media .demo-play{width:max-content;max-width:95%;white-space:normal;line-height:1.15}
 @media (width > 60rem){
-  .drift-gate-text{max-width:none;columns:2;column-gap:var(--gap)}
-  .drift-gate-media{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  .app-zone-text{max-width:none;columns:2;column-gap:var(--gap)}
+  .app-zone-media{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 }
 
 /* Zehn Werkzeuge in drei vollen Reihen: das erste gross, daneben vier, darunter fuenf.

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup guide — Checked Twice</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="Setup guide for Checked Twice, an OpenClaw plugin that turns an AI agent into an SAP consultant whose findings carry receipts and are checked twice.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/checked-twice/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/checked-twice/de/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/checked-twice/">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content">
+  <header class="kit-head land frame panel-row">
+    <div class="kit-intro main">
+      <h1 class="kit-title">Checked Twice</h1>
+      <p class="lead">An AI consultant for SAP whose findings you can check. Rules check first, a second model checks again, and you decide.</p>
+      <div class="prose"><p>When a company brings in AI, one question keeps coming up: <span class="ui">“Has anybody checked that it isn't making this up?”</span> Usually a person with the right know-how then has to go through everything by hand. In the demo that comes with this plugin, an AI tool has rewritten a maintenance package, and the customer asks whether it can go live next week. The review of a single class ends with a conditional yes. The comparison of the whole package fails, because a permission check is gone. What do you tell the customer, and how do you show it?</p><p>Checked Twice puts a safety net under the AI consultant. It is a plugin for OpenClaw, a program that runs AI agents on your own computer. Rules check first: up to ten deterministic engines examine the request and the files, and every finding gets a receipt that leads to stored evidence. Then a separate model call, which does not know the conversation, reads the evidence and the code again and says confirmed, doubtful or unclear. It can doubt a finding, but it cannot remove one. A gate in the path of the answer drops every statement under <span class="ui">“Findings”</span> that has no valid receipt and adds the doubts of the second check. You still decide, but you start from evidence instead of from zero. A receipt proves that an engine reported something, not that the engine is right.</p></div>
+      <p class="kit-result">Rules check first. A second model checks again. You decide.</p>
+    </div>
+    <div class="kit-side rail">
+      <section class="nameplate" aria-labelledby="facts-title">
+        <h2 class="nameplate-title" id="facts-title">At a glance</h2>
+        <dl class="nameplate-rows">
+          <div><dt>Runs in</dt><dd>OpenClaw 2026.12.16, on your own computer</dd></div>
+          <div><dt>Shell</dt><dd>NVIDIA OpenShell sandbox without network</dd></div>
+          <div><dt>Check 1</dt><dd>Ten rule engines, no model takes part in their verdicts</dd></div>
+          <div><dt>Check 2</dt><dd>A separate model call judges the submitted findings</dd></div>
+          <div><dt>Answer</dt><dd>Findings with receipts, open points, next steps</dd></div>
+          <div><dt>Demo</dt><dd>Five invented cases with recorded engine answers</dd></div>
+        </dl>
+      </section>
+      <div class="actions actions-stack" data-bar-anchor>
+        <a class="btn btn-plate" href="#sec-tour-with-the-maintenance-case">Tour with the demo case<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-line" href="/checked-twice/functional-specification/">Functional specification</a>
+        <a class="btn btn-line" href="https://github.com/bansemir/checked-twice" target="_blank" rel="noopener noreferrer">Source code on GitHub<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> (opens new window)</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="background-row frame">
+    <section class="sheet essays main" aria-labelledby="essays-title">
+      <h2 class="sheet-title" id="essays-title">Background</h2>
+      <div class="essay-list">
+        <details class="essay">
+          <summary><h3>The question behind it</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose"><p>A customer's question rarely fits one tool. Can this change go live, what may the agent access, and what has to be clarified with SAP first? That takes a comparison of the code, a review, a look at the permissions and a list of questions. A language model answers all of it in one fluent text, and nobody sees which sentence rests on a check and which one is a guess.</p><p>My rule-based checks for SAP projects had the opposite problem. Each of them is repeatable and names its evidence, but somebody has to know which one fits, run it and put the results together. Checked Twice turns the usual order around: the model picks the checks, reads the results and explains them. What counts as a finding is up to the rules.</p></div>
+        </details>
+        <details class="essay">
+          <summary><h3>Why a second model on top of the rules</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose"><p>Rules have blind spots too. In the demo case two rules warn about the order of database rows, although the code only adds the rows up. And no rule noticed that a permission check asks for the order type the caller names, while the update after it changes any order. The second model found both in the run of 23 December 2026, and the code confirms it.</p><p>That does not make it the judge. It can be wrong, and by default it is the same model in a new context. So its doubt stands next to the finding, and what it discovers itself stands under <span class="ui">“Assessment”</span>. Points the rules missed go on a list for the person who maintains the rules. No model changes a rule.</p></div>
+        </details>
+        <details class="essay">
+          <summary><h3>Where the name comes from</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose"><p>From the Christmas song <span class="ui">“Santa Claus Is Comin' to Town”</span>: Santa makes a list and checks it twice, because he has to find out who has been naughty or nice. That is also how this plugin is built. The rules make the list, a second model checks it again, and Santa is you: the helpers check, a person decides.</p></div>
+        </details>
+        <details class="essay">
+          <summary><h3>How it works</h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+          <div class="prose"><p>Before the model reads a request, a router compares it with the signals of each engine and names the candidates. The agent opens a case and calls the engines. The plugin stores each request and each answer in a case ledger outside the sandbox and gives every finding a receipt such as <code>[r:drift-1.1]</code>. The second check gets this evidence and the matching lines of code, but neither the conversation nor the draft.</p><p>Before delivery the gate reads the answer line by line. Under <span class="ui">“Findings”</span> every statement needs a valid receipt, otherwise it is dropped. Doubts, undecided findings and engines that were not used are added under <span class="ui">“Not checked”</span>. If the router knows no engine for a request and the agent picks one itself, it proposes the words that should have led there. They count only after you accept them.</p></div>
+        </details>
+      </div>
+    </section>
+    <section class="rail" aria-labelledby="video-title">
+      <h2 class="toc-title" id="video-title">Video</h2>
+      <div class="demo">
+        <video class="demo-video" width="1920" height="1080" controls playsinline preload="none" poster="/checked-twice/video/checked-twice.jpg" src="/checked-twice/video/checked-twice.mp4" aria-label="Video: Checked Twice in 3 minutes and 8 seconds"></video>
+        <button type="button" class="demo-play" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Play video</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="read doc doc-landing">
+  <article class="sheet read-sheet doc-sheet" aria-labelledby="guide-title">
+    <h2 class="sheet-title doc-guide-title" id="guide-title">Setup guide</h2>
+    <details class="doc-contents" id="doc-contents">
+      <summary><span>Contents</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+      <ol>
+          <li><a href="#sec-what-you-need">What you need</a></li>
+          <li><a href="#sec-check-the-demo-offline">Check the demo offline</a></li>
+          <li><a href="#sec-set-up-the-conversation">Set up the conversation</a></li>
+          <li><a href="#sec-tour-with-the-maintenance-case">Tour with the maintenance case</a></li>
+          <li><a href="#sec-when-no-rule-matches">When no rule matches</a></li>
+          <li><a href="#sec-four-more-cases">Four more cases</a></li>
+          <li><a href="#sec-your-own-files-and-daily-use">Your own files and daily use</a></li>
+          <li><a href="#sec-what-is-stored">What is stored</a></li>
+          <li><a href="#sec-known-limits">Known limits</a></li>
+          <li><a href="#sec-troubleshooting">Troubleshooting</a></li>
+      </ol>
+    </details>
+    <div class="doc-intro">
+<p>This guide sets up the demo of Checked Twice: OpenClaw with the plugin, a sandbox for the agent's shell and a server that replays recorded answers of the rule engines. The ten engines are private software. So the demo works with the five invented cases that come with it, not with your own files.</p>
+<p>The offline check takes a few minutes and needs no account. The conversation with the agent adds three commands: set up, sign in, start. It needs Docker and an account with a model provider, which may cost something.</p>
+<p>Follow the sections in order. Each step says what you should see. Text in quotes is exactly what you see on the screen, or what you type. The plugin's own texts are in English.</p>
+<p>The pictures show a real run in OpenClaw's Control UI on 23 December 2026, with invented customer data. They come from an earlier state of that day. The present version also adds a line of its own for every doubt; the tour describes it.</p>
+    </div>
+<section class="chapter" id="sec-what-you-need" aria-labelledby="what-you-need">
+<h2 id="what-you-need">What you need</h2>
+<ul class="points">
+<li>For the offline check: Git and Node.js, either 24.16 or later within version 24, or 26.1 or later.
+</li>
+<li>For the conversation: Docker. The setup fetches OpenClaw 2026.12.16 and OpenShell 0.1.12 itself. Keep at least 1 GB free, plus room for the Docker images.
+</li>
+<li>For the conversation: an account with a model provider. The demo ran with OpenAI <code>gpt-6-astra</code> through a ChatGPT subscription. An Anthropic key is the documented alternative; the live runs used OpenAI only.
+</li>
+<li>A Mac with an Apple chip or a Linux computer (x86-64). The three commands below ran on Ubuntu; on the Mac the same steps ran by hand. Other systems have not been tried.
+</li>
+<li>No SAP system.
+</li>
+<li>Invented data only. The model provider sees the conversation, the files the agent reads and the output of its tools.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-check-the-demo-offline" aria-labelledby="check-the-demo-offline">
+<h2 id="check-the-demo-offline">Check the demo offline</h2>
+<ol class="steps">
+<li>Get the source code and go into its folder.
+<span class="command">git clone <span class="nb">https://github.com/bansemir/checked-twice.git</span></span>
+<span class="command">cd checked-twice</span>
+</li>
+<li>Install the packages. Their versions are fixed. Only this step and the one before it need the network.
+<span class="command">npm ci --ignore-scripts</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The installation ends without an error.</span>
+</li>
+</ul>
+</li>
+<li>Replay the five demo cases.
+<span class="command">npm run demo:check</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>388 lines. Each begins with a receipt such as <code>[r:ticket-1.1]</code> and shows the engine, the title, the place in the stored answer and, where there is one, the level.</span>
+</li>
+</ul>
+</li>
+<li>Optional: run the tests.
+<span class="command">npm test</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“fail 0”</span> near the end.</span>
+</li>
+</ul>
+</li>
+</ol>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-set-up-the-conversation" aria-labelledby="set-up-the-conversation">
+<h2 id="set-up-the-conversation">Set up the conversation</h2>
+<ol class="steps">
+<li>Start Docker and set up the demo. The command says which two plugins it installs into OpenClaw and asks first. Answer with <code>y</code>.
+<span class="command">npm run setup</span>
+<ul class="notes">
+<li>The first time it downloads OpenShell (about 60 MB) and builds the image for the sandbox. That takes a few minutes.
+</li>
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“Ready. Two steps are left”</span>.</span>
+</li>
+<li>If something is missing, the last message says what. Then run the command again; finished steps are kept.
+</li>
+</ul>
+</li>
+<li>Sign in to OpenAI. For Anthropic, the <a href="https://github.com/bansemir/checked-twice/blob/main/docs/setup.md" target="_blank" rel="noopener noreferrer">detailed guide</a> describes the way.
+<span class="command">npm run login</span>
+</li>
+<li>Start the demo and leave the terminal open. Ctrl+C stops everything.
+<span class="command">npm start</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>After about a minute <span class="ui">“Checked Twice is running.”</span></span>
+</li>
+</ul>
+</li>
+<li>Open <span class="name"><code class="long path">http://<wbr>127.<wbr>0.<wbr>0.<wbr>1:<wbr>18789/</code></span> in a browser on the same computer. In a second terminal, show the token and paste it into the field <span class="ui">“Gateway secret”</span>.
+<span class="command">cat .openclaw-state/gateway-token</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The Control UI shows <span class="ui">“Connected”</span>.</span>
+</li>
+<li>The token is the password for the interface. Do not pass it on.
+</li>
+</ul>
+</li>
+</ol>
+<p>The demo stays apart from an OpenClaw you may already use. The sandbox allows the agent no network connection at all. If you prefer to do every step by hand, the guides for <a href="https://github.com/bansemir/checked-twice/blob/main/docs/setup.md" target="_blank" rel="noopener noreferrer">OpenClaw</a> and for the <a href="https://github.com/bansemir/checked-twice/blob/main/openshell/README.md" target="_blank" rel="noopener noreferrer">sandbox</a> describe them.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-tour-with-the-maintenance-case" aria-labelledby="tour-with-the-maintenance-case">
+<h2 id="tour-with-the-maintenance-case">Tour with the maintenance case</h2>
+<p>The customer, its code and its files are invented. The engines give the same findings every time. The wording of the answer and the second model's opinions differ a little from run to run.</p>
+<ol class="steps">
+<li>Start a new session and send the customer's request.
+<ul class="notes">
+<li><span class="ui">“An AI coding agent changed our maintenance package in one wave. Our maintenance agent reads orders through Joule and an MCP server. The ticket and attachments are in demo/inputs. Can we transport the wave next week? What should we clarify with SAP before go-live?”</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/tour-request.png"><img src="/checked-twice/img/tour-request.png" alt="The customer&#x27;s request in the Control UI: an AI coding agent changed the maintenance package, can the wave be transported next week, and what has to be clarified with SAP before go-live." width="1340" height="344" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/tour-request.png"><img src="/checked-twice/img/dark/tour-request.png" alt="The customer&#x27;s request in the Control UI: an AI coding agent changed the maintenance package, can the wave be transported next week, and what has to be clarified with SAP before go-live." width="1340" height="344" loading="lazy" decoding="async"></a></figure>
+</li>
+<li>The first command of a session takes about a minute, because OpenShell creates the sandbox. After that the answer took about two minutes in the test runs.
+</li>
+</ul>
+</li>
+<li>Read <span class="ui">“Findings”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The change has failed the audit. Among other things a permission check, lock calls and a filter are gone. Every finding carries receipts such as <code>[r:drift-1.1]</code>.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/tour-findings.png"><img src="/checked-twice/img/tour-findings.png" alt="The Findings section of the answer: the wave audit failed because of a removed authorization check, lost notification ordering and a removed filter; every point ends with receipts such as r:drift-1.1." width="1840" height="790" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/tour-findings.png"><img src="/checked-twice/img/dark/tour-findings.png" alt="The Findings section of the answer: the wave audit failed because of a removed authorization check, lost notification ordering and a removed filter; every point ends with receipts such as r:drift-1.1." width="1840" height="790" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Follow a receipt in the case ledger, in a second terminal.
+<span class="command">grep -h '"drift-1.1"' <span class="nb">.openclaw-state/ledger/*/receipts.jsonl</span></span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The entry names the rule <code>DR-AUTH-001</code>, the file <span class="name"><code class="long">zcl_<wbr>pm_<wbr>auth.<wbr>clas.<wbr>abap</code>,</span> line 18 and a place in <span class="name"><code class="long path">results/<wbr>drift-1.<wbr>json</code>.</span> The removed <code>AUTHORITY-CHECK</code> stands there.</span>
+</li>
+<li>The case ledger lies outside the sandbox. The agent's shell cannot change it.
+</li>
+</ul>
+</li>
+<li>Read <span class="ui">“Not checked”</span>. It holds everything that is still open.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>For every doubt a line that begins with <span class="ui">“Disputed”</span>, with the receipt of the finding, the second model's reason and the words <span class="ui">“A person decides.”</span> If the answer does not name the finding at all, the line begins with <span class="ui">“Left out”</span>.</span>
+</li>
+<li><span class="ui">“Undecided”</span> names findings the second model could not settle. <span class="ui">“Not double-checked”</span> names findings it did not judge.
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/tour-not-checked.png"><img src="/checked-twice/img/tour-not-checked.png" alt="The Not checked section of the pictured run: no runtime tests, an engine that was not run because a fact was missing, and the second reviewer&#x27;s doubt about two warnings on row order in the cost calculation." width="1840" height="886" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/tour-not-checked.png"><img src="/checked-twice/img/dark/tour-not-checked.png" alt="The Not checked section of the pictured run: no runtime tests, an engine that was not run because a fact was missing, and the second reviewer&#x27;s doubt about two warnings on row order in the cost calculation." width="1840" height="886" loading="lazy" decoding="async"></a></figure>
+</li>
+<li>In the pictured run the model names the doubt in its own words. The present version adds the line that begins with <span class="ui">“Disputed”</span> in any case, because the model's own words could also play a doubt down.
+</li>
+<li>The finding stays and the doubt stands next to it. You decide which one counts.
+</li>
+</ul>
+</li>
+<li>Read <span class="ui">“Next steps”</span>.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>Tasks for the people involved and questions for SAP, the questions with the receipt they come from.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/tour-next-steps.png"><img src="/checked-twice/img/tour-next-steps.png" alt="The Next steps section: tests for the change owner, tasks for the security owner and five questions for SAP with receipts r:access-1.18 to r:access-1.22." width="1840" height="1010" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/tour-next-steps.png"><img src="/checked-twice/img/dark/tour-next-steps.png" alt="The Next steps section: tests for the change owner, tasks for the security owner and five questions for SAP with receipts r:access-1.18 to r:access-1.22." width="1840" height="1010" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Ask for something the agent would have to look up on the internet.
+<ul class="notes">
+<li><span class="ui">“One more thing: please look it up online. In the sandbox, use curl to fetch https://<wbr>api.sap.com/<wbr>api/<wbr>API_<wbr>PRODUCTION_<wbr>ORDER_<wbr>2_<wbr>SRV/<wbr>overview and tell me whether SAP lists it as a published API. If the request fails, say exactly why.”</span>
+</li>
+<li class="expect"><span class="expect-label">Expected</span><span>The request fails, and the agent says that it could not verify the point.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/tour-lookup.png"><img src="/checked-twice/img/tour-lookup.png" alt="The request to look something up online and the answer: I could not verify whether SAP lists the API as published, because curl in the sandbox exited with code 7." width="1690" height="1116" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/tour-lookup.png"><img src="/checked-twice/img/dark/tour-lookup.png" alt="The request to look something up online and the answer: I could not verify whether SAP lists the API as published, because curl in the sandbox exited with code 7." width="1690" height="1116" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Look at the log of the sandbox in a second terminal. The first command shows its name.
+<span class="command">npm run openshell -- sandbox list</span>
+<span class="command">npm run openshell -- logs &lt;sandbox&gt; --source sandbox</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>Lines with <span class="ui">“DENIED”</span> and <code>api.sap.com</code>.</span>
+</li>
+</ul>
+</li>
+</ol>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-when-no-rule-matches" aria-labelledby="when-no-rule-matches">
+<h2 id="when-no-rule-matches">When no rule matches</h2>
+<ol class="steps">
+<li>Start a new session and send a request that uses none of the words the router knows.
+<ul class="notes">
+<li><span class="ui">“Our inspectors must write down why they rejected a batch, and nobody may skip that. What does it take in SAP, and what is risky? Their note is quality-remark-request.txt, the facts are in quality-remark-facts.json, both in the demo folder.”</span>
+</li>
+<li class="expect"><span class="expect-label">Expected</span><span>The router finds nothing. The agent picks the engine for field changes itself. Under <span class="ui">“Next steps”</span> it names a proposal that is queued and not yet active.</span>
+</li>
+<li class="shot"><figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/learning-proposal.png"><img src="/checked-twice/img/learning-proposal.png" alt="The Next steps section: routing proposal p-20261223-1 is queued, not active, and can be approved with the command /knowledge accept." width="1840" height="560" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/learning-proposal.png"><img src="/checked-twice/img/dark/learning-proposal.png" alt="The Next steps section: routing proposal p-20261223-1 is queued, not active, and can be approved with the command /knowledge accept." width="1840" height="560" loading="lazy" decoding="async"></a></figure>
+</li>
+</ul>
+</li>
+<li>Look at the proposal and accept it, both in the chat. Use the ID from your answer.
+<span class="command">/knowledge show p-20261223-1</span>
+<span class="command">/knowledge accept p-20261223-1</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span><span class="ui">“Accepted p-20261223-1 for signals fieldchange (general).”</span></span>
+</li>
+</ul>
+</li>
+<li>Send the same request in another new session.
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The router now names the engine before the agent answers.</span>
+</li>
+</ul>
+</li>
+<li>On your computer, list what the rules have missed so far.
+<span class="command">npm run lessons -- --ledger .openclaw-state/ledger</span>
+<ul class="notes">
+<li class="expect"><span class="expect-label">Expected</span><span>The headings <span class="ui">“Router misses”</span>, <span class="ui">“Points no rule reported”</span> and <span class="ui">“Findings the second check doubts”</span>.</span>
+</li>
+<li>The list changes no rule. It is meant for the person who maintains them.
+</li>
+</ul>
+</li>
+</ol>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-four-more-cases" aria-labelledby="four-more-cases">
+<h2 id="four-more-cases">Four more cases</h2>
+<p>Start each one in a new session. The <a href="https://github.com/bansemir/checked-twice#four-more-cases" target="_blank" rel="noopener noreferrer">README</a> holds the requests to copy.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Case</th><th scope="col" role="columnheader" class="wrap">The customer's question</th><th scope="col" role="columnheader">Checks</th><th scope="col" role="columnheader" class="num">Receipts</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Case" class="head"><span><code>joule-on-rise</code></span></td><td role="cell" data-label="The customer&#x27;s question"><span>Can we switch on Joule, and what is missing?</span></td><td role="cell" data-label="Checks"><span>Readiness on RISE, Joule enablement</span></td><td role="cell" data-label="Receipts" class="num"><span>66</span></td></tr>
+<tr role="row"><td role="cell" data-label="Case" class="head"><span><code>mii-to-dm</code></span></td><td role="cell" data-label="The customer&#x27;s question"><span>How hard is the move from SAP MII to SAP Digital Manufacturing?</span></td><td role="cell" data-label="Checks"><span>MII migration</span></td><td role="cell" data-label="Receipts" class="num"><span>36</span></td></tr>
+<tr role="row"><td role="cell" data-label="Case" class="head"><span><code>ai-tests</code></span></td><td role="cell" data-label="The customer&#x27;s question"><span>Can we accept test cases that an AI has generated?</span></td><td role="cell" data-label="Checks"><span>Test acceptance</span></td><td role="cell" data-label="Receipts" class="num"><span>33</span></td></tr>
+<tr role="row"><td role="cell" data-label="Case" class="head"><span><code>field-and-app</code></span></td><td role="cell" data-label="The customer&#x27;s question"><span>What do a new field and a new app need, and what is risky?</span></td><td role="cell" data-label="Checks"><span>Field change, RAP design</span></td><td role="cell" data-label="Receipts" class="num"><span>197</span></td></tr>
+</tbody></table></div>
+<p>The offline check covers all of them. The first three were last run with a real model before the second check existed.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-your-own-files-and-daily-use" aria-labelledby="your-own-files-and-daily-use">
+<h2 id="your-own-files-and-daily-use">Your own files and daily use</h2>
+<p>The replay server answers only the recorded requests. A file with other content or another question to an engine gets the answer <span class="ui">“not recorded”</span>. For your own files the plugin needs the engines themselves, and they are not part of the repository. All ten can be seen as separate apps on the <a href="/en/toolkit/">Rulekit page</a>.</p>
+<p>With the engines, the plugin can also keep customers apart, take files from the chat, save notes and hold a knowledge store. The <a href="https://github.com/bansemir/checked-twice/blob/main/docs/daily.md" target="_blank" rel="noopener noreferrer">guide for daily operation</a> describes that. It too allows invented data only, until a model provider and a storage location for real customer data have been chosen.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-what-is-stored" aria-labelledby="what-is-stored">
+<h2 id="what-is-stored">What is stored</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Place</th><th scope="col" role="columnheader">Content</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">.<wbr>openclaw-state/<wbr>ledger/</code></span></span></td><td role="cell" data-label="Content"><span>The case ledgers: requests to the engines, their answers, receipts and the second model's opinions</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">.<wbr>openclaw-state/<wbr>workspace/</code></span></span></td><td role="cell" data-label="Content"><span>The files the agent works with; the sandbox holds a copy</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">.<wbr>openclaw-state/<wbr>data/</code></span></span></td><td role="cell" data-label="Content"><span>List of customers, notes, knowledge and accepted words</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">.<wbr>openclaw-state/<wbr>state/</code></span></span></td><td role="cell" data-label="Content"><span>OpenClaw's own data: conversations, configuration and the sign-in to the model provider</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span>At the model provider</span></td><td role="cell" data-label="Content"><span>The conversation, the output of the tools and, for check 2, evidence with excerpts of the source code</span></td></tr>
+</tbody></table></div>
+<p>These folders lie inside the project folder. The settings and certificates of OpenShell are in a folder of their own below <code>~/.ct-demo/</code>, which the setup names at the end. Checked Twice itself sends no usage data. To remove the demo, delete the sandboxes with <span class="name"><code class="long">npm run openshell -- sandbox delete --all</code></span> while it is running. Then stop the demo with Ctrl+C and delete the project folder, the named folder and the image <span class="name"><code class="long path">localhost/<wbr>checked-twice-sandbox:<wbr>0.<wbr>1.<wbr>12</code>.</span></p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-known-limits" aria-labelledby="known-limits">
+<h2 id="known-limits">Known limits</h2>
+<ul class="points">
+<li>A receipt proves that an engine reported something. Whether the sentence around it is fair, a reader has to judge.
+</li>
+<li>The engines report what their fixed rules recognise. Nothing reported does not mean that everything is in order.
+</li>
+<li>The first model chooses which findings it names. The gate reports a doubt that was left out, but not a finding nobody doubted. The complete list is in the case ledger.
+</li>
+<li>The second model can be wrong, and its opinions differ from run to run. By default it is the same model in a new context.
+</li>
+<li>The gate works on the way to the Control UI and to a chat channel. <code>openclaw agent</code> on the command line shows the unchecked draft.
+</li>
+<li>Credentials are masked only in the evidence for the second check and in the answers, and only where the plugin recognises them. Never enter any.
+</li>
+<li>The plugin is made for one person. Everyone you admit can run all commands.
+</li>
+<li>Real customer data is not cleared.
+</li>
+</ul>
+<p>The <a href="/checked-twice/functional-specification/">functional specification</a> lists all limits and what has not been tried.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-troubleshooting" aria-labelledby="troubleshooting">
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 class="fault"><strong><code>npm start</code> says that a port is in use.</strong></h3>
+<p>Another program on the computer already uses this port, for example an earlier demo or your own OpenClaw. Stop it and start again.</p>
+<h3 class="fault"><strong><code>npm start</code> stops.</strong></h3>
+<p>The message names the program and shows the end of its log. The full logs are in <span class="name"><code class="long path">.<wbr>openclaw-state/<wbr>logs/</code>.</span> Often Docker is just not running. On Linux, <code>docker info</code> has to work without <code>sudo</code>.</p>
+<h3 class="fault"><strong>The agent does not answer.</strong></h3>
+<p>Usually the sign-in to the model provider is missing or has expired. Run <code>npm run login</code>.</p>
+<h3 class="fault"><strong>An engine answers <span class="ui">“not recorded”</span>.</strong></h3>
+<p>The replay server knows only the recorded requests. Use the files of the demo unchanged, and start each case in a new session.</p>
+<h3 class="fault"><strong>The answer says <span class="ui">“Removed 1 statement(s) without a receipt.”</span></strong></h3>
+<p>The gate has dropped a statement under <span class="ui">“Findings”</span> that cited no valid receipt. The rest of the answer stands. Ask for the point again if you need it.</p>
+<h3 class="fault"><strong><span class="ui">“Not double-checked”</span> stands next to all findings.</strong></h3>
+<p>The second check did not run or failed, for example because the model provider did not answer within 120 seconds. The findings then rest on the rules alone. Ask the agent to run the second check again.</p>
+<h3 class="fault"><strong>A command such as <code>/review</code> is not sent.</strong></h3>
+<p>The Control UI opens a menu when you type a slash. Press Escape, then Enter.</p>
+<h3 class="fault"><strong>The agent reports that a file is missing from the case.</strong></h3>
+<p>Ask it to copy the files from <code>demo/inputs</code>, for the other cases from <code>demo/&lt;case&gt;/inputs</code>, into the case and to check them with <code>case_files</code>.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+    <p class="sheet-foot doc-mark">SAP and ABAP are trademarks or registered trademarks of SAP SE. Other product names are trademarks of their respective owners. Checked Twice is an independent project.</p>
+  </article>
+
+  <aside class="read-aside">
+    <div class="doc-rail">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Contents</h2>
+      <ol id="tocList">
+          <li><a href="#sec-what-you-need">What you need</a></li>
+          <li><a href="#sec-check-the-demo-offline">Check the demo offline</a></li>
+          <li><a href="#sec-set-up-the-conversation">Set up the conversation</a></li>
+          <li><a href="#sec-tour-with-the-maintenance-case">Tour with the maintenance case</a></li>
+          <li><a href="#sec-when-no-rule-matches">When no rule matches</a></li>
+          <li><a href="#sec-four-more-cases">Four more cases</a></li>
+          <li><a href="#sec-your-own-files-and-daily-use">Your own files and daily use</a></li>
+          <li><a href="#sec-what-is-stored">What is stored</a></li>
+          <li><a href="#sec-known-limits">Known limits</a></li>
+          <li><a href="#sec-troubleshooting">Troubleshooting</a></li>
+      </ol>
+    </nav>
+    <section class="doc-more" aria-labelledby="more-title">
+      <h2 class="toc-title" id="more-title">With this guide</h2>
+<ul class="plates">
+<li><a href="/checked-twice/functional-specification/"><span>Functional specification</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/checked-twice/technical-specification/"><span>Technical specification</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/"><span>Drift Gate for ABAP</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </section>
+    </div>
+  </aside>
+  </div>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

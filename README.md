@@ -60,6 +60,7 @@ bansemir.net/
 ├── en/index.html           ← Landing Page (English)
 ├── case-study/             ← Case studies: this site, Drift Gate (DE + EN, static HTML)
 ├── drift-gate/             ← Pages of the Jira app Drift Gate for ABAP (EN + DE, static HTML): guide with video, specifications, legal pages, samples
+├── checked-twice/          ← Pages of the OpenClaw plugin Checked Twice (EN + DE, static HTML): guide with video, specifications
 ├── app/webapp/             ← SAPUI5 Application
 │   ├── Component.js        ← Root Component
 │   ├── manifest.json       ← App Descriptor, Models, Routing

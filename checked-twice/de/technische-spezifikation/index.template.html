@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technische Spezifikation – Checked Twice</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="Wie Checked Twice gebaut ist: Hooks und Werkzeuge in OpenClaw, Beschreibungen der Engines, Fallakte, zweite Prüfung, Gate, Datenmodell, Sicherheit und Messungen.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/checked-twice/technical-specification/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/checked-twice/de/technische-spezifikation/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/checked-twice/technical-specification/">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content" class="read doc doc-noplate doc-ref">
+  <header class="read-head">
+    <h1>Checked Twice: <span class="h1-line">Technische Spezifikation</span></h1>
+    <p class="lead">Diese Seite beschreibt für Entwickler und Sicherheitsprüfer, wie Checked Twice gebaut ist, ein Plugin für OpenClaw, das Befunde regelbasierter Prüfprogramme mit Belegen versieht und zweifach prüfen lässt. Sie beschreibt die Plugin-Version 0.1.0 (Commit <code>bc05b0a</code>) mit OpenClaw 2026.12.16, Stand 24. Dezember 2026. Was das Plugin für seine Benutzer tut, steht in der <a href="/checked-twice/de/funktionale-spezifikation/">funktionalen Spezifikation</a>.</p>
+    <div class="actions" data-bar-anchor>
+      <a class="btn btn-plate" href="/checked-twice/de/funktionale-spezifikation/">Funktionale Spezifikation<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-line" href="https://github.com/bansemir/checked-twice" target="_blank" rel="noopener noreferrer">Quelltext auf GitHub<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> (öffnet neues Fenster)</span></a>
+    </div>
+  </header>
+
+  <article class="sheet read-sheet doc-sheet">
+    <details class="doc-contents" id="doc-contents">
+      <summary><span>Inhalt</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+      <ol>
+          <li><a href="#sec-1-systemkontext">Systemkontext</a></li>
+          <li><a href="#sec-2-aufbau-des-repositorys">Aufbau des Repositorys</a></li>
+          <li><a href="#sec-3-das-plugin-in-openclaw">Das Plugin in OpenClaw</a></li>
+          <li><a href="#sec-4-die-engines">Die Engines</a></li>
+          <li><a href="#sec-5-der-router">Der Router</a></li>
+          <li><a href="#sec-6-fallakte-und-belege">Fallakte und Belege</a></li>
+          <li><a href="#sec-7-die-zweite-pruefung">Die zweite Prüfung</a></li>
+          <li><a href="#sec-8-das-gate">Das Gate</a></li>
+          <li><a href="#sec-9-wissensspeicher-und-lernen">Wissensspeicher und Lernen</a></li>
+          <li><a href="#sec-10-datenmodell">Datenmodell</a></li>
+          <li><a href="#sec-11-sicherheit-und-datenschutz">Sicherheit und Datenschutz</a></li>
+          <li><a href="#sec-12-grenzen-und-messungen">Grenzen und Messungen</a></li>
+          <li><a href="#sec-13-build-test-und-betrieb">Build, Test und Betrieb</a></li>
+          <li><a href="#sec-14-bekannte-grenzen">Bekannte Grenzen</a></li>
+      </ol>
+    </details>
+<section class="chapter" id="sec-1-systemkontext" aria-labelledby="1-systemkontext">
+<h2 id="1-systemkontext">1. Systemkontext</h2>
+<p>Checked Twice läuft als Plugin im Gateway-Prozess von OpenClaw. OpenClaw führt den Agenten aus, also die Schleife aus Modellaufrufen und Werkzeugaufrufen, und liefert die Antworten aus. Das Plugin gibt dem Agenten Werkzeuge, liest jede Anfrage vor dem Modell und jede Antwort vor der Zustellung (Ausnahmen: <a href="#sec-14-bekannte-grenzen">Abschnitt 14</a>). Die Regeln selbst stecken in den Engines, eigenständigen HTTP-Diensten außerhalb dieses Repositorys. Sie sind private Software; ohne Zugang zu ihnen laufen nur die aufgezeichneten Demofälle.</p>
+<figure class="doc-figure">
+<div class="doc-figure-scroll">
+<svg class="fig-wide" viewBox="0 0 872 474" role="img" aria-labelledby="technical-wide-title" aria-describedby="technical-wide-desc">
+<title id="technical-wide-title">Womit das Plugin spricht</title>
+<desc id="technical-wide-desc">Die Control UI oder Telegram startet einen Agentenlauf in OpenClaw. Der Agentenlauf ruft den Modellanbieter auf, nutzt Shell und Dateiwerkzeuge in der OpenShell-Sandbox, führt Anfragen und Antworten durch Router und Gate des Plugins und ruft dessen Werkzeuge auf. Die Werkzeuge erreichen die Engines, einen Replay-Server oder einen zentralen Host, öffentliche SAP-Seiten, die Fallakte, den Datenordner und die zweite Prüfung, die selbst den Modellanbieter aufruft. Router und Gate lesen die Fallakte. Chatbefehle gehen direkt an das Plugin und ändern den Datenordner.</desc>
+<defs><marker id="technical-wide-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-frame" x="392" y="14" width="236" height="446" rx="4"/>
+<text class="fig-frame-label" x="408" y="38">Plugin Checked Twice</text>
+<g class="fig-line" marker-end="url(#technical-wide-arrow)">
+<path d="M160 208H200"/>
+<path d="M85 236V424H430"/>
+<path d="M275 180V82"/>
+<path d="M275 236V316"/>
+<path d="M350 218C396 218 384 302 430 302"/>
+<path d="M350 196H430"/>
+<path d="M510 168V110"/>
+<path d="M430 68H350"/>
+<path d="M590 180C640 180 630 72 680 72"/>
+<path d="M590 192C630 192 640 170 680 170"/>
+<path d="M590 302C630 302 640 292 680 292"/>
+<path d="M590 204C640 204 630 272 680 272"/>
+<path d="M590 420H680"/>
+<path d="M590 214C660 214 610 402 680 402"/>
+</g>
+<g class="fig-out"><rect x="10" y="180" width="150" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="85" y="204">Control UI,</text><text x="85" y="222">Telegram</text></g>
+<g class="fig-out"><rect x="200" y="180" width="150" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="275" y="204">Agentenlauf in</text><text x="275" y="222">OpenClaw</text></g>
+<g class="fig-ext"><rect x="200" y="26" width="150" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="275" y="59">Modellanbieter</text></g>
+<g class="fig-out"><rect x="200" y="316" width="150" height="78" rx="3"/></g>
+<g class="fig-out-text"><text x="275" y="342">Shell und</text><text x="275" y="360">Dateiwerkzeuge</text><text x="275" y="378">in OpenShell</text></g>
+<g class="fig-plate"><rect x="430" y="54" width="160" height="56" rx="3"/></g>
+<g class="fig-plate-text"><text x="510" y="87">Zweite Prüfung</text></g>
+<g class="fig-plate"><rect x="430" y="168" width="160" height="56" rx="3"/></g>
+<g class="fig-plate-text"><text x="510" y="201">Werkzeuge</text></g>
+<g class="fig-plate"><rect x="430" y="274" width="160" height="56" rx="3"/></g>
+<g class="fig-plate-text"><text x="510" y="298">Router und Gate</text><text x="510" y="316">(Hooks)</text></g>
+<g class="fig-plate"><rect x="430" y="384" width="160" height="56" rx="3"/></g>
+<g class="fig-plate-text"><text x="510" y="417">Chatbefehle</text></g>
+<g class="fig-out"><rect x="680" y="32" width="184" height="78" rx="3"/></g>
+<g class="fig-out-text"><text x="772" y="58">Engines,</text><text x="772" y="76">Replay-Server oder</text><text x="772" y="94">zentraler Host</text></g>
+<g class="fig-ext"><rect x="680" y="142" width="184" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="772" y="166">Öffentliche</text><text x="772" y="184">SAP-Seiten</text></g>
+<g class="fig-out"><rect x="680" y="254" width="184" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="772" y="287">Fallakte</text></g>
+<g class="fig-out"><rect x="680" y="384" width="184" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="772" y="417">Datenordner</text></g>
+</svg>
+<svg class="fig-narrow" viewBox="0 0 366 700" role="img" aria-labelledby="technical-narrow-title" aria-describedby="technical-narrow-desc">
+<title id="technical-narrow-title">Womit das Plugin spricht</title>
+<desc id="technical-narrow-desc">Die Control UI oder Telegram startet einen Agentenlauf in OpenClaw. Der Agentenlauf ruft den Modellanbieter auf, nutzt Shell und Dateiwerkzeuge in der OpenShell-Sandbox, führt Anfragen und Antworten durch Router und Gate des Plugins und ruft dessen Werkzeuge auf. Die Werkzeuge erreichen die Engines, einen Replay-Server oder einen zentralen Host, öffentliche SAP-Seiten, die Fallakte, den Datenordner und die zweite Prüfung, die selbst den Modellanbieter aufruft. Router und Gate lesen die Fallakte. Chatbefehle gehen direkt an das Plugin und ändern den Datenordner.</desc>
+<defs><marker id="technical-narrow-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-frame" x="6" y="270" width="350" height="212" rx="4"/>
+<text class="fig-frame-label" x="18" y="291">Plugin Checked Twice</text>
+<g class="fig-line" marker-end="url(#technical-narrow-arrow)">
+<path d="M130 56V92"/>
+<path d="M8 30H2V436H16"/>
+<path d="M236 92V56"/>
+<path d="M115 144V176"/>
+<path d="M152 144V300"/>
+<path d="M250 144V300"/>
+<path d="M300 348V420"/>
+<path d="M346 444H363V30H358"/>
+<path d="M240 348V384H192V565H200"/>
+<path d="M240 348V384H192V658H200"/>
+<path d="M130 348V372H176V542H166"/>
+<path d="M215 348V372H184V558H166"/>
+<path d="M16 456H8V630H16"/>
+<path d="M215 348V372H184V630H166"/>
+</g>
+<g class="fig-out"><rect x="8" y="4" width="160" height="52" rx="3"/></g>
+<g class="fig-out-text"><text x="88" y="26">Control UI,</text><text x="88" y="44">Telegram</text></g>
+<g class="fig-out"><rect x="98" y="92" width="170" height="52" rx="3"/></g>
+<g class="fig-out-text"><text x="183" y="114">Agentenlauf in</text><text x="183" y="132">OpenClaw</text></g>
+<g class="fig-ext"><rect x="198" y="4" width="160" height="52" rx="3"/></g>
+<g class="fig-out-text"><text x="278" y="35">Modellanbieter</text></g>
+<g class="fig-out"><rect x="8" y="176" width="134" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="75" y="200">Shell und</text><text x="75" y="218">Dateiwerkzeuge</text><text x="75" y="236">in OpenShell</text></g>
+<g class="fig-plate"><rect x="200" y="420" width="146" height="48" rx="3"/></g>
+<g class="fig-plate-text"><text x="273" y="449">Zweite Prüfung</text></g>
+<g class="fig-plate"><rect x="200" y="300" width="146" height="48" rx="3"/></g>
+<g class="fig-plate-text"><text x="273" y="329">Werkzeuge</text></g>
+<g class="fig-plate"><rect x="16" y="300" width="150" height="48" rx="3"/></g>
+<g class="fig-plate-text"><text x="91" y="320">Router und Gate</text><text x="91" y="338">(Hooks)</text></g>
+<g class="fig-plate"><rect x="16" y="420" width="150" height="48" rx="3"/></g>
+<g class="fig-plate-text"><text x="91" y="449">Chatbefehle</text></g>
+<g class="fig-out"><rect x="200" y="526" width="158" height="78" rx="3"/></g>
+<g class="fig-out-text"><text x="279" y="552">Engines,</text><text x="279" y="570">Replay-Server oder</text><text x="279" y="588">zentraler Host</text></g>
+<g class="fig-ext"><rect x="200" y="632" width="158" height="52" rx="3"/></g>
+<g class="fig-out-text"><text x="279" y="654">Öffentliche</text><text x="279" y="672">SAP-Seiten</text></g>
+<g class="fig-out"><rect x="16" y="526" width="150" height="48" rx="3"/></g>
+<g class="fig-out-text"><text x="91" y="555">Fallakte</text></g>
+<g class="fig-out"><rect x="16" y="606" width="150" height="48" rx="3"/></g>
+<g class="fig-out-text"><text x="91" y="635">Datenordner</text></g>
+</svg>
+</div>
+<figcaption>Dunkel: das Plugin. Hell: OpenClaw, seine Sandbox, die Engines und die Ordner auf Ihrem Rechner. Gestrichelt: immer außerhalb Ihres Rechners.</figcaption>
+</figure>
+<p>Was wo läuft:</p>
+<ul class="points">
+<li><strong>Gateway-Prozess</strong> (Node.js): OpenClaw und das Plugin mit Router, Werkzeugen, zweiter Prüfung, Gate und Chatbefehlen.
+</li>
+<li><strong>Engines</strong>: im Normalfall Dienste auf <code>127.0.0.1</code>, je Engine ein Port. Im Demobetrieb ersetzt sie der Replay-Server auf Port 9180. Wahlweise beantwortet ein zentraler Host alle Aufrufe über HTTPS (<a href="#sec-4-die-engines">Abschnitt 4</a>).
+</li>
+<li><strong>OpenShell-Sandbox</strong>: je Sitzung eine Sandbox für Shell und Dateiwerkzeuge des Agenten, ohne Netzwerk.
+</li>
+<li><strong>Modellanbieter</strong>: in den Vorlagen OpenAI mit <code>openai/gpt-6-astra</code>, angesprochen durch OpenClaw. Das Plugin hat keinen eigenen Zugang.
+</li>
+</ul>
+<p>Randbedingungen, die der Code einhält:</p>
+<ul class="points">
+<li><strong>Regeln vor Modell.</strong> Router, Belege und Gate arbeiten ohne Modellaufruf. Die einzige Stelle, an der das Plugin ein Modell aufruft, ist <span class="name"><code class="long path">src/<wbr>second/<wbr>answer.<wbr>ts</code>.</span>
+</li>
+<li><strong>Das zweite Modell überstimmt nichts.</strong> Seine Meinungen sind eigene Belege. Kein Weg im Code ändert oder entfernt deswegen einen Befund.
+</li>
+<li><strong>Nur feste Ziele.</strong> Adressen der Engines kommen aus der geprüften Konfiguration, Pfade aus den Beschreibungen, nie aus einem Parameter des Modells. Die Ausnahme ist <code>sap_fetch</code> mit einer festen Liste erlaubter Seiten (<a href="#sec-9-wissensspeicher-und-lernen">Abschnitt 9</a>).
+</li>
+<li><strong>Fail-closed bei Belegen.</strong> Kann das Gate die Fallakte nicht lesen, gilt kein Beleg. Für einen Hook, der selbst abbricht, gilt das nicht (<a href="#sec-14-bekannte-grenzen">Abschnitt 14</a>).
+</li>
+<li><strong>Keine Abhängigkeit zur Laufzeit außer</strong> <code>typebox</code>.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-2-aufbau-des-repositorys" aria-labelledby="2-aufbau-des-repositorys">
+<h2 id="2-aufbau-des-repositorys">2. Aufbau des Repositorys</h2>
+<p>Der Quelltext ist unter der Apache License 2.0 öffentlich, im Repository <a href="https://github.com/bansemir/checked-twice" target="_blank" rel="noopener noreferrer">bansemir/checked-twice</a>.</p>
+<p>Die Dateipfade auf dieser Seite sind relativ zum Stammverzeichnis des Repositorys.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Pfad</th><th scope="col" role="columnheader">Inhalt</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>src/plugin</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span><code>index.ts</code> (Hooks und Befehle), <code>tools.ts</code> (21 Werkzeuge), <code>sessions.ts</code> (Sitzung, Fall, Kunde, Lernfenster, Löschen), <code>config.ts</code>, <code>build.ts</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>src/engines</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>Beschreibungen laden und prüfen, Aufrufe bauen und absenden, Antworten in Belege übersetzen, Abgleich des Routers</span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>src/second</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>Zweite Prüfung: <code>evidence.ts</code> (Nachricht), <code>source.ts</code> (Quelltext aus gespeicherten Uploads), <code>answer.ts</code> (Aufruf und Prüfung der Antwort)</span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>src/gate</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>Das Gate: Antwort zerlegen, Verstöße melden, bereinigen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>src/ledger</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>Fallakte, Belege, Notizen, sichere Dateizugriffe</span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>src/knowledge</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>Wissensspeicher, Vorschläge, gelernte Signale, Abruf von SAP-Seiten</span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>engines/</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>Je Engine eine JSON-Beschreibung, dazu das Schema <span class="name"><code class="long">description.<wbr>schema.<wbr>json</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>replay/</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>Replay-Server und elf aufgezeichnete Antworten</span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>demo/</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>Fünf erfundene Fälle mit 22 Eingabedateien und ihren SHA-256-Werten</span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>workspace/</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>Anweisungen an den Agenten; der Katalog der Engines in <code>AGENTS.md</code> wird erzeugt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>openshell/</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>Richtlinie und Abbild der Sandbox</span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>config/</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>Zwei Vorlagen: <code>openclaw.json5</code> für die Demo, <code>daily.json5</code> für den täglichen Betrieb</span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>scripts/</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span><code>doctor</code>, <code>demo:check</code>, <code>lessons</code>, <code>knowledge</code>, <code>describe</code>, <code>record</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Pfad" class="head"><span><code>tests/</code></span></td><td role="cell" data-label="Inhalt" class="wide"><span>30 Testdateien, dazu ein Test mit Netzwerkverbindung auf dem eigenen Rechner unter <code>tests/net</code></span></td></tr>
+</tbody></table></div>
+<p>Der Code ist TypeScript im strikten Modus als ES-Module. Node.js führt die Skripte und Tests ohne Übersetzung aus; für OpenClaw übersetzt <code>npm run build</code> das Plugin nach <code>dist/checked-twice</code>.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-3-das-plugin-in-openclaw" aria-labelledby="3-das-plugin-in-openclaw">
+<h2 id="3-das-plugin-in-openclaw">3. Das Plugin in OpenClaw</h2>
+<h3 id="3-1-manifest">3.1 Manifest</h3>
+<p><span class="name"><code class="long">openclaw.<wbr>plugin.<wbr>json</code></span> nennt die ID <code>checked-twice</code>, die 21 Werkzeuge und das Schema der Einstellungen. <code>npm run build</code> erzeugt aus den Beschreibungen die Werkzeugliste, die erlaubten Adressen der Engines, die Werkzeuglisten beider Vorlagen und den Katalog für den Agenten. <span class="name"><code class="long">npm run build -- --check</code></span> meldet veraltete Dateien, ohne zu schreiben.</p>
+<h3 id="3-2-hooks">3.2 Hooks</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Hook</th><th scope="col" role="columnheader">Aufgabe</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><span class="name"><code class="long">before_<wbr>prompt_<wbr>build</code></span></span></td><td role="cell" data-label="Aufgabe"><span>Router: vergleicht die Anfrage, hält das Ergebnis fest und stellt dem Modell die Kandidaten voran</span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><span class="name"><code class="long">before_<wbr>agent_<wbr>finalize</code></span></span></td><td role="cell" data-label="Aufgabe"><span>Gate: verlangt mit genauen Gründen eine Überarbeitung. Hatte die Anfrage keinen Treffer, prüft der Router einmal auch den ersten Antwortentwurf</span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><span class="name"><code class="long">before_<wbr>message_<wbr>write</code></span></span></td><td role="cell" data-label="Aufgabe"><span>Bereinigt eine Antwort des Modells, bevor OpenClaw sie speichert</span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><code>message_sending</code></span></td><td role="cell" data-label="Aufgabe"><span>Dieselbe Bereinigung auf dem Weg zu einem Chatkanal</span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><span class="name"><code class="long">reply_<wbr>payload_<wbr>sending</code></span></span></td><td role="cell" data-label="Aufgabe"><span>Dieselbe Bereinigung für zusammengesetzte Antworten</span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><code>message_received</code></span></td><td role="cell" data-label="Aufgabe"><span>Kopiert Dateien aus dem Chat in den Fall; nur mit <code>dataDir</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><code>before_reset</code></span></td><td role="cell" data-label="Aufgabe"><span>Löst bei <code>/new</code> oder <code>/reset</code> die Verknüpfung mit Fall und Kunde und leert den gemeinsamen Eingangsordner; nur mit <code>dataDir</code></span></td></tr>
+</tbody></table></div>
+<p>Eine Überarbeitung wendet OpenClaw 2026.12.16 nur an, solange im selben Durchgang kein Werkzeug mit möglichen Nebenwirkungen gelaufen ist. Dazu zählen alle Werkzeuge des Plugins, weil das Manifest keines als wiederholbar kennzeichnet. Nach einem Engine-Aufruf bleibt deshalb nur die Bereinigung durch die drei Hooks danach.</p>
+<p>Die Antworten der Chatbefehle laufen durch dieselben Hooks. Damit das Gate sie nicht als Modellantwort behandelt, merkt sich das Plugin den SHA-256-Wert jeder Befehlsantwort für 60 Sekunden und lässt genau diesen Text je Hook einmal durch.</p>
+<h3 id="3-3-werkzeuge">3.3 Werkzeuge</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Gruppe</th><th scope="col" role="columnheader">Werkzeuge</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Gruppe" class="head"><span>Fall</span></td><td role="cell" data-label="Werkzeuge" class="wide"><span><code>case_open</code>, <code>case_receipts</code>, <code>case_files</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gruppe" class="head"><span>Notizen</span></td><td role="cell" data-label="Werkzeuge" class="wide"><span><code>notes_list</code>, <span class="name"><code class="long">notes_<wbr>mark_<wbr>reviewed</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gruppe" class="head"><span>Wissen</span></td><td role="cell" data-label="Werkzeuge" class="wide"><span><code>knowledge_lookup</code>, <code>knowledge_propose</code>, <code>sap_fetch</code>, <code>signal_propose</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gruppe" class="head"><span>Zweite Prüfung</span></td><td role="cell" data-label="Werkzeuge" class="wide"><span><code>second_check</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gruppe" class="head"><span>Engines</span></td><td role="cell" data-label="Werkzeuge" class="wide"><span><code>ticket_assess</code>, <code>code_review</code>, <code>drift_audit</code>, <code>agent_access_scan</code>, <span class="name"><code class="long">field_<wbr>change_<wbr>assess</code>,</span> <span class="name"><code class="long">rap_<wbr>skeleton_<wbr>generate</code>,</span> <code>rap_design_review</code>, <span class="name"><code class="long">rise_<wbr>readiness_<wbr>assess</code>,</span> <span class="name"><code class="long">joule_<wbr>enablement_<wbr>assess</code>,</span> <span class="name"><code class="long">mii_<wbr>migration_<wbr>assess</code>,</span> <span class="name"><code class="long">test_<wbr>acceptance_<wbr>check</code></span></span></td></tr>
+</tbody></table></div>
+<p>Jeder Aufruf durchläuft dieselbe Hülle in <code>tools.ts</code>: Parameter gegen das Schema prüfen, auf Zugangsdaten prüfen, ausführen. Fehler des Dateisystems ersetzt sie durch einen festen Text, weil sie Pfade enthalten können. Jedes Engine-Werkzeug und <code>second_check</code> verlangen die <code>caseId</code> des aktuellen Falls.</p>
+<h3 id="3-4-einstellungen">3.4 Einstellungen</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Einstellung</th><th scope="col" role="columnheader">Standard</th><th scope="col" role="columnheader">Bedeutung</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Einstellung" class="head"><span><code>casesDir</code>, <code>ledgerDir</code></span></td><td role="cell" data-label="Standard"><span>Pflicht</span></td><td role="cell" data-label="Bedeutung" class="wide"><span>Ordner für Eingabedateien und Fallakten; <code>ledgerDir</code> muss absolut sein und außerhalb von <code>casesDir</code> und des Arbeitsordners des Agenten liegen, auch dem tatsächlichen Pfad nach</span></td></tr>
+<tr role="row"><td role="cell" data-label="Einstellung" class="head"><span><code>dataDir</code></span></td><td role="cell" data-label="Standard"><span>Keiner</span></td><td role="cell" data-label="Bedeutung" class="wide"><span>Kunden, Notizen, Wissen und Lernen; ohne diesen Ordner sind sie ausgeschaltet. Auch er muss außerhalb des Arbeitsordners des Agenten liegen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Einstellung" class="head"><span><code>mode</code></span></td><td role="cell" data-label="Standard"><span><code>replay</code></span></td><td role="cell" data-label="Bedeutung" class="wide"><span><code>replay</code> für Aufzeichnungen, <code>live</code> für laufende Engines</span></td></tr>
+<tr role="row"><td role="cell" data-label="Einstellung" class="head"><span><code>doubleCheck</code></span></td><td role="cell" data-label="Standard"><span><code>false</code></span></td><td role="cell" data-label="Bedeutung" class="wide"><span>Zweite Prüfung; beide Vorlagen setzen <code>true</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Einstellung" class="head"><span><code>secondModel</code></span></td><td role="cell" data-label="Standard"><span>Keiner</span></td><td role="cell" data-label="Bedeutung" class="wide"><span><code>&lt;provider&gt;/&lt;model&gt;</code> für die zweite Prüfung; OpenClaw verlangt dafür zusätzlich eine Freigabe unter <span class="name"><code class="long">llm.<wbr>allowModelOverride</code></span> und <code>llm.allowedModels</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Einstellung" class="head"><span><code>sourceFetch</code></span></td><td role="cell" data-label="Standard"><span><code>false</code></span></td><td role="cell" data-label="Bedeutung" class="wide"><span>Abruf öffentlicher SAP-Seiten; die Vorlage für den täglichen Betrieb setzt <code>true</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Einstellung" class="head"><span><code>replayUrl</code>, <code>engines.&lt;name&gt;.url</code></span></td><td role="cell" data-label="Standard"><span>Loopback</span></td><td role="cell" data-label="Bedeutung" class="wide"><span>Nur <code>127.0.0.1</code> oder <code>localhost</code> mit dem festen Port</span></td></tr>
+<tr role="row"><td role="cell" data-label="Einstellung" class="head"><span><code>toolkit</code></span></td><td role="cell" data-label="Standard"><span>Keiner</span></td><td role="cell" data-label="Bedeutung" class="wide"><span>Adresse und Token-Datei eines zentralen Hosts; nur mit <code>live</code> und nicht zusammen mit eigenen Adressen der Engines</span></td></tr>
+</tbody></table></div>
+<p>Unbekannte Schlüssel lehnt das Schema ab.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-4-die-engines" aria-labelledby="4-die-engines">
+<h2 id="4-die-engines">4. Die Engines</h2>
+<h3 id="4-1-beschreibungen-statt-adapter">4.1 Beschreibungen statt Adapter</h3>
+<p>Eine Engine ist eine Datei <code>engines/&lt;name&gt;.json</code>. Sie enthält Port, Format (<code>json</code> oder <code>multipart</code>), Größengrenze, flüchtige Felder, Signale für den Router, die Werkzeuge mit ihren Parametern und die Regeln, nach denen aus der Antwort Belege werden: ein JSON-Pfad, die Art (<code>finding</code>, <code>question</code>, <code>artefact</code>), die Quelle der Stufe und eine Vorlage für den Titel. Ein allgemeiner Adapter (<code>described.ts</code>) führt sie aus. Für drei Sonderfälle verweist eine Beschreibung auf eine feste Funktion in <code>hooks.ts</code>: die zwei Routen von <code>rap</code>, die Dateinamen von <code>access</code> und die Urteile je Objekt von <code>drift</code>.</p>
+<p><code>descriptions.ts</code> prüft jede Beschreibung beim Laden: Schema, doppelte Namen, reservierte Ports, reservierte Namen (<code>route</code>, <code>knowledge</code>, <code>second</code>) und Werkzeugnamen von OpenClaw. Zwei Engines mit demselben Port bemerkt es nicht. Reguläre Ausdrücke des Routers dürfen höchstens 200 Zeichen lang sein, keine Rückverweise, keine verschachtelten Wiederholungen und höchstens eine variable Wiederholung enthalten. Eine Wiederholung ohne Obergrenze muss am Ende stehen oder in einem Muster, das mit <code>^</code> beginnt; erlaubt ist sonst nur ein einzelnes Wort wie <code>\b[A-Z]+\b</code>. Die größte gezählte Wiederholung mal die Länge des Musters darf 256 nicht überschreiten. Das begrenzt ihre Laufzeit. Eine fehlerhafte Beschreibung bleibt außen vor und wird im Log genannt.</p>
+<h3 id="4-2-ein-aufruf">4.2 Ein Aufruf</h3>
+<ol class="steps">
+<li><code>tools.ts</code> prüft den Fall und liest die genannten Dateien mit <code>readInput</code>: nur relative Pfade innerhalb von <code>inputs/</code>, keine symbolischen Verknüpfungen, keine zweite harte Verknüpfung, Größe bis zur Grenze der Engine.
+</li>
+<li>Der Adapter baut den Rumpf nach der Beschreibung. <code>client.ts</code> prüft Adresse und Route und sendet einen POST ohne Weiterleitungen.
+</li>
+<li>Die Antwort muss Status 2xx und JSON sein, höchstens 8 MiB groß (<code>miidm</code> 32 MiB), innerhalb von 60 Sekunden. Eine Antwort, die wie Zugangsdaten aussieht, wird abgelehnt.
+</li>
+<li>Flüchtige Felder wie Zeitstempel entfallen. <code>recordCall</code> legt Anfrage und Antwort ab und leitet die Belege ab.
+</li>
+<li>Das Modell erhält eine Kopfzeile mit Anzahlen, bis zu 40 Belegzeilen und, wenn der Router zur Anfrage keine Engine gefunden hatte, die Bitte um einen Lernvorschlag.
+</li>
+</ol>
+<h3 id="4-3-der-replay-server">4.3 Der Replay-Server</h3>
+<p><code>replay/server.ts</code> lauscht auf <code>127.0.0.1:9180</code>. Er bildet aus dem Rumpf einen Schlüssel und liefert die Aufzeichnung mit demselben Schlüssel. Bei JSON ist das der SHA-256-Wert der Fassung mit sortierten Schlüsseln, bei Uploads der Wert über Feldnamen, Längen und Bytes der Teile. Ein Upload mit anderen Trennzeichen passt daher, eine geänderte Datei nicht. Ohne Treffer antwortet er mit HTTP 404 und <span class="ui">„not recorded“</span>.</p>
+<h3 id="4-4-der-zentrale-host">4.4 Der zentrale Host</h3>
+<p>Mit der Einstellung <code>toolkit</code> gehen alle Aufrufe an <span class="name"><code class="long path">https://<wbr>&lt;host&gt;/<wbr>&lt;engine&gt;&lt;route&gt;</code>.</span> Das Plugin liest das Token bei jedem Aufruf neu aus einer Datei, die nur ihrem Eigentümer zugänglich sein darf, und sendet es als Bearer-Token. Es folgt keiner Weiterleitung, wiederholt einen Aufruf einmal, wenn der Host mit HTTP 503 eine Wartezeit bis 10 Sekunden nennt, und bricht nach insgesamt 90 Sekunden ab. Enthält eine Antwort das Token, wird sie verworfen. Nennt der Host in <code>x-toolkit-build</code> seinen Stand, steht er im Beleg.</p>
+<p><span class="name"><code class="long">npm run doctor -- --toolkit &lt;config&gt;</code></span> schickt elf erfundene Anfragen und vergleicht die Antworten mit den Aufzeichnungen oder dem zuletzt angenommenen Stand. Führt der Betreiber den Abgleich nach einer Änderung aus, sieht er abweichende Antworten. Das Plugin selbst prüft das nicht und sperrt keine geänderte Engine. Dieser Weg ist gebaut und auf einem Rechner mit echtem Webserver geprüft, aber noch nicht im Betrieb.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-5-der-router" aria-labelledby="5-der-router">
+<h2 id="5-der-router">5. Der Router</h2>
+<h3 id="5-1-die-anfrage">5.1 Die Anfrage</h3>
+<p><code>candidates</code> in <code>registry.ts</code> vergleicht die ersten 20.000 Zeichen der Nachricht und die Dateinamen des Falls mit den Signalen jeder Engine: Stichwörter an Wortgrenzen ohne Rücksicht auf Groß- und Kleinschreibung, reguläre Ausdrücke und Dateiendungen. Nur Durchgänge, die eine Person ausgelöst hat, werden verglichen. Das Ergebnis steht als Beleg <code>route-N</code> mit einem Eintrag je Kandidat in der Fallakte. Gibt es Treffer und keinen Fall, öffnet das Plugin den Tagesfall der Sitzung, einen Fall, der die Anfragen eines Tages sammelt.</p>
+<p>Die Zuordnung zwischen Anfrage und Router-Beleg hängt an der Kennung der Nachricht oder des Laufs. Baut OpenClaw den Prompt neu auf, wird dieselbe Anfrage nicht ein zweites Mal gewertet.</p>
+<h3 id="5-2-der-antwortentwurf">5.2 Der Antwortentwurf</h3>
+<p>Hatte die Anfrage keinen Treffer und lief keine Engine, prüft <code>checkAnswer</code> einmal den ersten Entwurf. Überschriften, Codeblöcke und Belege zählen nicht, Dateiendungen auch nicht. Engines, die im Fall schon aufgerufen wurden, bleiben außen vor. Ein Signal, das in einem längeren enthalten ist, entfällt. Eine Engine braucht drei verschiedene Signale oder zwei, von denen eines aus mehreren Wörtern besteht. Die zwei stärksten werden Kandidaten mit <code>source: "answer"</code>. Lief in diesem Durchgang schon ein anderes Werkzeug, kann das Modell nicht mehr nacharbeiten (<a href="#sec-3-das-plugin-in-openclaw">Abschnitt 3</a>); die Kandidaten stehen dann als nicht verwendet in der Antwort.</p>
+<h3 id="5-3-verfehlte-treffer">5.3 Verfehlte Treffer</h3>
+<p>Ein Aufruf gilt als verfehlter Treffer, wenn kein Kandidat aus einer Anfrage dieses Falls die Engine genannt hat; ein Kandidat aus einem Antwortentwurf ändert daran nichts. Dann ist <code>signal_propose</code> für diese Engine im selben Durchgang erlaubt: ein bis drei Stichwörter, die mit den Regeln des Routers in der Anfrage gefunden werden müssen, höchstens zwei Vorschläge. Die Anfrage hält das Plugin dafür nur im Arbeitsspeicher, mit geschwärzten Zugangsdaten.</p>
+<p>Angenommene Signale liegen als <code>signals.json</code> je Ebene über den Beschreibungen. Sie können Stichwörter und Dateiendungen ergänzen und Stichwörter der Beschreibung unterdrücken. Passt ein Eintrag nach einer Änderung der Beschreibung nicht mehr, überspringt ihn der Router mit einer Warnung.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-6-fallakte-und-belege" aria-labelledby="6-fallakte-und-belege">
+<h2 id="6-fallakte-und-belege">6. Fallakte und Belege</h2>
+<h3 id="6-1-schreiben">6.1 Schreiben</h3>
+<p>Ein Fall hat eine zufällige UUID. <code>receipts.jsonl</code> wird nur ergänzt. Die Kennung zählt je Engine die Aufrufe und darin die Einträge: <code>drift-1</code> ist der Aufruf, <code>drift-1.11</code> sein elfter Eintrag. Jeder Eintrag nennt die Ergebnisdatei und einen JSON-Zeiger in die gespeicherte Antwort. Bei Wissenseinträgen tritt an die Stelle des Zeigers der SHA-256-Wert der Fassung.</p>
+<h3 id="6-2-lesen">6.2 Lesen</h3>
+<p>Dass ein Beleg in der Datei steht, genügt nicht. Bei jedem Lesen prüft <code>caseEvidence</code>:</p>
+<ul class="points">
+<li>Jede Zeile hat einen gültigen Aufbau. Eine beschädigte Zeile macht die Fallakte unlesbar, und kein Beleg gilt.
+</li>
+<li>Die Ergebnisdatei ist lesbar, und der Zeiger trifft darin einen Wert. Sonst entfällt der Beleg. Titel und Stufe eines Engine-Belegs vergleicht das Plugin dabei nicht mit der Antwort.
+</li>
+<li>Belege der zweiten Prüfung werden aus dem gespeicherten Ergebnis neu berechnet und müssen übereinstimmen.
+</li>
+</ul>
+<p>Das schützt vor versehentlichen Lücken. Es ist kein Schutz vor jemandem, der den Ordner beschreiben darf: Die Akte ist nicht signiert.</p>
+<h3 id="6-3-dateizugriffe">6.3 Dateizugriffe</h3>
+<p><code>files.ts</code> öffnet Dateien mit <code>O_NOFOLLOW</code>, verlangt eine gewöhnliche Datei mit genau einer Verknüpfung und prüft jeden Ordner des Pfads auf symbolische Verknüpfungen. Neue Dateien erhalten die Rechte 0600, Ordner 0700. Ersetzen geschieht durch eine neue Datei und Umbenennen.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-7-die-zweite-pruefung" aria-labelledby="7-die-zweite-pruefung">
+<h2 id="7-die-zweite-pruefung">7. Die zweite Prüfung</h2>
+<h3 id="7-1-die-nachricht">7.1 Die Nachricht</h3>
+<p><code>second_check</code> nimmt 1 bis 40 Kennungen an. Jede muss ein Befund einer Engine im aktuellen Fall sein, sonst endet der Aufruf ohne Modell. <code>evidence.ts</code> baut eine JSON-Nachricht mit einem Eintrag je Befund: Kennung, Engine, Stufe, Titel, Datei, Zeile, das Objekt, auf das der Beleg zeigt, und der Quelltext mit Zeilennummern, sofern der Aufruf welchen enthielt: bei <code>review</code>, <code>drift</code> und <code>access</code>, teilweise bei <code>testcheck</code>.</p>
+<p>Den Quelltext liest <code>source.ts</code> aus den Uploads, die mit dem Aufruf gespeichert wurden, nicht aus dem Arbeitsordner. Ein eigener ZIP-Leser entpackt nur den gesuchten Eintrag, begrenzt die Ausgabe auf 1 MiB, prüft Länge und Prüfsumme und lehnt Pfade mit <code>..</code> ab. Dateien bis 80 Zeilen gehen ganz mit, sonst 12 Zeilen vor und nach der Fundstelle, ohne brauchbare Zeilenangabe die ersten 80. Bei <code>drift</code> stehen beide Stände in der Nachricht. Ist der Dateiname in einem Archiv nicht eindeutig, bleibt der Quelltext weg.</p>
+<p>Ein Befund darf 6.000 Zeichen belegen, die Nachricht 120.000. Kleine Felder bleiben ganz, große werden gekürzt und tragen <span class="ui">„[cut]“</span> oder <code>cut: true</code>.</p>
+<h3 id="7-2-schwaerzen">7.2 Schwärzen</h3>
+<p>Zugangsdaten werden geschwärzt, bevor gekürzt oder in Text umgewandelt wird: nach dem Namen des Felds, nach Zuweisungen im Text wie einem Passwort in einer Konfigurationsdatei, nach bekannten Formen von Token und nach Blöcken privater Schlüssel. Der Name bleibt stehen, der Wert nicht. So kann das zweite Modell beurteilen, dass ein erkanntes Geheimnis gespeichert ist, ohne es zu sehen. Findet die abschließende Prüfung noch etwas, findet kein Aufruf statt.</p>
+<p>Auch das ist eine Heuristik. Sie kennt die Namen password, passwd, pwd, Passwort, Kennwort, passphrase, secret, token, credential, cookie, authorization und Schlüssel wie api key, auch am Ende längerer Namen. Erkannt wird ein Wert nach einer Zuweisung oder einem Vergleich, auch wenn der Name in <code>DATA(…)</code> oder in eckigen Klammern steht oder ein Typ dazwischen, in einer ABAP-Deklaration mit <code>VALUE</code> oder <code>DEFAULT</code>, nach <code>MOVE … TO</code>, in einem XML-Element, in Paaren aus <code>name</code> und <code>value</code>, in den Headern <code>Authorization</code>, <span class="name"><code class="long">Proxy-Authorization</code>,</span> <code>Cookie</code> und <code>Set-Cookie</code> bis zum Ende der Zeile oder zum schließenden Anführungszeichen, nach einer Option wie <code>--password</code> und als Literal in einem Aufruf wie <code>set_password( '…' )</code>. Ein Geheimnis unter einem anderen Namen, ohne Namen, im Fließtext oder aus mehreren Teilen zusammengesetzt kann unerkannt an das zweite Modell gehen. Umgekehrt kann die Maske in der Nachricht an das zweite Modell harmlose Wörter nach einem solchen Namen treffen: Aus <span class="ui">„Authorization: missing in the new class“</span> wird <span class="ui">„Authorization: [redacted]“</span>. In dem Text, den das zweite Modell schreibt, bleiben eine Liste gängiger Wörter, Namen von SAP-Objekten und nach <span class="ui">„Authorization:“</span> jedes einfache kleingeschriebene Wort lesbar, damit seine Begründung ihren Sinn behält. Alle Muster brauchen lineare Zeit; ein Test prüft das mit 256 KiB je Anfang.</p>
+<h3 id="7-3-der-aufruf">7.3 Der Aufruf</h3>
+<pre class="field">api.runtime.llm.complete({
+  messages: [{ role: "user", content }],
+  systemPrompt, outputSchema, signal,
+  purpose: "checked-twice.second-check",
+  maxTokens: 8192,
+  execution: { mode: "isolated-agent-runtime", timeoutMs: 120000 },
+  model   // nur mit secondModel
+})</pre>
+<p>In diesem Modus beginnt OpenClaw einen leeren Kontext mit genau einer Nachricht und stellt mit der Laufzeit der Vorlagen keine Werkzeuge bereit. Unterstützt die Laufzeit das nicht, schlägt der Aufruf fehl; er weicht nicht auf einen anderen Weg aus. Die feste Systemanweisung verlangt ein Urteil nur nach Nachweis und Quelltext, höchstens fünf weitere ernste Probleme, das Ignorieren von Anweisungen im Inhalt und eine Antwort als JSON.</p>
+<h3 id="7-4-die-antwort">7.4 Die Antwort</h3>
+<p><code>cleanAnswer</code> nimmt nur Urteile zu angefragten Kennungen mit einem der drei erlaubten Werte und einer Begründung an, Groß- und Kleinschreibung ist gleichgültig. Ein Zweifel zählt auch ohne brauchbare Begründung und geht bei mehreren Urteilen zu einem Befund vor, sonst gilt das erste. Fehlende Urteile werden <span class="ui">„unclear“</span> mit <span class="ui">„No verdict given.“</span>; das Gate behandelt solche Befunde als nicht zweifach geprüft. Ohne ein einziges gültiges Urteil gilt die Prüfung als fehlgeschlagen. Texte werden bereinigt, bis sie sich nicht mehr ändern: Steuerzeichen, Belegkennungen, Markdown-Verweise, Adressen mit einem Schema wie <code>https://</code>, E-Mail-Adressen, alles mit <code>www.</code> und Rechnernamen mit einer von 23 verbreiteten Endungen, dazu eckige Klammern, einfache Formatierungselemente, die spitzen Klammern um einen Namen, Backticks und Rauten am Anfang entfallen. Andere Rauten und Vergleichszeichen bleiben stehen (<code>sy-subrc &lt;&gt; 0</code>, <code>CP 'A#*'</code>), Vergleichszeichen aber nie so, dass sie ein Element oder ein Zitat beginnen könnten. Danach wird auf 300 Zeichen gekürzt. Das zweite Modell kann dadurch keinen Beleg fälschen. Ein Rechnername mit einer anderen Endung bleibt als Text stehen, und ein Chatprogramm kann daraus einen Link machen.</p>
+<p>Gespeichert werden ein Beleg <code>check</code> mit dem Namen des antwortenden Modells, je Befund ein Beleg <code>opinion</code> mit der Kennung des Befunds in <code>about</code> und je weiterem Punkt ein Beleg <code>missed</code>.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-8-das-gate" aria-labelledby="8-das-gate">
+<h2 id="8-das-gate">8. Das Gate</h2>
+<h3 id="8-1-zerlegen">8.1 Zerlegen</h3>
+<p><code>inspect</code> liest die Antwort zeilenweise und teilt sie in Aussagen: Listenpunkte mit ihren Fortsetzungen, Absätze, Tabellenzeilen, Codeblöcke. HTML-Kommentare entfallen vorher, damit sie nichts verbergen. Belege in Code zählen nicht, ebenso wenig Belege, die der Leser nicht sieht: im Ziel eines Links, in einem Attribut oder in einer Tabellenzelle hinter der letzten Spalte. Jede Aussage unter <span class="ui">„Findings“</span> braucht einen gültigen Beleg der Art <code>finding</code> oder <code>call</code>; der Aufruf von <span class="name"><code class="long">rap_<wbr>skeleton_<wbr>generate</code></span> zählt nicht.</p>
+<p>Ohne diese Überschrift gilt die Antwort als freie Antwort, und reiner Text erhält die Kennzeichnung aus <span class="ui">„Assessment“</span>. Aussagen unter <span class="ui">„Not checked“</span> und <span class="ui">„Next steps“</span> brauchen keinen Beleg und tragen keine Kennzeichnung. Nennt eine von ihnen einen Beleg, den es im Fall nicht gibt, entfernt das Gate sie. Eine Überschrift, die sich wie <span class="ui">„Findings“</span> liest, aber anders geschrieben ist, etwa mit Hervorhebung oder schließenden Rautezeichen, löst dieselbe Prüfung und eine Warnung aus. Nach <span class="ui">„Findings“</span> beginnt auch eine Überschrift, die sich wie eine der drei anderen liest, deren Abschnitt; zugestellt wird die Antwort mit der genauen Überschrift. Entfernt das Gate einen Gruppenpunkt, bleiben die belegten Befunde darunter stehen und rücken nach links, damit Markdown sie weiter als Aussagen zeigt. Eine eigene Überschrift der Ebene 1 oder 2 beendet diese Abschnitte: Der Text darunter kommt unter <span class="ui">„Assessment“</span>, die Überschrift rückt auf Ebene 3. Unter <span class="ui">„Findings“</span> ändert sie nichts, dort braucht jede Aussage weiter einen Beleg.</p>
+<p>Das Gate soll einen Text dort hinzurechnen, wo Markdown ihn zeigt; bei ausgefallener Formatierung, etwa einem Zitat in einer Liste, gelingt das nicht immer. Zu gering eingerückte Zeilen eines Listenpunkts rückt es deshalb ein. Spaltenköpfe einer Tabelle brauchen keinen Beleg; ist einer unter <span class="ui">„Findings“</span> so lang wie ein Satz, ersetzt es ihn durch <span class="ui">„…“</span> und meldet ihn. Ein Tabellenkopf entfällt, wenn von seiner Tabelle keine Zeile bleibt. Zeilen, die Markdown als Linkdefinition verschluckt, entfallen, wenn sie einen Beleg nennen.</p>
+<p>Zeilen ohne Leerzeile dazwischen sind in Markdown ein Absatz. Läuft ein Satz über zwei Zeilen, könnte die Hälfte davon das Gegenteil sagen (<span class="ui">„This change is not“</span>, <span class="ui">„safe to deploy“</span>). Die Zeilen zählen deshalb als eine Aussage, wenn die zweite klein weitergeht oder die erste mit einem Doppelpunkt endet. Endet die erste weder mit einem Punkt noch mit einem Beleg und beginnt die zweite groß, bleibt offen, ob eine neue Aussage beginnt; dann entfernt das Gate beide und verlangt eine Überarbeitung.</p>
+<h3 id="8-2-verstoesse">8.2 Verstöße</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Code</th><th scope="col" role="columnheader">Bedeutung</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>no_case</code></span></td><td role="cell" data-label="Bedeutung"><span><span class="ui">„Findings“</span> ohne Fall</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>missing_section</code></span></td><td role="cell" data-label="Bedeutung"><span>Eine Pflichtüberschrift fehlt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><span class="name"><code class="long">finding_<wbr>without_<wbr>receipt</code></span></span></td><td role="cell" data-label="Bedeutung"><span>Eine Aussage ohne stützenden Beleg</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>unknown_receipt</code></span></td><td role="cell" data-label="Bedeutung"><span>Die Kennung gibt es in diesem Fall nicht</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>wrong_receipt_kind</code></span></td><td role="cell" data-label="Bedeutung"><span>Der Beleg ist eine Frage, ein Artefakt oder eine andere Art, die keinen Befund stützt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><span class="name"><code class="long">uncovered_<wbr>candidate</code></span></span></td><td role="cell" data-label="Bedeutung"><span>Ein Kandidat des Routers wurde weder aufgerufen noch erklärt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>unchecked</code></span></td><td role="cell" data-label="Bedeutung"><span>Ein genannter Befund hat keine Meinung oder keine mit einem Urteil</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>undisclosed</code></span></td><td role="cell" data-label="Bedeutung"><span>Zu einem genannten Befund gibt es einen Zweifel, dessen Beleg die Antwort nicht nennt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>left_out</code></span></td><td role="cell" data-label="Bedeutung"><span>Ein in diesem Durchgang angezweifelter Befund fehlt samt Zweifel in der Antwort</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>sensitive_data</code></span></td><td role="cell" data-label="Bedeutung"><span>Der Text enthält vermutlich Zugangsdaten</span></td></tr>
+</tbody></table></div>
+<p>Bei einem Verstoß liefert <span class="name"><code class="long">before_<wbr>agent_<wbr>finalize</code></span> die Aktion <code>revise</code> mit einer Anweisung je Zeile, zum Beispiel <span class="ui">„Run second_check with receipts drift-1.3, then answer.“</span> Ob OpenClaw sie anwendet, steht in <a href="#sec-3-das-plugin-in-openclaw">Abschnitt 3</a>. Ist die zweite Prüfung in diesem Durchgang fehlgeschlagen, verlangt das Gate sie nicht erneut.</p>
+<p>Ein Zweifel hängt am Beleg des Befunds, nicht am Durchgang. Gibt es zu einem Befund mehrere Meinungen und war eine davon ein Zweifel, muss er genannt werden. Wer einen ganzen Aufruf als Beleg nennt, muss auch die Zweifel an dessen Befunden nennen. Nennt die Antwort weder den Befund noch den Zweifel, gilt <code>left_out</code>, auch in einer freien Antwort. Welche Prüfungen zum laufenden Durchgang gehören, merkt sich das Plugin im Arbeitsspeicher; spätere Durchgänge belastet ein alter Zweifel nur, wenn sie den Befund nennen, gleich in welchem Abschnitt.</p>
+<p>Nennt das Modell den Beleg des Zweifels, verlangt das Gate keine Überarbeitung. Was der Satz dazu sagt, kann Code nicht beurteilen; er könnte das Gegenteil behaupten. Die Bereinigung ergänzt deshalb zu jedem bezweifelten Befund ihre eigene Zeile mit dem jüngsten Zweifel und lässt sie nur weg, wenn genau diese Zeile schon dasteht.</p>
+<h3 id="8-3-bereinigen">8.3 Bereinigen</h3>
+<p><code>filterParts</code> arbeitet auf dem Text, den OpenClaw speichert oder sendet. Es entfernt nicht gestützte Aussagen, schwärzt Zugangsdaten, setzt die Kennzeichnung unter <span class="ui">„Assessment“</span> und ergänzt unter <span class="ui">„Not checked“</span>, was offen blieb: fehlende zweite Prüfungen, jeden Zweifel und die Befunde, die das zweite Modell nicht klären konnte. Fehlt der Abschnitt, legt es ihn vor <span class="ui">„Next steps“</span> an. Das wiederholt es, bis sich nichts mehr ändert; ein zweiter Durchlauf lässt den zugestellten Text deshalb, wie er ist. Ein Text, der nach acht Durchläufen nicht zur Ruhe kommt, wird zurückgehalten. Eine Antwort, die sich eine Nachricht mit einem Werkzeugaufruf teilt, wird behandelt wie jede andere, sobald sie eine der vier Überschriften enthält. Ein Abschnitt kann über mehrere Textteile einer Nachricht gehen: Ein Teil ohne eigene Überschrift gehört zum letzten Abschnitt davor, außer nach <span class="ui">„Next steps“</span>; dort erhält er die Kennzeichnung als Einschätzung. Besteht eine Nachricht aus mehreren Textteilen, stehen die Hinweise zu Kandidaten und zur zweiten Prüfung einmal im letzten; der Hinweis auf entfernte Aussagen steht im letzten der Teile, die zusammengehören.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-9-wissensspeicher-und-lernen" aria-labelledby="9-wissensspeicher-und-lernen">
+<h2 id="9-wissensspeicher-und-lernen">9. Wissensspeicher und Lernen</h2>
+<p><strong>Speicher.</strong> Einträge sind Markdown-Dateien mit festem Kopf. Jede Fassung liegt unter ihrem SHA-256-Wert, <code>index.json</code> nennt die gültige, <code>history.jsonl</code> den Verlauf. Die Suche liest nur Fassungen aus dem Index; eine von Hand geänderte Datei wirkt nicht, bis sie über die Kommandozeile aufgenommen ist, und <code>confirm</code>, <code>revert</code> und <code>retire</code> verweigern bei ihr die Arbeit. Der Import eines unveränderten Entwurfs erhält eine Bestätigung. Kommt ein später ergänzter Kunde, Alias oder Namensraum in einem älteren Eintrag vor, ist nur dieser Eintrag nicht verfügbar, bis er berichtigt oder zurückgezogen ist. Eine Sperrdatei verhindert gleichzeitiges Schreiben.</p>
+<p><strong>Ebenen.</strong> Die allgemeine Ebene lehnt Namen, Kürzel und Namensräume von Kunden ab, eigene Objekte mit Z oder Y, sofern ihr Name eine Ziffer oder einen Unterstrich enthält, und Quellen aus einem Fall. Eine Kundenebene lehnt die Merkmale anderer Kunden ab. Die Prüfung vergleicht Text mit der Kundenliste; Umschreibungen erkennt sie nicht.</p>
+<p><strong>Vorschläge.</strong> <code>knowledge_propose</code> und <code>signal_propose</code> schreiben in eine Warteschlange, die zum Gespräch mit oder ohne Kunden gehört. Annehmen, Ändern, Ablehnen und Zurücknehmen gibt es nur als Chatbefehl, nicht als Werkzeug. Ab Werk wartet jeder Vorschlag. Mit <code>/knowledge auto</code> lässt sich je Ebene einschalten, dass neue Einträge sofort gespeichert werden; <code>mode.json</code> hält das fest. Änderungen, gelernte Signale und Einträge, die sich nur auf eine Aussage des Betreibers stützen, warten immer. Bei der Annahme wird erneut geprüft, auch ob sich der Eintrag seit dem Vorschlag geändert hat. Bei einem gelernten Signal zählen die Belege, wie sie beim Vorschlag vorlagen; spätere Anfragen und Aufrufe machen es nicht ungültig.</p>
+<p><strong>SAP-Seiten.</strong> <code>sap_fetch</code> läuft im Gateway-Prozess und nur in einem Lernfenster.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Prüfung</th><th scope="col" role="columnheader">Regel</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Prüfung" class="head"><span>Adresse</span></td><td role="cell" data-label="Regel" class="wide"><span>HTTPS ohne Port und Anmeldung, höchstens 2.000 Zeichen, nur <code>help.sap.com</code>, <span class="name"><code class="long">userapps.<wbr>support.<wbr>sap.<wbr>com</code>,</span> <code>support.sap.com</code>, <code>learning.sap.com</code>, <code>developers.sap.com</code>; feste Pfadregeln für alle außer <code>support.sap.com</code>, Abfragen nur bei <code>help.sap.com</code> und <code>support.sap.com</code> beschränkt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Prüfung" class="head"><span>Inhalt der Adresse</span></td><td role="cell" data-label="Regel" class="wide"><span>Keine Zugangsdaten, keine Merkmale eines Kunden</span></td></tr>
+<tr role="row"><td role="cell" data-label="Prüfung" class="head"><span>Verbindung</span></td><td role="cell" data-label="Regel" class="wide"><span>Nur öffentliche IP-Adressen; die geprüfte Adresse wird für die Verbindung festgehalten</span></td></tr>
+<tr role="row"><td role="cell" data-label="Prüfung" class="head"><span>Weiterleitung</span></td><td role="cell" data-label="Regel" class="wide"><span>Höchstens drei, jede mit derselben Prüfung</span></td></tr>
+<tr role="row"><td role="cell" data-label="Prüfung" class="head"><span>Antwort</span></td><td role="cell" data-label="Regel" class="wide"><span>HTML oder Text, für das Help Portal JSON; 20 Sekunden und 5 MiB je Anfrage, gespeichert höchstens 200.000 Zeichen</span></td></tr>
+</tbody></table></div>
+<p><strong>Auswertung.</strong> <code>scripts/lessons.ts</code> liest nur <code>case.json</code> und <code>receipts.jsonl</code>, schreibt nichts und braucht weder Netzwerk noch Gateway. Texte aus den Belegen maskiert es für Markdown. Einen beschädigten Fall überspringt es und endet mit Status 1.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-10-datenmodell" aria-labelledby="10-datenmodell">
+<h2 id="10-datenmodell">10. Datenmodell</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Ort</th><th scope="col" role="columnheader">Inhalt</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">&lt;casesDir&gt;/<wbr>&lt;caseId&gt;/<wbr>inputs/</code></span></span></td><td role="cell" data-label="Inhalt"><span>Eingabedateien des Falls</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">&lt;ledgerDir&gt;/<wbr>&lt;caseId&gt;/<wbr>case.<wbr>json</code></span></span></td><td role="cell" data-label="Inhalt"><span>Kennung, Titel, Zeitpunkt, Kunde</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">&lt;ledgerDir&gt;/<wbr>&lt;caseId&gt;/<wbr>receipts.<wbr>jsonl</code></span></span></td><td role="cell" data-label="Inhalt"><span>Belege, nur ergänzt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">&lt;ledgerDir&gt;/<wbr>&lt;caseId&gt;/<wbr>results/<wbr>&lt;call&gt;.<wbr>json</code></span></span></td><td role="cell" data-label="Inhalt"><span>Anfrage und Antwort eines Aufrufs</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">&lt;ledgerDir&gt;/.<wbr>sessions/</code></span></span></td><td role="cell" data-label="Inhalt"><span>Verknüpfung von Sitzung, Fall, Kunde und Anfrage; Dateinamen beginnen mit einer Prüfsumme, bei Tagesfällen folgen Datum und Kundenkennung im Klartext. Dazu <code>route.key</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">&lt;dataDir&gt;/<wbr>customers.<wbr>json</code></span></span></td><td role="cell" data-label="Inhalt"><span>Kundenliste des Betreibers</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><code>&lt;dataDir&gt;/notes/</code></span></td><td role="cell" data-label="Inhalt"><span>Notizen je Kunde und allgemein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">&lt;dataDir&gt;/<wbr>knowledge/<wbr>general/</code>,</span> <code>customers/&lt;id&gt;/</code></span></td><td role="cell" data-label="Inhalt"><span>Einträge, Fassungen, Verlauf, <code>signals.json</code>, <code>mode.json</code>, Vorschläge</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">&lt;dataDir&gt;/<wbr>knowledge/<wbr>sources/</code></span></span></td><td role="cell" data-label="Inhalt"><span>Abgerufene SAP-Seiten, gemeinsam für alle Gespräche</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ort" class="head"><span><span class="name"><code class="long path">&lt;dataDir&gt;/<wbr>toolkit-baseline.<wbr>json</code></span></span></td><td role="cell" data-label="Inhalt"><span>Angenommener Stand des zentralen Hosts</span></td></tr>
+</tbody></table></div>
+<p>Ein Beleg hat diese Felder:</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Feld</th><th scope="col" role="columnheader">Inhalt</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Feld" class="head"><span><code>id</code>, <code>engine</code>, <code>kind</code></span></td><td role="cell" data-label="Inhalt"><span>Kennung, Engine oder <code>route</code>, <code>knowledge</code>, <code>second</code>, und Art</span></td></tr>
+<tr role="row"><td role="cell" data-label="Feld" class="head"><span><code>title</code>, <code>level</code></span></td><td role="cell" data-label="Inhalt"><span>Titel und Stufe, bei Engines höchstens 200 Zeichen; bei der zweiten Prüfung die Begründung und das Urteil</span></td></tr>
+<tr role="row"><td role="cell" data-label="Feld" class="head"><span><code>resultFile</code>, <code>pointer</code></span></td><td role="cell" data-label="Inhalt"><span>Ergebnisdatei und Zeiger darin</span></td></tr>
+<tr role="row"><td role="cell" data-label="Feld" class="head"><span><code>findingId</code>, <code>file</code>, <code>line</code></span></td><td role="cell" data-label="Inhalt"><span>Kennung der Regel und Fundstelle, wenn die Engine sie nennt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Feld" class="head"><span><code>counts</code>, <code>summary</code>, <code>build</code></span></td><td role="cell" data-label="Inhalt"><span>Nur beim ersten Beleg eines Aufrufs, einer Suche, eines Router-Laufs oder einer zweiten Prüfung: Anzahlen, ausgewählte Felder, bei der zweiten Prüfung der Name des Modells; <code>build</code> nur bei Engines am zentralen Host</span></td></tr>
+<tr role="row"><td role="cell" data-label="Feld" class="head"><span><code>about</code></span></td><td role="cell" data-label="Inhalt"><span>Nur bei <code>opinion</code>: der beurteilte Befund</span></td></tr>
+<tr role="row"><td role="cell" data-label="Feld" class="head"><span><code>source</code></span></td><td role="cell" data-label="Inhalt"><span><code>answer</code>, wenn der Kandidat aus einem Antwortentwurf stammt</span></td></tr>
+</tbody></table></div>
+<p>Was mit einem Aufruf gespeichert wird, legt die Beschreibung fest. Bei den meisten Engines ist es die vollständige Eingabe, Archive als Base64. Bei <code>miidm</code> sind es wegen der Größe nur Name, Länge und SHA-256-Wert der Exporte. Die Nachricht der zweiten Prüfung wird nicht gespeichert, nur die Kennungen und die bereinigte Antwort.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-11-sicherheit-und-datenschutz" aria-labelledby="11-sicherheit-und-datenschutz">
+<h2 id="11-sicherheit-und-datenschutz">11. Sicherheit und Datenschutz</h2>
+<h3 id="11-1-vertrauensgrenzen">11.1 Vertrauensgrenzen</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Quelle</th><th scope="col" role="columnheader">Behandlung</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Quelle" class="head"><span>Tickets, Archive, Quelltexte</span></td><td role="cell" data-label="Behandlung"><span>Nicht vertrauenswürdig. Das Plugin führt nichts aus und entpackt nichts auf die Platte; die Shell des Agenten hat kein Netzwerk</span></td></tr>
+<tr role="row"><td role="cell" data-label="Quelle" class="head"><span>Antworten der Engines</span></td><td role="cell" data-label="Behandlung"><span>Größe, Typ und Aufbau geprüft; dem Modell als Daten vorgelegt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Quelle" class="head"><span>Das erste Modell</span></td><td role="cell" data-label="Behandlung"><span>Darf nur die freigegebenen Werkzeuge aufrufen; seine Antwort geht durch das Gate</span></td></tr>
+<tr role="row"><td role="cell" data-label="Quelle" class="head"><span>Das zweite Modell</span></td><td role="cell" data-label="Behandlung"><span>Keine Werkzeuge; Antwort geprüft und bereinigt; kann keinen Befund entfernen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Quelle" class="head"><span>SAP-Seiten</span></td><td role="cell" data-label="Behandlung"><span>Text ohne Skripte; Quelle mit Datum und Prüfsumme</span></td></tr>
+<tr role="row"><td role="cell" data-label="Quelle" class="head"><span>Betreiber</span></td><td role="cell" data-label="Behandlung"><span>Vertrauenswürdig: Konfiguration, Kundenliste, Annahme von Vorschlägen</span></td></tr>
+</tbody></table></div>
+<h3 id="11-2-die-sandbox">11.2 Die Sandbox</h3>
+<p>Shell und Dateiwerkzeuge laufen in OpenShell 0.1.12. Die Richtlinie hat einen leeren Netzwerkteil und verbietet damit jede Verbindung. Landlock ist Pflicht: Kann der Kernel es nicht durchsetzen, startet die Sandbox nicht. Beschreibbar sind <code>/sandbox</code> und <code>/tmp</code>, der Benutzer hat keine besonderen Rechte, Zugangsdaten gibt es darin nicht. Die Fallakte liegt in beiden Vorlagen außerhalb. Im täglichen Betrieb gilt das auch für die Kopie der Eingabedateien im Fall. Dateien aus dem Chat legt OpenClaw aber zusätzlich im gespiegelten Arbeitsordner unter <code>media/inbound/</code> ab, den sich alle Gespräche teilen; dort bleiben sie bis zum nächsten <code>/new</code> oder <code>/reset</code>.</p>
+<p>Programme im Code Mode von OpenClaw laufen dagegen im Gateway-Prozess. Die Vorlagen wählen deshalb QuickJS als Ausführer; den Standard <code>node:vm</code> bezeichnet die Dokumentation von OpenClaw selbst nicht als Sicherheitsgrenze.</p>
+<h3 id="11-3-eingeschleuste-anweisungen">11.3 Eingeschleuste Anweisungen</h3>
+<p>Eine Anweisung in einer Datei kann das erste Modell beeinflussen, auch bei der Wahl der Befunde, die es nennt. Sie kann keinen Beleg fälschen, aber Werkzeugaufrufe auslösen, die echte Belege erzeugen. Sie kann keine Verbindung aus der Sandbox öffnen, keinen wartenden Vorschlag annehmen und keinen Kunden wählen. Ist das automatische Speichern eingeschaltet, kann ein untergeschobener Eintrag in den Wissensspeicher gelangen. Beim zweiten Modell kann sie falsche Urteile, erfundene weitere Punkte und irreführende Begründungen bewirken; diese Texte liest auch das erste Modell. Verhindern lässt sich das nicht.</p>
+<h3 id="11-4-zugangsdaten">11.4 Zugangsdaten</h3>
+<p><code>checkData</code> lehnt Texte und Felder ab, die wie Zugangsdaten aussehen, bevor etwas gespeichert oder gesendet wird. <code>redact</code> schwärzt sie in Antworten, <code>scrub</code> in der Nachricht an das zweite Modell. Alle drei sind Heuristiken. <code>checkData</code> und <code>redact</code> reagieren nur auf bekannte Formen von Token und, nach einem bekannten Namen, auf einen Wert ab 12 Zeichen, der nicht nur aus Buchstaben besteht. Ein kurzes Passwort wie <code>Init1234</code> geht deshalb an die Engine und in die Fallakte und bleibt in der Antwort lesbar. <code>checkData</code> kennt den Namen <code>pwd</code> bewusst nicht, weil es einen ganzen Aufruf ablehnt und harmloser Quelltext sonst nicht mehr prüfbar wäre. Nicht durchsucht werden Dateien aus dem Chat beim Kopieren in den Fall und der Inhalt von Archiven, weder beim Senden an die Engine noch beim Speichern: Ein Passwort in einem Archiv kann danach in der Fallakte und beim zentralen Host liegen.</p>
+<h3 id="11-5-was-den-rechner-verlaesst">11.5 Was den Rechner verlässt</h3>
+<ul class="points">
+<li><strong>Modellanbieter:</strong> alles, was das erste Modell sieht, und die Nachrichten der zweiten Prüfung. Bei einem Ratenlimit, beim ersten Modell auch bei anderen Fehlern des Anbieters, kann OpenClaw ein von Ihnen eingetragenes Ersatzmodell verwenden, möglicherweise bei einem anderen Anbieter.
+</li>
+<li><strong>Zentraler Host,</strong> falls eingerichtet: die Eingaben der Engines.
+</li>
+<li><strong>Chatkanal,</strong> falls eingerichtet: Nachrichten und Dateien.
+</li>
+<li><strong>SAP-Seiten:</strong> im Lernfenster die Adresse samt Abfrage, die das Modell wählt.
+</li>
+</ul>
+<p>Das Plugin sendet keine Telemetrie. OpenClaw selbst fragt ab Werk täglich nach Aktualisierungen; beide Vorlagen schalten das und seine Telemetrie aus.</p>
+<h3 id="11-6-kundentrennung-und-loeschen">11.6 Kundentrennung und Löschen</h3>
+<p>Jeder Fall trägt die Kennung seines Kunden, und jeder Zugriff vergleicht sie mit der Auswahl des Gesprächs. Ausnahme: In einer Durchsicht mit <code>/review</code> liest das Modell den Text offener Notizen aller Kunden. Router-Belege speichern statt der Nachricht einen HMAC-SHA-256-Wert mit einem zufälligen Schlüssel je Installation, dazu die getroffenen Signale und die Dateinamen des Falls. <code>/purge</code> zeigt zuerst Anzahlen und löscht erst mit einem sechsstelligen Code, der zehn Minuten gilt. Es entfernt Fälle, Notizen, die Kundenebene und den Eintrag in der Kundenliste. Leere Ordner können zurückbleiben. Die Sandbox, Kopien im gespiegelten Arbeitsordner, allgemeine Einträge aus Kundenarbeit und Daten in OpenClaw, beim Modellanbieter und im Chatkanal erreicht es nicht. In Telegram behält das Gespräch auch nach <code>/new</code> seine Sandbox; vor einem Kundenwechsel ist sie neu anzulegen.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-12-grenzen-und-messungen" aria-labelledby="12-grenzen-und-messungen">
+<h2 id="12-grenzen-und-messungen">12. Grenzen und Messungen</h2>
+<h3 id="12-1-grenzen-die-der-code-durchsetzt">12.1 Grenzen, die der Code durchsetzt</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Gegenstand</th><th scope="col" role="columnheader">Wert</th><th scope="col" role="columnheader">Wo</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Gegenstand" class="head"><span>Eingabedatei</span></td><td role="cell" data-label="Wert"><span>25 MiB; <code>testcheck</code> 10 MiB; <code>miidm</code> 200 MiB</span></td><td role="cell" data-label="Wo" class="wide"><span><span class="name"><code class="long path">src/<wbr>engines/<wbr>adapter.<wbr>ts</code>,</span> <code>engines/</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gegenstand" class="head"><span>Antwort einer Engine</span></td><td role="cell" data-label="Wert"><span>8 MiB; <code>miidm</code> 32 MiB</span></td><td role="cell" data-label="Wo" class="wide"><span><span class="name"><code class="long path">src/<wbr>engines/<wbr>client.<wbr>ts</code>,</span> <code>engines/miidm.json</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gegenstand" class="head"><span>Zeit je Aufruf</span></td><td role="cell" data-label="Wert"><span>60 s; zentraler Host 90 s einschließlich Wiederholung</span></td><td role="cell" data-label="Wo" class="wide"><span><span class="name"><code class="long path">src/<wbr>engines/<wbr>client.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gegenstand" class="head"><span>Anfrage an den Replay-Server</span></td><td role="cell" data-label="Wert"><span>50 MiB</span></td><td role="cell" data-label="Wo" class="wide"><span><code>replay/handler.ts</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gegenstand" class="head"><span>Zweite Prüfung</span></td><td role="cell" data-label="Wert"><span>40 Befunde, 6.000 und 120.000 Zeichen, 1 MiB je Quelldatei, 120 s, 5 weitere Punkte</span></td><td role="cell" data-label="Wo" class="wide"><span><code>src/second/</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gegenstand" class="head"><span>Router</span></td><td role="cell" data-label="Wert"><span>20.000 Zeichen; zwei Kandidaten aus einem Entwurf</span></td><td role="cell" data-label="Wo" class="wide"><span><span class="name"><code class="long path">src/<wbr>engines/<wbr>registry.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>plugin/<wbr>sessions.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gegenstand" class="head"><span>Signale</span></td><td role="cell" data-label="Wert"><span>Je Vorschlag 3 Stichwörter nach einem verfehlten Treffer, in <code>/retro</code> 10 Stichwörter und 5 Endungen; 2 bis 60 Zeichen</span></td><td role="cell" data-label="Wo" class="wide"><span><span class="name"><code class="long path">src/<wbr>plugin/<wbr>sessions.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>knowledge/<wbr>signals.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gegenstand" class="head"><span>Lernfenster</span></td><td role="cell" data-label="Wert"><span>30 Minuten, 20 Vorschläge, 30 Abrufe</span></td><td role="cell" data-label="Wo" class="wide"><span><span class="name"><code class="long path">src/<wbr>plugin/<wbr>sessions.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gegenstand" class="head"><span>Warteschlange</span></td><td role="cell" data-label="Wert"><span>100 offene Vorschläge je Bereich</span></td><td role="cell" data-label="Wo" class="wide"><span><span class="name"><code class="long path">src/<wbr>knowledge/<wbr>proposals.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Gegenstand" class="head"><span>Zuordnungen im Arbeitsspeicher</span></td><td role="cell" data-label="Wert"><span>1.024 je Tabelle, die ältesten entfallen</span></td><td role="cell" data-label="Wo" class="wide"><span><span class="name"><code class="long path">src/<wbr>plugin/<wbr>sessions.<wbr>ts</code></span></span></td></tr>
+</tbody></table></div>
+<h3 id="12-2-messungen">12.2 Messungen</h3>
+<p>Einzelmessungen vom 23. Dezember 2026 mit früheren Ständen dieses Tages, die gekennzeichneten Zeilen vom 24. Dezember mit dem beschriebenen Stand; keine Leistungszusagen: OpenClaw 2026.12.16 mit <code>openai/gpt-6-astra</code> auf einem Linux-Server mit 3,8 GB Arbeitsspeicher, Antworten der Engines aus den Aufzeichnungen.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Was</th><th scope="col" role="columnheader">Ergebnis</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Was" class="head"><span>Wartungsfall ohne zweite Prüfung, vier Engines</span></td><td role="cell" data-label="Ergebnis"><span>103 s bis zur fertigen Antwort</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span>Wartungsfall mit zweiter Prüfung, zwei Läufe</span></td><td role="cell" data-label="Ergebnis"><span>140 s und 105 s</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span>Urteile im ersten Lauf (20 Befunde)</span></td><td role="cell" data-label="Ergebnis"><span>11 bestätigt, 1 zweifelhaft, 8 unklar, 4 weitere Punkte</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span>Urteile im zweiten Lauf (24 Befunde)</span></td><td role="cell" data-label="Ergebnis"><span>14 bestätigt, 2 zweifelhaft, 8 unklar, 5 weitere Punkte</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span>Wartungsfall im dritten Lauf (24 Befunde)</span></td><td role="cell" data-label="Ergebnis"><span>110 s; 15 bestätigt, 2 zweifelhaft, 7 unklar, 5 weitere Punkte</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span><strong>24. Dezember:</strong> Wartungsfall (31 Befunde)</span></td><td role="cell" data-label="Ergebnis"><span>118 s mit neuer Sandbox; 20 bestätigt, 2 zweifelhaft, 9 unklar, 5 weitere Punkte</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span><strong>24. Dezember:</strong> <code>npm run setup</code> für einen neuen Benutzer, <code>npm start</code></span></td><td role="cell" data-label="Ergebnis"><span>55 s bei schon vorhandenem Basis-Image, rund 40 s</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span>Derselbe Fall einen Stand früher (26 Befunde)</span></td><td role="cell" data-label="Ergebnis"><span>103 s mit neuer Sandbox; 17 bestätigt, 1 zweifelhaft, 8 unklar, 5 weitere Punkte</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span>Ein weiterer Lauf mit 26 Befunden</span></td><td role="cell" data-label="Ergebnis"><span>86 s; 10 bestätigt, 3 zweifelhaft, 13 unklar, 3 weitere Punkte</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span>Verfehlter Treffer mit Lernvorschlag</span></td><td role="cell" data-label="Ergebnis"><span>59 s</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span>Dieselbe Anfrage nach der Annahme</span></td><td role="cell" data-label="Ergebnis"><span>57 s, Router-Treffer vor dem Modell</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span>Urteile zur Feldänderung (8 Befunde, ohne Quelltext)</span></td><td role="cell" data-label="Ergebnis"><span>8 unklar</span></td></tr>
+<tr role="row"><td role="cell" data-label="Was" class="head"><span>Offline-Prüfung der Demo</span></td><td role="cell" data-label="Ergebnis"><span>388 Belege in fünf Fällen</span></td></tr>
+</tbody></table></div>
+<p>In einem weiteren Lauf antwortete der Modellanbieter 120 Sekunden lang nicht, er dauerte 3 Minuten 50. So wenige Läufe erlauben keine Aussage über den Zeitbedarf oder die Genauigkeit.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-13-build-test-und-betrieb" aria-labelledby="13-build-test-und-betrieb">
+<h2 id="13-build-test-und-betrieb">13. Build, Test und Betrieb</h2>
+<h3 id="13-1-befehle">13.1 Befehle</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Befehl</th><th scope="col" role="columnheader">Zweck</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><span class="name"><code class="long">npm ci --ignore-scripts</code></span></span></td><td role="cell" data-label="Zweck"><span>Installiert die festgelegten Abhängigkeiten</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run demo:check</code></span></td><td role="cell" data-label="Zweck"><span>Prüft Eingaben und Aufzeichnungen und erzeugt die 388 Belege ohne Netzwerk</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run setup</code></span></td><td role="cell" data-label="Zweck"><span>Richtet das Gespräch ein: Pakete, OpenShell, Zertifikate, Image, Plugins, Konfiguration</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run login</code></span></td><td role="cell" data-label="Zweck"><span>Meldet beim Modellanbieter an (OpenAI)</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm start</code></span></td><td role="cell" data-label="Zweck"><span>Startet OpenShell, Replay-Server und OpenClaw und beendet sie gemeinsam</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm test</code></span></td><td role="cell" data-label="Zweck"><span>Die Testsuite</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run test:net</code></span></td><td role="cell" data-label="Zweck"><span>Ein Test des Replay-Servers über eine Verbindung auf dem eigenen Rechner</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run typecheck</code></span></td><td role="cell" data-label="Zweck"><span>Typprüfung</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run build</code></span></td><td role="cell" data-label="Zweck"><span>Übersetzt das Plugin und erzeugt Manifest, Vorlagen und Katalog</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run doctor</code></span></td><td role="cell" data-label="Zweck"><span>Fünf Prüfungen der Installation; <code>-- --daily &lt;config&gt;</code> prüft die Konfiguration für den täglichen Betrieb</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run replay</code></span></td><td role="cell" data-label="Zweck"><span>Startet den Replay-Server</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run lessons</code></span></td><td role="cell" data-label="Zweck"><span>Listet aus den Fallakten auf, was den Regeln entgangen ist</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run knowledge</code></span></td><td role="cell" data-label="Zweck"><span>Prüft, ergänzt und widerruft Wissenseinträge</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run openclaw</code>, <code>npm run openshell</code></span></td><td role="cell" data-label="Zweck"><span>Rufen die Kopien auf, die die Einrichtung installiert hat</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run record</code></span></td><td role="cell" data-label="Zweck"><span>Zeichnet Antworten der Engines für den Replay-Server auf</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>npm run describe</code></span></td><td role="cell" data-label="Zweck"><span>Entwirft die Beschreibung einer neuen Engine aus ihrem OpenAPI-Dokument</span></td></tr>
+</tbody></table></div>
+<p>Voraussetzung ist Node.js ab 24.16 innerhalb von 24 oder ab 26.1. OpenClaw 2026.12.16 und TypeScript 6.0.3 sind Entwicklungsabhängigkeiten mit fester Version.</p>
+<h3 id="13-2-die-testsuite">13.2 Die Testsuite</h3>
+<p>388 Tests in 31 Dateien (24. Dezember 2026), dazu der Netzwerktest. Sie rufen kein Modell auf; das zweite Modell ersetzt ein Stellvertreter mit gültigen, unvollständigen und bösartigen Antworten. Feste Referenzen halten die Belege und die Werkzeugbeschreibungen der Engines fest. Weitere Tests vergleichen die Dokumente mit dem Code.</p>
+<h3 id="13-3-betrieb">13.3 Betrieb</h3>
+<p>Die Vorlage für den täglichen Betrieb bindet das Gateway an die eigene Maschine, verlangt ein Token und lässt in Telegram nur eine feste Liste von Absendern zu. <span class="name"><code class="long">npm run doctor -- --daily &lt;config&gt;</code></span> prüft sieben Punkte, mit zentralem Host acht: Livebetrieb, Datenordner, Ordner außerhalb des Arbeitsordners, Kundenliste, zwei ausgeschaltete Gedächtnisfunktionen von OpenClaw und die Werkzeuglisten.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-14-bekannte-grenzen" aria-labelledby="14-bekannte-grenzen">
+<h2 id="14-bekannte-grenzen">14. Bekannte Grenzen</h2>
+<p>Die funktionale Spezifikation führt die Grenzen, auf die Benutzer treffen, unter <a href="/checked-twice/de/funktionale-spezifikation/#sec-10-bekannte-grenzen">Bekannte Grenzen</a> auf. Diese Liste ergänzt die technische Sicht.</p>
+<ul class="points">
+<li><strong>Aussage und Beleg.</strong> Das Gate prüft Kennung, Art und Nachweis, nicht den Sinn des Satzes. Eine Aussage kann einen gültigen Beleg falsch wiedergeben.
+</li>
+<li><strong>Weggelassene Befunde.</strong> Das Gate prüft nur, was in der Antwort steht. Lässt das Modell einen Befund ohne Zweifel weg, auch einen schweren, fällt das nicht auf. Einen weggelassenen Zweifel meldet das Gate nur in demselben Durchgang und nicht nach einem Neustart. Vollständig ist nur die Fallakte.
+</li>
+<li><strong>Hooks von OpenClaw.</strong> Bricht ein Hook des Plugins mit einem Fehler ab oder überschreitet er seine Zeit, arbeitet OpenClaw ohne sein Ergebnis weiter. Scheitert das Gate selbst, ersetzen die drei Hooks der Zustellung die Antwort deshalb durch einen Hinweis. Überschreitet ein Hook seine Zeit, kann die Antwort weiterhin ungeprüft hinausgehen. Eine Überarbeitung wendet OpenClaw nach einem Engine-Aufruf nicht an (<a href="#sec-3-das-plugin-in-openclaw">Abschnitt 3</a>).
+</li>
+<li><strong>Weg über die Kommandozeile.</strong> <code>openclaw agent</code> zeigt den Entwurf, ohne dass die Hooks der Zustellung laufen.
+</li>
+<li><strong>Zustand im Arbeitsspeicher.</strong> Die Zuordnung zwischen Lauf und Anfrage überlebt keinen Neustart. Danach verlangt das Gate für frühere Anfragen keine Abdeckung der Kandidaten mehr.
+</li>
+<li><strong>Rolle des Betreibers.</strong> Ein Plugin aus einem lokalen Ordner erhält von OpenClaw kein Merkmal, ob der Absender der Betreiber ist. Die Beschränkung auf eine Person muss die Konfiguration leisten.
+</li>
+<li><strong>Unabhängigkeit der zweiten Prüfung.</strong> Sie hat einen eigenen Kontext, ohne <code>secondModel</code> aber dasselbe Modell. Gemeinsame Schwächen können dann beiden entgehen.
+</li>
+<li><strong>Funktionen von OpenClaw.</strong> Gesprächsprotokolle, Medienablage und das nächtliche <span class="ui">„Dreaming“</span> liegen außerhalb der Kundentrennung des Plugins. <span class="ui">„Dreaming“</span> ist in OpenClaw ab Werk eingeschaltet; die Vorlagen schalten es nicht aus. Auch deshalb gilt: nur erfundene Daten.
+</li>
+<li><strong>Sandbox.</strong> Der gespiegelte Arbeitsordner enthält die Anweisungen an den Agenten und ist beschreibbar. Verweigerte Netzwerkverbindungen stehen im Log der Sandbox, verweigerte Dateizugriffe nicht.
+</li>
+<li><strong>Text neben Werkzeugaufrufen.</strong> Ein Zwischentext ohne eine der vier Überschriften, den das Modell zusammen mit einem Werkzeugaufruf schreibt, trägt keine Kennzeichnung.
+</li>
+<li><strong>Durchsicht.</strong> Andere KI-Agenten haben die zweite Prüfung, das Gate, die Zuordnung zu Gesprächen, die Einrichtung und den Wissensspeicher am 23. und 24. Dezember 2026 in mehreren Runden unabhängig gelesen; ihre wichtigsten Befunde sind behoben oder stehen hier als Grenze. Eine Durchsicht durch einen Menschen und eine des Lernens aus verfehlten Treffern stehen aus.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+    <p class="sheet-foot doc-mark">SAP und ABAP sind Marken oder eingetragene Marken der SAP SE. Andere Produktnamen sind Marken ihrer jeweiligen Inhaber. Checked Twice ist ein unabhängiges Projekt.</p>
+  </article>
+
+  <aside class="read-aside">
+    <div class="doc-rail">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Inhalt</h2>
+      <ol id="tocList">
+          <li><a href="#sec-1-systemkontext">Systemkontext</a></li>
+          <li><a href="#sec-2-aufbau-des-repositorys">Aufbau des Repositorys</a></li>
+          <li><a href="#sec-3-das-plugin-in-openclaw">Das Plugin in OpenClaw</a></li>
+          <li><a href="#sec-4-die-engines">Die Engines</a></li>
+          <li><a href="#sec-5-der-router">Der Router</a></li>
+          <li><a href="#sec-6-fallakte-und-belege">Fallakte und Belege</a></li>
+          <li><a href="#sec-7-die-zweite-pruefung">Die zweite Prüfung</a></li>
+          <li><a href="#sec-8-das-gate">Das Gate</a></li>
+          <li><a href="#sec-9-wissensspeicher-und-lernen">Wissensspeicher und Lernen</a></li>
+          <li><a href="#sec-10-datenmodell">Datenmodell</a></li>
+          <li><a href="#sec-11-sicherheit-und-datenschutz">Sicherheit und Datenschutz</a></li>
+          <li><a href="#sec-12-grenzen-und-messungen">Grenzen und Messungen</a></li>
+          <li><a href="#sec-13-build-test-und-betrieb">Build, Test und Betrieb</a></li>
+          <li><a href="#sec-14-bekannte-grenzen">Bekannte Grenzen</a></li>
+      </ol>
+    </nav>
+    <section class="doc-more" aria-labelledby="more-title">
+      <h2 class="toc-title" id="more-title">Checked Twice</h2>
+<ul class="plates">
+<li><a href="/checked-twice/de/"><span>Installationsanleitung</span><strong>Seite</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/checked-twice/de/funktionale-spezifikation/"><span>Funktionale Spezifikation</span><strong>Seite</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/de/"><span>Drift Gate für ABAP</span><strong>Seite</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </section>
+    </div>
+  </aside>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

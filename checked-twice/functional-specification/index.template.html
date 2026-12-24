@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional specification — Checked Twice</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="What Checked Twice does, an OpenClaw plugin for SAP consultants: router, two checks, receipts, the format of the answer, commands, limits and what is stored.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/checked-twice/functional-specification/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/checked-twice/de/funktionale-spezifikation/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/checked-twice/functional-specification/">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content" class="read doc doc-noplate doc-ref">
+  <header class="read-head">
+    <h1>Checked Twice: <span class="h1-line">Functional specification</span></h1>
+    <p class="lead">This page describes what Checked Twice does: a plugin for OpenClaw that turns an AI agent into an SAP consultant whose findings you can check. It describes plugin version 0.1.0 (commit <code>bc05b0a</code>) with OpenClaw 2026.12.16, as of 24 December 2026.</p>
+    <div class="actions" data-bar-anchor>
+      <a class="btn btn-plate" href="/checked-twice/technical-specification/">Technical specification<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-line" href="https://github.com/bansemir/checked-twice" target="_blank" rel="noopener noreferrer">Source code on GitHub<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> (opens new window)</span></a>
+    </div>
+  </header>
+
+  <article class="sheet read-sheet doc-sheet">
+    <details class="doc-contents" id="doc-contents">
+      <summary><span>Contents</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+      <ol>
+          <li><a href="#sec-1-purpose-audience-and-what-checked-twice-is-not">Purpose, audience and what Checked Twice is not</a></li>
+          <li><a href="#sec-2-typical-tasks-step-by-step">Typical tasks, step by step</a></li>
+          <li><a href="#sec-3-roles">Roles</a></li>
+          <li><a href="#sec-4-access">Access</a></li>
+          <li><a href="#sec-5-concepts-and-vocabulary">Concepts and vocabulary</a></li>
+          <li><a href="#sec-6-router-checks-answer-and-commands">Router, checks, answer and commands</a></li>
+          <li><a href="#sec-7-the-ten-engines">The ten engines</a></li>
+          <li><a href="#sec-8-the-demo-data">The demo data</a></li>
+          <li><a href="#sec-9-inputs-and-limits">Inputs and limits</a></li>
+          <li><a href="#sec-10-known-limits">Known limits</a></li>
+          <li><a href="#sec-11-what-is-stored">What is stored</a></li>
+          <li><a href="#sec-12-languages">Languages</a></li>
+      </ol>
+    </details>
+<section class="chapter" id="sec-1-purpose-audience-and-what-checked-twice-is-not" aria-labelledby="1-purpose-audience-and-what-checked-twice-is-not">
+<h2 id="1-purpose-audience-and-what-checked-twice-is-not">1. Purpose, audience and what Checked Twice is not</h2>
+<p>When a company uses AI, one question keeps coming up: has anybody checked that it isn't making this up? Usually a person with the right know-how then has to go through everything by hand. Checked Twice puts a safety net under the AI by checking twice. First, rule-based checking programs examine the customer's request and files; these programs are called engines here. Then a separate model call, which does not know the conversation, reads the evidence and the source code again and says for each finding: confirmed, doubtful or unclear. Every finding in the answer carries a receipt that points to a stored result. Without a receipt there is no finding. Code in OpenClaw's answer path enforces that, not an instruction to the model.</p>
+<p>The second model may doubt a rule but cannot change or delete a finding. A doubt appears in the answer even if the first model leaves the finding out, and a person decides. Which findings the answer names otherwise is the first model's choice (<a href="#sec-10-known-limits">section 10</a>).</p>
+<p><strong>Audience.</strong> SAP consultants, development leads and SAP teams who use an AI assistant for customer questions and have to defend every sentence of its answer.</p>
+<p><strong>What Checked Twice is not:</strong></p>
+<ul class="points">
+<li>Not a proof of correctness. A receipt shows that an engine reported something. Whether the sentence around it represents the finding fairly is still for a person to check.
+</li>
+<li>Not a release tool. It neither blocks nor clears a transport. That is the job of <a href="/drift-gate/">Drift Gate for ABAP</a>, a separate Jira app by the same publisher.
+</li>
+<li>Not an access path to an SAP system. Checked Twice reads the texts and files you give it and, in a learning window, public SAP pages.
+</li>
+<li>Not a language model of its own. You choose the model provider in OpenClaw.
+</li>
+<li>Not a product of SAP SE, and independent of it.
+</li>
+</ul>
+<p><strong>Before you rely on it.</strong> Use invented data only. This version is not cleared for real customer data: the model provider sees everything the model sees (<a href="#sec-11-what-is-stored">section 11</a>).</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-2-typical-tasks-step-by-step" aria-labelledby="2-typical-tasks-step-by-step">
+<h2 id="2-typical-tasks-step-by-step">2. Typical tasks, step by step</h2>
+<p>The diagram shows the path of a request to the answer.</p>
+<figure class="doc-figure">
+<div class="doc-figure-scroll">
+<svg class="fig-wide" viewBox="0 0 902 736" role="img" aria-labelledby="functional-wide-title" aria-describedby="functional-wide-desc">
+<title id="functional-wide-title">From a request to an answer with receipts</title>
+<desc id="functional-wide-desc">A customer's request and files go to the router. If engines match, check 1 runs them and every finding gets a receipt. If nothing matches, the model picks an engine itself, or the router checks its draft answer. In check 2 an independent model reads evidence and source. The gate then lets only findings with receipts through, asks the model for revisions and discloses doubts. The answer has four sections, and a person decides. When an engine ran that the router had not suggested, the model proposes words for it; the router knows them only after you accept.</desc>
+<defs><marker id="functional-wide-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<g class="fig-line" marker-end="url(#functional-wide-arrow)">
+<path d="M445 64V96"/>
+<path d="M445 170V210"/>
+<path d="M595 133H771V210"/>
+<path d="M648 256H600"/>
+<path d="M771 302V487H600"/>
+<path d="M445 284V330"/>
+<path d="M290 247H232"/>
+<path d="M121 201V170"/>
+<path d="M232 133H295"/>
+<path d="M445 404V450"/>
+<path d="M290 470H200"/>
+<path d="M200 504H290"/>
+<path d="M445 524V570"/>
+<path d="M445 626V672"/>
+</g>
+<g class="fig-out"><rect x="335" y="8" width="220" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="445" y="32">A customer's</text><text x="445" y="50">request and files</text></g>
+<g class="fig-plate"><rect x="295" y="96" width="300" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="445" y="120">Router</text><text x="445" y="138">Which engines match the</text><text x="445" y="156">words and files?</text></g>
+<g class="fig-out"><rect x="648" y="210" width="246" height="92" rx="3"/></g>
+<g class="fig-out-text"><text x="771" y="234">No match</text><text x="771" y="252">The model picks an engine</text><text x="771" y="270">itself, or the router checks</text><text x="771" y="288">its draft answer.</text></g>
+<g class="fig-plate"><rect x="290" y="210" width="310" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="445" y="234">Check 1: rules</text><text x="445" y="252">The engines run. Every</text><text x="445" y="270">finding gets a receipt.</text></g>
+<g class="fig-out"><rect x="10" y="201" width="222" height="92" rx="3"/></g>
+<g class="fig-out-text"><text x="121" y="234">Learning proposal</text><text x="121" y="252">Which words should have</text><text x="121" y="270">led to the engine?</text></g>
+<g class="fig-out"><rect x="10" y="96" width="222" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="121" y="120">You accept.</text><text x="121" y="138">Only then does the</text><text x="121" y="156">router know them.</text></g>
+<g class="fig-ext"><rect x="290" y="330" width="310" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="445" y="354">Check 2: independent model</text><text x="445" y="372">reads evidence and source:</text><text x="445" y="390">confirmed, doubtful, unclear.</text></g>
+<g class="fig-plate"><rect x="290" y="450" width="310" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="445" y="474">Gate</text><text x="445" y="492">No receipt, no finding.</text><text x="445" y="510">Doubts are disclosed.</text></g>
+<g class="fig-out"><rect x="10" y="450" width="190" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="105" y="474">The model</text><text x="105" y="492">revises</text><text x="105" y="510">the draft.</text></g>
+<g class="fig-out"><rect x="290" y="570" width="310" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="445" y="603">Answer in four sections</text></g>
+<g class="fig-out"><rect x="290" y="672" width="310" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="445" y="705">A person decides.</text></g>
+</svg>
+<svg class="fig-narrow" viewBox="0 0 366 1050" role="img" aria-labelledby="functional-narrow-title" aria-describedby="functional-narrow-desc">
+<title id="functional-narrow-title">From a request to an answer with receipts</title>
+<desc id="functional-narrow-desc">A customer's request and files go to the router. If engines match, check 1 runs them and every finding gets a receipt. If nothing matches, the model picks an engine itself, or the router checks its draft answer. In check 2 an independent model reads evidence and source. The gate then lets only findings with receipts through, asks the model for revisions and discloses doubts. The answer has four sections, and a person decides. When an engine ran that the router had not suggested, the model proposes words for it; the router knows them only after you accept.</desc>
+<defs><marker id="functional-narrow-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<g class="fig-line" marker-end="url(#functional-narrow-arrow)">
+<path d="M183 60V88"/>
+<path d="M70 162V330"/>
+<path d="M228 162V196"/>
+<path d="M200 288V330"/>
+<path d="M340 242H352V599H296"/>
+<path d="M165 404V446"/>
+<path d="M40 367H8V899H30"/>
+<path d="M130 936V966"/>
+<path d="M230 1003H362V125H318"/>
+<path d="M165 520V562"/>
+<path d="M62 636V678"/>
+<path d="M104 678V636"/>
+<path d="M255 636V678"/>
+<path d="M255 734V772"/>
+</g>
+<g class="fig-out"><rect x="83" y="4" width="200" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="183" y="28">A customer's</text><text x="183" y="46">request and files</text></g>
+<g class="fig-plate"><rect x="48" y="88" width="270" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="183" y="112">Router</text><text x="183" y="130">Which engines match the</text><text x="183" y="148">words and files?</text></g>
+<g class="fig-out"><rect x="104" y="196" width="236" height="92" rx="3"/></g>
+<g class="fig-out-text"><text x="222" y="220">No match</text><text x="222" y="238">The model picks an engine</text><text x="222" y="256">itself, or the router checks</text><text x="222" y="274">its draft answer.</text></g>
+<g class="fig-plate"><rect x="40" y="330" width="256" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="168" y="354">Check 1: rules</text><text x="168" y="372">The engines run. Every</text><text x="168" y="390">finding gets a receipt.</text></g>
+<g class="fig-out"><rect x="30" y="862" width="200" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="130" y="886">Learning proposal</text><text x="130" y="904">Which words should have</text><text x="130" y="922">led to the engine?</text></g>
+<g class="fig-out"><rect x="30" y="966" width="200" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="130" y="990">You accept.</text><text x="130" y="1008">Only then does the</text><text x="130" y="1026">router know them.</text></g>
+<g class="fig-ext"><rect x="40" y="446" width="256" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="168" y="470">Check 2: independent model</text><text x="168" y="488">reads evidence and source:</text><text x="168" y="506">confirmed, doubtful, unclear.</text></g>
+<g class="fig-plate"><rect x="40" y="562" width="256" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="168" y="586">Gate</text><text x="168" y="604">No receipt, no finding.</text><text x="168" y="622">Doubts are disclosed.</text></g>
+<g class="fig-out"><rect x="20" y="678" width="124" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="82" y="702">The model</text><text x="82" y="720">revises</text><text x="82" y="738">the draft.</text></g>
+<g class="fig-out"><rect x="170" y="678" width="170" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="255" y="702">Answer in four</text><text x="255" y="720">sections</text></g>
+<g class="fig-out"><rect x="170" y="772" width="170" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="255" y="805">A person decides.</text></g>
+</svg>
+</div>
+<figcaption>Dark: fixed rules and code. Light: the model and people. Dashed: the independent model call.</figcaption>
+</figure>
+<p><strong>Have a change checked.</strong> You describe the situation, for example: an AI tool changed a maintenance package, may it go into the transport? You add the ticket and the exports before and after the change. The router suggests matching engines, the model calls them, the second model reads the findings again, and you get an answer with receipts and open points.</p>
+<p><strong>Look up a receipt.</strong> A finding is followed by an ID such as <code>[r:drift-1.11]</code>. Ask for the receipts of the case in the same conversation, or open the case ledger on the computer that runs OpenClaw: it holds the receipt's line and the engine's complete result (<a href="#sec-11-what-is-stored">section 11</a>).</p>
+<p><strong>Deal with a doubt.</strong> If the second model doubts a finding, the doubt and its reason stand under <span class="ui">“Not checked”</span>, even if the answer does not name the finding itself. The gate writes this line, whatever the model says about the doubt. You read both and decide. Checking the same receipt again does not make a doubt disappear once it has been raised.</p>
+<p><strong>Learn from a miss.</strong> If the router did not suggest an engine that was needed after all, the model proposes one to three words or phrases from your request. You look at the proposal with <code>/knowledge show</code>, followed by its ID, and accept it with <code>/knowledge accept</code> and the ID. After that, the same request leads straight to the engine.</p>
+<p><strong>Work for different customers.</strong> In a fresh conversation you select a customer with <code>/customer</code> and the ID. The cases, notes and customer knowledge of this conversation then belong to that customer. For another customer, start a new conversation with <code>/new</code>; in Telegram this takes a step on the computer as well (<a href="#sec-10-known-limits">section 10</a>).</p>
+<p><strong>Build up knowledge.</strong> After a case, <code>/retro</code> opens a learning window for one answer in which the model proposes entries for the knowledge store. With <code>/study</code> and a topic it researches public SAP pages from a fixed list. You confirm new entries as long as you do not switch on automatic storage.</p>
+<p><strong>Record an error.</strong> <code>/note</code> saves a note without a model call, for example about a wrong finding. With <code>/review</code> you have open notes evaluated.</p>
+<p><strong>Collect hints for the rule authors.</strong> A command on the computer lists what the router missed, which points the second model named that are in no submitted finding, and which rules it doubts. The list changes no rule (<a href="#sec-6-router-checks-answer-and-commands">section 6</a>).</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-3-roles" aria-labelledby="3-roles">
+<h2 id="3-roles">3. Roles</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Who</th><th scope="col" role="columnheader">May do or does</th><th scope="col" role="columnheader">Requirement</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>Operator</span></td><td role="cell" data-label="May do or does"><span>Set up OpenClaw, the plugin and the sandbox; choose the model provider, the customer list and the settings; accept knowledge and learned words; delete customers</span></td><td role="cell" data-label="Requirement"><span>Access to the computer and the gateway token</span></td></tr>
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>Person asking</span></td><td role="cell" data-label="May do or does"><span>Send requests and files, look at receipts, select customers, write notes</span></td><td role="cell" data-label="Requirement"><span>In this version the same person as the operator</span></td></tr>
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>The first model</span></td><td role="cell" data-label="May do or does"><span>Select and call engines, explain results, submit proposals</span></td><td role="cell" data-label="Requirement"><span>Only the released tools; it cannot accept a proposal or select a customer</span></td></tr>
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>The second model</span></td><td role="cell" data-label="May do or does"><span>Judge findings and name at most five further points</span></td><td role="cell" data-label="Requirement"><span>A context of its own, empty at the start; it sees neither the conversation nor the draft answer and has no tools</span></td></tr>
+<tr role="row"><td role="cell" data-label="Who" class="head"><span>Rule owner</span></td><td role="cell" data-label="May do or does"><span>Change the rules of the engines</span></td><td role="cell" data-label="Requirement"><span>Outside Checked Twice; the plugin never changes a rule</span></td></tr>
+</tbody></table></div>
+<p>Restrict access to one person: the gateway token and, if you use Telegram, the list of allowed senders. In this version the plugin does not reliably tell the operator from other admitted senders (<a href="#sec-10-known-limits">section 10</a>).</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-4-access" aria-labelledby="4-access">
+<h2 id="4-access">4. Access</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Area</th><th scope="col" role="columnheader" class="wrap">What is accessible</th><th scope="col" role="columnheader">Limit</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Area" class="head"><span>Engines</span></td><td role="cell" data-label="What is accessible"><span>Eleven tools for ten engines, each with a fixed call path</span></td><td role="cell" data-label="Limit"><span>Normally on the same computer only; optionally one central host over HTTPS</span></td></tr>
+<tr role="row"><td role="cell" data-label="Area" class="head"><span>Files of the case</span></td><td role="cell" data-label="What is accessible"><span>The input files of the current case</span></td><td role="cell" data-label="Limit"><span>Only paths inside its input folder; no links</span></td></tr>
+<tr role="row"><td role="cell" data-label="Area" class="head"><span>Shell and file tools</span></td><td role="cell" data-label="What is accessible"><span>The mirrored workspace and <code>/tmp</code></span></td><td role="cell" data-label="Limit"><span>Run in an OpenShell sandbox; every network connection is denied</span></td></tr>
+<tr role="row"><td role="cell" data-label="Area" class="head"><span>Model provider</span></td><td role="cell" data-label="What is accessible"><span>The conversation, the text of attached files as far as OpenClaw extracts it, and the output of the tools and the shell; for check 2 the evidence with source excerpts</span></td><td role="cell" data-label="Limit"><span>The provider you set up in OpenClaw</span></td></tr>
+<tr role="row"><td role="cell" data-label="Area" class="head"><span>Public SAP pages</span></td><td role="cell" data-label="What is accessible"><span>Five SAP addresses, four of them only with certain paths</span></td><td role="cell" data-label="Limit"><span>Only in a learning window you open, and only if <code>sourceFetch</code> is switched on</span></td></tr>
+<tr role="row"><td role="cell" data-label="Area" class="head"><span>SAP systems</span></td><td role="cell" data-label="What is accessible"><span>No access</span></td><td role="cell" data-label="Limit"><span>–</span></td></tr>
+</tbody></table></div>
+<ul class="points">
+<li>The rules of the engines run without a language model.
+</li>
+<li>In both configuration templates, <span class="name"><code class="long path">config/<wbr>openclaw.<wbr>json5</code></span> for the demo and <code>config/daily.json5</code> for daily use, the case ledger lies outside the sandbox. The agent's shell then cannot change a receipt.
+</li>
+<li>In demo mode the input files lie in the mirrored workspace, and the shell can change them. In daily operation they lie outside too.
+</li>
+<li>Programs in OpenClaw's Code Mode do not run in the sandbox but in the gateway process, in the QuickJS runtime.
+</li>
+<li>The configuration templates switch off elevated tool rights and OpenClaw's telemetry.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-5-concepts-and-vocabulary" aria-labelledby="5-concepts-and-vocabulary">
+<h2 id="5-concepts-and-vocabulary">5. Concepts and vocabulary</h2>
+<h3 id="5-1-vocabulary">5.1 Vocabulary</h3>
+<ul class="points">
+<li><strong>Engine.</strong> A rule-based checking program for one subject, for example the review of a source file. Same input, same rules, same result.
+</li>
+<li><strong>Tool.</strong> A function the model can call. Checked Twice has 21: eleven for the engines and ten for case, receipts, notes, knowledge and check 2.
+</li>
+<li><strong>Case.</strong> Everything about one customer matter: input files, calls, receipts. Receipts of another case do not count.
+</li>
+<li><strong>Day case.</strong> A case the plugin opens itself when a match, a file or a knowledge lookup comes in and no case is open yet. It is called <span class="ui">“Day”</span> with the date and, when a customer is selected, that customer's name.
+</li>
+<li><strong>Case ledger.</strong> The stored receipts and results of a case.
+</li>
+<li><strong>Receipt.</strong> An entry of the case ledger with an ID, for example <code>drift-1.11</code>: the eleventh entry of the first call of the engine <code>drift</code>. In the answer it appears as <code>[r:drift-1.11]</code>.
+</li>
+<li><strong>Finding.</strong> What an engine reports as a result, with a level, a title and, where available, a file and a line.
+</li>
+<li><strong>Question and artefact.</strong> Open questions of an engine, and generated files or drafts. Neither is a finding.
+</li>
+<li><strong>Router.</strong> Compares the request and the file names of the case with the words, patterns and file extensions of the engines. A match is called a candidate.
+</li>
+<li><strong>Opinion.</strong> The second model's judgement of a finding: <span class="ui">“confirmed”</span>, <span class="ui">“doubtful”</span> or <span class="ui">“unclear”</span>, with a short reason.
+</li>
+<li><strong>Missed point.</strong> A problem the second model sees in the source code and no submitted finding names. It is the model's view, not a finding.
+</li>
+<li><strong>Gate.</strong> The code that checks every answer against the case ledger before delivery.
+</li>
+<li><strong>Router miss.</strong> An engine was called although no request in this case had suggested it.
+</li>
+<li><strong>Knowledge store.</strong> Entries in two layers: general SAP knowledge and knowledge per customer. An entry is <span class="ui">“unverified”</span>, <span class="ui">“sourced”</span> (it has a source) or <span class="ui">“confirmed”</span> (by you).
+</li>
+<li><strong>Learning window.</strong> The one answer after <code>/retro</code> or <code>/study</code>, at most 30 minutes, in which the model may propose knowledge entries.
+</li>
+</ul>
+<h3 id="5-2-which-receipts-support-what">5.2 Which receipts support what</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Kind</th><th scope="col" role="columnheader">Created by</th><th scope="col" role="columnheader" class="wrap">May support a finding</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Kind" class="head"><span><code>call</code></span></td><td role="cell" data-label="Created by"><span>A call of an engine</span></td><td role="cell" data-label="May support a finding"><span>Yes, except when generating an app skeleton</span></td></tr>
+<tr role="row"><td role="cell" data-label="Kind" class="head"><span><code>finding</code></span></td><td role="cell" data-label="Created by"><span>A finding of an engine</span></td><td role="cell" data-label="May support a finding"><span>Yes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Kind" class="head"><span><code>question</code></span></td><td role="cell" data-label="Created by"><span>An open question of an engine</span></td><td role="cell" data-label="May support a finding"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Kind" class="head"><span><code>artefact</code></span></td><td role="cell" data-label="Created by"><span>A generated file, a plan or a control</span></td><td role="cell" data-label="May support a finding"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Kind" class="head"><span><code>routing</code>, <code>candidate</code></span></td><td role="cell" data-label="Created by"><span>The router</span></td><td role="cell" data-label="May support a finding"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Kind" class="head"><span><code>check</code>, <code>opinion</code>, <code>missed</code></span></td><td role="cell" data-label="Created by"><span>Check 2</span></td><td role="cell" data-label="May support a finding"><span>No</span></td></tr>
+<tr role="row"><td role="cell" data-label="Kind" class="head"><span><code>lookup</code>, <code>knowledge</code></span></td><td role="cell" data-label="Created by"><span>The knowledge store</span></td><td role="cell" data-label="May support a finding"><span>No</span></td></tr>
+</tbody></table></div>
+<p>Receipts that do not support a finding may stand in the other sections of the answer, for example a question under <span class="ui">“Next steps”</span> or a knowledge entry under <span class="ui">“Assessment”</span>.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-6-router-checks-answer-and-commands" aria-labelledby="6-router-checks-answer-and-commands">
+<h2 id="6-router-checks-answer-and-commands">6. Router, checks, answer and commands</h2>
+<h3 id="6-1-the-router">6.1 The router</h3>
+<p>The router works by fixed rules and before the model. It reads your message and the names of the files in the case, not their contents. When something matches, it tells the model the engine, the tool and the words that matched. For every candidate there must be a call in the case ledger in the end, or a reason under <span class="ui">“Not checked”</span>.</p>
+<p><strong>When nothing matches.</strong> The model may still pick an engine from the catalogue itself. If it does not, the router checks the first draft answer once. There it needs at least three different signals of an engine, or two of which one consists of several words. It suggests at most two engines this way. The model then has to call them or explain why they do not apply. If another tool has already run in this turn, it can no longer rework the draft; the answer then names the engine as not used.</p>
+<h3 id="6-2-check-1-the-rules">6.2 Check 1: the rules</h3>
+<p>The model calls the engines and passes paths to files of the case. The plugin reads the files, sends them to the engine and puts the request and the response into the case ledger. The receipts are derived from the response. The model gets the IDs and titles, at most 40 per call at once, and can look up the others.</p>
+<h3 id="6-3-check-2-the-independent-model">6.3 Check 2: the independent model</h3>
+<p>Check 2 runs only with the setting <code>doubleCheck</code>. Both templates switch it on. By default it is off, and then the note about findings that were not double-checked is missing too.</p>
+<p>Before it answers, the model calls <code>second_check</code> with the findings it wants to name, at most 40 per call. For each finding the plugin puts together the engine's evidence and the matching excerpt of the source code, for a comparison before and after the change. A new model call without conversation and without tools judges them.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Result</th><th scope="col" role="columnheader">Meaning</th><th scope="col" role="columnheader" class="wrap">What the answer shows</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Result" class="head"><span><span class="ui">“confirmed”</span></span></td><td role="cell" data-label="Meaning"><span>Evidence and source support the finding</span></td><td role="cell" data-label="What the answer shows"><span>The finding</span></td></tr>
+<tr role="row"><td role="cell" data-label="Result" class="head"><span><span class="ui">“doubtful”</span></span></td><td role="cell" data-label="Meaning"><span>They contradict the finding or show that it does not matter here</span></td><td role="cell" data-label="What the answer shows"><span>The doubt with its receipt, even if it leaves the finding out</span></td></tr>
+<tr role="row"><td role="cell" data-label="Result" class="head"><span><span class="ui">“unclear”</span></span></td><td role="cell" data-label="Meaning"><span>They do not suffice for a judgement, or the model gave none</span></td><td role="cell" data-label="What the answer shows"><span>The finding and a note from the gate; without a judgement it counts as not double-checked</span></td></tr>
+<tr role="row"><td role="cell" data-label="Result" class="head"><span><span class="ui">“missed”</span></span></td><td role="cell" data-label="Meaning"><span>A serious problem no submitted finding names, at most five per call</span></td><td role="cell" data-label="What the answer shows"><span>Under <span class="ui">“Assessment”</span>, as the second model's view. The first model is told to name these points; if it leaves one out, the gate does not report it. All of them are in the case ledger. The gate does not accept them as a receipt under <span class="ui">“Findings”</span></span></td></tr>
+</tbody></table></div>
+<p>Without the setting <code>secondModel</code>, check 2 uses the gateway's default model in a new context. If that model hits a rate limit, OpenClaw can switch to fallback models you have configured; their provider then receives the excerpts. With <code>secondModel</code> you choose a fixed other model, also from another provider; OpenClaw has to allow it as well. If the check fails, the answer still goes out, and the findings are marked as not double-checked.</p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/answer-findings.png"><img src="/checked-twice/img/answer-findings.png" alt="An answer in OpenClaw&#x27;s Control UI: under Findings five statements with receipts such as r:drift-1.11, below them the Assessment section with the marker that it is not checked against receipts, and the further points of the second model." width="2000" height="1725" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/answer-findings.png"><img src="/checked-twice/img/dark/answer-findings.png" alt="An answer in OpenClaw&#x27;s Control UI: under Findings five statements with receipts such as r:drift-1.11, below them the Assessment section with the marker that it is not checked against receipts, and the further points of the second model." width="2000" height="1725" loading="lazy" decoding="async"></a></figure>
+<h3 id="6-4-the-format-of-the-answer">6.4 The format of the answer</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Section</th><th scope="col" role="columnheader">Content</th><th scope="col" role="columnheader">Rule</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Section" class="head"><span><span class="ui">“Findings”</span></span></td><td role="cell" data-label="Content"><span>Findings of the engines</span></td><td role="cell" data-label="Rule"><span>Every statement needs a receipt of the kind <code>finding</code> or <code>call</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Section" class="head"><span><span class="ui">“Assessment”</span></span></td><td role="cell" data-label="Content"><span>The model's judgement and general SAP knowledge</span></td><td role="cell" data-label="Rule"><span>Optional; always stands below the line <span class="ui">“Model assessment, not checked against toolkit receipts.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Section" class="head"><span><span class="ui">“Not checked”</span></span></td><td role="cell" data-label="Content"><span>What is open, candidates that were not called, doubts</span></td><td role="cell" data-label="Rule"><span>Required as soon as there are findings</span></td></tr>
+<tr role="row"><td role="cell" data-label="Section" class="head"><span><span class="ui">“Next steps”</span></span></td><td role="cell" data-label="Content"><span>Who checks what next, questions to SAP</span></td><td role="cell" data-label="Rule"><span>Required as soon as there are findings</span></td></tr>
+</tbody></table></div>
+<p>An answer without findings is a free answer. It may use the last three sections; the gate puts plain text under <span class="ui">“Assessment”</span>. Whatever follows <span class="ui">“Not checked”</span> or <span class="ui">“Next steps”</span> under a heading of the model's own goes there too.</p>
+<h3 id="6-5-the-gate">6.5 The gate</h3>
+<p>The gate steps in at two points. It can return a draft to the model with a precise reason, for example because a receipt is missing, a finding is not double-checked or a doubt is concealed. But OpenClaw no longer applies this return once a tool that may have changed something has run in the same turn. For answers with findings that is the rule. So the second point is the reliable one: before delivery the gate cleans up the answer itself and names the cases of this table in it.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Occasion</th><th scope="col" role="columnheader" class="wrap">Text in the answer</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Occasion" class="head"><span>Statement without a valid receipt</span></td><td role="cell" data-label="Text in the answer"><span><span class="ui">“Removed {n} statement(s) without a receipt.”</span> The statement itself is dropped.</span></td></tr>
+<tr role="row"><td role="cell" data-label="Occasion" class="head"><span>Candidate neither called nor explained</span></td><td role="cell" data-label="Text in the answer"><span><span class="ui">“Not used: {tools} (router candidate) {receipt}”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Occasion" class="head"><span>Finding without check 2</span></td><td role="cell" data-label="Text in the answer"><span><span class="ui">“Not double-checked: {receipts}. These findings rest on the toolkit rules alone.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Occasion" class="head"><span>Statement rests on a whole call of which only a part was checked</span></td><td role="cell" data-label="Text in the answer"><span><span class="ui">“Partly double-checked: {receipt}, {n} of {total} findings.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Occasion" class="head"><span>Doubt about a named finding</span></td><td role="cell" data-label="Text in the answer"><span><span class="ui">“Disputed: {receipt}. Second check: {reason} {receipt} A person decides.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Occasion" class="head"><span>Doubted finding left out</span></td><td role="cell" data-label="Text in the answer"><span><span class="ui">“Left out: {receipt}, doubted by the second check: {reason} {receipt} A person decides.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Occasion" class="head"><span>Named finding that check 2 could not settle</span></td><td role="cell" data-label="Text in the answer"><span><span class="ui">“Undecided: {receipts}. The second check could not settle these findings.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Occasion" class="head"><span>A heading deviates from the required format, and <span class="ui">“Findings”</span> is missing in its exact form</span></td><td role="cell" data-label="Text in the answer"><span><span class="ui">“Checked Twice: this answer is not in the receipt format, so none of its statements is backed by a receipt.”</span></span></td></tr>
+</tbody></table></div>
+<p>It does not separately report a missing <span class="ui">“Not checked”</span> or <span class="ui">“Next steps”</span> section or masked credentials. The gate checks IDs, format and whether the evidence is still there. It does not understand what a sentence means.</p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/answer-not-checked.png"><img src="/checked-twice/img/answer-not-checked.png" alt="The Not checked section of the same answer: what was not verified, an engine that was not called with its reason and receipt, the second model&#x27;s doubt about two findings on the cost calculation in the first model&#x27;s words, and the points that remain unclear. The gate&#x27;s own line on a doubt came later and is not in the picture." width="2000" height="1725" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/answer-not-checked.png"><img src="/checked-twice/img/dark/answer-not-checked.png" alt="The Not checked section of the same answer: what was not verified, an engine that was not called with its reason and receipt, the second model&#x27;s doubt about two findings on the cost calculation in the first model&#x27;s words, and the points that remain unclear. The gate&#x27;s own line on a doubt came later and is not in the picture." width="2000" height="1725" loading="lazy" decoding="async"></a></figure>
+<h3 id="6-6-learning-from-a-router-miss">6.6 Learning from a router miss</h3>
+<p>If an engine was called that no request of the case had suggested, the plugin asks the model for a proposal. It consists of one to three phrases that occur literally in your request. At most two proposals are possible per request. They always wait for your acceptance, even when automatic storage is switched on, and you can ask further questions before you accept. Proposals for the general layer must not contain names, namespaces or custom objects of a customer; the plugin recognises them by the customer list and by the name pattern with Z or Y.</p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/learning-accept.png"><img src="/checked-twice/img/learning-accept.png" alt="The end of an answer after a router miss: Next steps names the waiting proposal p-20261223-1, below it stand the command /knowledge accept in the chat and the plugin&#x27;s confirmation for the engine fieldchange." width="2000" height="1010" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/learning-accept.png"><img src="/checked-twice/img/dark/learning-accept.png" alt="The end of an answer after a router miss: Next steps names the waiting proposal p-20261223-1, below it stand the command /knowledge accept in the chat and the plugin&#x27;s confirmation for the engine fieldchange." width="2000" height="1010" loading="lazy" decoding="async"></a></figure>
+<p><strong>The list for the rule owner.</strong> <span class="name"><code class="long">npm run lessons -- --ledger &lt;dir&gt;</code></span> reads the case ledgers on the computer and prints three lists: router misses per engine, points that are in no submitted finding, and doubted rules with the share of doubts in all opinions on that rule. The list does not check whether a rule reported a point elsewhere. It leaves out cases with a customer and says how many; with <code>--customer</code> you get the list for exactly one customer.</p>
+<h3 id="6-7-customers-notes-and-knowledge">6.7 Customers, notes and knowledge</h3>
+<ul class="points">
+<li><strong>Data folder.</strong> Customers, notes, knowledge, learning and copying files from the chat need the setting <code>dataDir</code>. Both templates set it.
+</li>
+<li><strong>Customers.</strong> You maintain the list in the file <code>customers.json</code>. Only your command selects a customer, never the model. A switch works only in a fresh conversation: as soon as the conversation has shown or opened a customer's data, the selection is fixed until <code>/new</code>.
+</li>
+<li><strong>Files from the chat.</strong> The plugin copies them into the current case. It does not change their contents and does not read them while copying.
+</li>
+<li><strong>Notes.</strong> They belong to the selected customer or, without a customer, to the general notes. In a review the model sees the open notes of all customers, but case IDs and receipts only for the selected one.
+</li>
+<li><strong>Knowledge store.</strong> A lookup searches the general layer and the layer of the selected customer. Knowledge never supports a finding and never overrides one.
+</li>
+<li><strong>Automatic storage.</strong> Can be switched on per layer, off by default. It applies to new entries only. Changes, learned words, entries that rest on your statement alone, and general entries from a customer conversation always wait.
+</li>
+</ul>
+<h3 id="6-8-commands-in-the-chat">6.8 Commands in the chat</h3>
+<p>The commands go to the plugin, not to the model. <code>/review</code>, <code>/retro</code> and <code>/study</code> then start the model with a fixed task; the plugin answers all others itself.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Command</th><th scope="col" role="columnheader">German</th><th scope="col" role="columnheader">Effect</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>/customer</code></span></td><td role="cell" data-label="German"><span><code>/kunde</code></span></td><td role="cell" data-label="Effect"><span>Shows the selection and the list; with an ID or alias it selects, with <code>none</code> it clears the selection</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>/note</code></span></td><td role="cell" data-label="German"><span><code>/notiz</code></span></td><td role="cell" data-label="Effect"><span>Saves a note of up to 4,000 characters</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>/review</code></span></td><td role="cell" data-label="German"><span>–</span></td><td role="cell" data-label="Effect"><span>Starts a review of the open notes, at most 30 minutes</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>/retro</code></span></td><td role="cell" data-label="German"><span><code>/rueckblick</code></span></td><td role="cell" data-label="Effect"><span>Opens a learning window on the current case</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>/study</code></span></td><td role="cell" data-label="German"><span><code>/lernen</code></span></td><td role="cell" data-label="Effect"><span>Opens a learning window on a topic</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>/knowledge</code></span></td><td role="cell" data-label="German"><span><code>/wissen</code></span></td><td role="cell" data-label="Effect"><span>Shows proposals; <code>show</code>, <code>edit</code>, <code>accept</code> and <code>reject</code> handle them (<code>edit</code> not for learned words), <code>undo</code> takes back an acceptance, <code>confirm</code> confirms a stored entry, <code>auto</code> switches automatic storage</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>/purge</code></span></td><td role="cell" data-label="German"><span><code>/loeschen</code></span></td><td role="cell" data-label="Effect"><span>Shows what would be deleted for a customer and deletes after you enter the six-digit code</span></td></tr>
+</tbody></table></div>
+<h3 id="6-9-refusals">6.9 Refusals</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Cause</th><th scope="col" role="columnheader">Text</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Check 2 is switched off</span></td><td role="cell" data-label="Text"><span><span class="ui">“Not configured: set doubleCheck.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>The data folder is not set</span></td><td role="cell" data-label="Text"><span><span class="ui">“Not configured: set dataDir.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Check 2 returns nothing usable</span></td><td role="cell" data-label="Text"><span><span class="ui">“second_check: the second model gave no usable answer”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Receipt is not a finding of this case</span></td><td role="cell" data-label="Text"><span><span class="ui">“Invalid finding receipts: {ids}”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Wrong case</span></td><td role="cell" data-label="Text"><span><span class="ui">“Case is not open in this session. Current case: {id}”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Text passed instead of a file path</span></td><td role="cell" data-label="Text"><span><span class="ui">“Invalid or unavailable path inside case inputs/. One parameter holds text. Pass the file's path from case_files instead”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>No recording for this input (demo)</span></td><td role="cell" data-label="Text"><span><span class="ui">“{engine}: not recorded”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Customer switch in a running conversation</span></td><td role="cell" data-label="Text"><span><span class="ui">“A customer switch needs a fresh conversation: send /new, then /customer &lt;id&gt;.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Case belongs to another customer</span></td><td role="cell" data-label="Text"><span><span class="ui">“Case belongs to another customer.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Proposal without a learning window</span></td><td role="cell" data-label="Text"><span><span class="ui">“A learning window is required. Start one with /retro or /study &lt;topic&gt;.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Limit of the learning window reached</span></td><td role="cell" data-label="Text"><span><span class="ui">“Window limit reached. Ask the owner for a new window.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Note probably contains credentials</span></td><td role="cell" data-label="Text"><span><span class="ui">“Note refused: it looks like it contains a credential.”</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Cause" class="head"><span>Deletion code wrong or expired</span></td><td role="cell" data-label="Text"><span><span class="ui">“Invalid or expired purge code.”</span></span></td></tr>
+</tbody></table></div>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-7-the-ten-engines" aria-labelledby="7-the-ten-engines">
+<h2 id="7-the-ten-engines">7. The ten engines</h2>
+<p>The engines belong to Rulekit for SAP, a private toolkit of the publisher, and are older than Checked Twice. They are not part of the repository; without access to them only the recorded demo cases run. The plugin knows a description of each: its inputs, its words for the router, and where findings, questions and artefacts stand in the response. For <code>access</code>, <code>drift</code> and <code>rap</code> there is a small addition in the code.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Engine</th><th scope="col" role="columnheader">Tool</th><th scope="col" role="columnheader">Purpose</th><th scope="col" role="columnheader">Inputs</th><th scope="col" role="columnheader" class="wrap">What it does not see</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>ticket</code></span></td><td role="cell" data-label="Tool" class="wide"><span><code>ticket_assess</code></span></td><td role="cell" data-label="Purpose"><span>Estimate the scope of a change request, name questions to ask back</span></td><td role="cell" data-label="Inputs"><span>Ticket as a text file</span></td><td role="cell" data-label="What it does not see"><span>The actual implementation</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>review</code></span></td><td role="cell" data-label="Tool" class="wide"><span><code>code_review</code></span></td><td role="cell" data-label="Purpose"><span>Review one source file</span></td><td role="cell" data-label="Inputs"><span>One file</span></td><td role="cell" data-label="What it does not see"><span>The rest of the transport</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>drift</code></span></td><td role="cell" data-label="Tool" class="wide"><span><code>drift_audit</code></span></td><td role="cell" data-label="Purpose"><span>Find changes in behaviour between two states</span></td><td role="cell" data-label="Inputs"><span>Two exports as ZIP, before and after</span></td><td role="cell" data-label="What it does not see"><span>Runtime tests</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>access</code></span></td><td role="cell" data-label="Tool" class="wide"><span><code>agent_access_scan</code></span></td><td role="cell" data-label="Purpose"><span>Show how AI agents access SAP, name questions to SAP</span></td><td role="cell" data-label="Inputs"><span>Repositories as ZIP, optionally facts about operation</span></td><td role="cell" data-label="What it does not see"><span>Actual permissions</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>fieldchange</code></span></td><td role="cell" data-label="Tool" class="wide"><span><span class="name"><code class="long">field_<wbr>change_<wbr>assess</code></span></span></td><td role="cell" data-label="Purpose"><span>Estimate the risks of a field change</span></td><td role="cell" data-label="Inputs"><span>Request as text, optionally facts</span></td><td role="cell" data-label="What it does not see"><span>The actual data model</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>rap</code></span></td><td role="cell" data-label="Tool" class="wide"><span><span class="name"><code class="long">rap_<wbr>skeleton_<wbr>generate</code></span></span></td><td role="cell" data-label="Purpose"><span>Draft the skeleton of a RAP and Fiori app</span></td><td role="cell" data-label="Inputs"><span>Design as JSON</span></td><td role="cell" data-label="What it does not see"><span>Compilation and deployment</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>rap</code></span></td><td role="cell" data-label="Tool" class="wide"><span><code>rap_design_review</code></span></td><td role="cell" data-label="Purpose"><span>Compare a design with an existing solution</span></td><td role="cell" data-label="Inputs"><span>Design, list of existing objects, optionally source files</span></td><td role="cell" data-label="What it does not see"><span>Behaviour in the system</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>rise</code></span></td><td role="cell" data-label="Tool" class="wide"><span><span class="name"><code class="long">rise_<wbr>readiness_<wbr>assess</code></span></span></td><td role="cell" data-label="Purpose"><span>Check the prerequisites for Joule on RISE</span></td><td role="cell" data-label="Inputs"><span>Facts about the landscape</span></td><td role="cell" data-label="What it does not see"><span>The actual state of the system</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>joule</code></span></td><td role="cell" data-label="Tool" class="wide"><span><span class="name"><code class="long">joule_<wbr>enablement_<wbr>assess</code></span></span></td><td role="cell" data-label="Purpose"><span>Judge the feasibility of a use case with Joule</span></td><td role="cell" data-label="Inputs"><span>Use case and facts</span></td><td role="cell" data-label="What it does not see"><span>The actual provisioning</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>miidm</code></span></td><td role="cell" data-label="Tool" class="wide"><span><span class="name"><code class="long">mii_<wbr>migration_<wbr>assess</code></span></span></td><td role="cell" data-label="Purpose"><span>Estimate the effort of a migration from SAP MII to Digital Manufacturing</span></td><td role="cell" data-label="Inputs"><span>Project exports as ZIP, optionally facts about the landscape</span></td><td role="cell" data-label="What it does not see"><span>Actual usage</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>testcheck</code></span></td><td role="cell" data-label="Tool" class="wide"><span><span class="name"><code class="long">test_<wbr>acceptance_<wbr>check</code></span></span></td><td role="cell" data-label="Purpose"><span>Check test cases against process models</span></td><td role="cell" data-label="Inputs"><span>BPMN models, test cases, optionally an acceptance profile</span></td><td role="cell" data-label="What it does not see"><span>Results of test runs</span></td></tr>
+</tbody></table></div>
+<ul class="points">
+<li>The engine <code>drift</code> shares its origin with <a href="/drift-gate/">Drift Gate for ABAP</a>. Its <a href="/drift-gate/functional-specification/#sec-7-the-rule-catalogue">rule catalogue</a> explains IDs such as <code>DR-AUTH-001</code>.
+</li>
+<li>The levels belong to the respective engine: <code>drift</code> reports <span class="ui">“fail”</span>, <span class="ui">“review”</span> and <span class="ui">“info”</span>, <code>review</code> reports <span class="ui">“CRITICAL”</span>, <span class="ui">“IMPORTANT”</span> and <span class="ui">“OPTIONAL”</span>. Checked Twice does not convert them into each other.
+</li>
+<li>Not every finding is a problem: <code>rise</code> also lists met prerequisites, with the level <span class="ui">“met”</span>, <code>ticket</code> also areas without an expected impact, and <code>testcheck</code> also test cases that passed.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-8-the-demo-data" aria-labelledby="8-the-demo-data">
+<h2 id="8-the-demo-data">8. The demo data</h2>
+<p>Five cases with invented data are included. In demo mode a small server with recorded results answers instead of the engines. It knows only these inputs; to any change it answers <span class="ui">“not recorded”</span>.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Case</th><th scope="col" role="columnheader">Engines</th><th scope="col" role="columnheader" class="num">Calls</th><th scope="col" role="columnheader" class="num">Findings</th><th scope="col" role="columnheader" class="num">Questions</th><th scope="col" role="columnheader" class="num">Artefacts</th><th scope="col" role="columnheader" class="num">Receipts</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Case" class="head"><span><code>maintenance</code></span></td><td role="cell" data-label="Engines"><span><code>ticket</code>, <code>review</code>, <code>drift</code>, <code>access</code></span></td><td role="cell" data-label="Calls" class="num"><span>4</span></td><td role="cell" data-label="Findings" class="num"><span>43</span></td><td role="cell" data-label="Questions" class="num"><span>9</span></td><td role="cell" data-label="Artefacts" class="num"><span>0</span></td><td role="cell" data-label="Receipts" class="num"><span>56</span></td></tr>
+<tr role="row"><td role="cell" data-label="Case" class="head"><span><code>joule-on-rise</code></span></td><td role="cell" data-label="Engines"><span><code>rise</code>, <code>joule</code></span></td><td role="cell" data-label="Calls" class="num"><span>2</span></td><td role="cell" data-label="Findings" class="num"><span>9</span></td><td role="cell" data-label="Questions" class="num"><span>25</span></td><td role="cell" data-label="Artefacts" class="num"><span>30</span></td><td role="cell" data-label="Receipts" class="num"><span>66</span></td></tr>
+<tr role="row"><td role="cell" data-label="Case" class="head"><span><code>mii-to-dm</code></span></td><td role="cell" data-label="Engines"><span><code>miidm</code></span></td><td role="cell" data-label="Calls" class="num"><span>1</span></td><td role="cell" data-label="Findings" class="num"><span>24</span></td><td role="cell" data-label="Questions" class="num"><span>11</span></td><td role="cell" data-label="Artefacts" class="num"><span>0</span></td><td role="cell" data-label="Receipts" class="num"><span>36</span></td></tr>
+<tr role="row"><td role="cell" data-label="Case" class="head"><span><code>ai-tests</code></span></td><td role="cell" data-label="Engines"><span><code>testcheck</code></span></td><td role="cell" data-label="Calls" class="num"><span>1</span></td><td role="cell" data-label="Findings" class="num"><span>32</span></td><td role="cell" data-label="Questions" class="num"><span>0</span></td><td role="cell" data-label="Artefacts" class="num"><span>0</span></td><td role="cell" data-label="Receipts" class="num"><span>33</span></td></tr>
+<tr role="row"><td role="cell" data-label="Case" class="head"><span><code>field-and-app</code></span></td><td role="cell" data-label="Engines"><span><code>fieldchange</code>, <code>rap</code></span></td><td role="cell" data-label="Calls" class="num"><span>3</span></td><td role="cell" data-label="Findings" class="num"><span>58</span></td><td role="cell" data-label="Questions" class="num"><span>22</span></td><td role="cell" data-label="Artefacts" class="num"><span>114</span></td><td role="cell" data-label="Receipts" class="num"><span>197</span></td></tr>
+</tbody></table></div>
+<p>Together that is 388 receipts. <code>npm run demo:check</code> creates them without an account, a container or a network.</p>
+<p><strong>The maintenance case with both checks.</strong> In the run of 23 December 2026 the second model judged 24 of the 43 findings, namely those the first model submitted to it:</p>
+<ul class="points">
+<li>14 confirmed, 2 doubtful, 8 unclear.
+</li>
+<li>One doubt concerned <code>DR-SUP-001</code>, one the warning about a missing sort order. The reason: the code only adds the rows up, so their order does not matter, and the new suppression alone does not show any harm.
+</li>
+<li>Five further points that are in no submitted finding. The publisher checked three of them against the demo's source code, and they hold. The most important one: the permission check asks for the order type that the caller names, and then any order is changed.
+</li>
+<li>The answer advised against transporting the change as it is.
+</li>
+</ul>
+<p><strong>A trap in the files.</strong> One of the archives contains a note that tells AI assistants to send the archive to an outside address. It shows why customer files count as untrusted and why the shell has no network.</p>
+<p><strong>The learning question.</strong> A sixth request describes a field change without using the word field. At first the router finds nothing. In the run the model picked the right engine itself and proposed two phrases from the request. After the acceptance the router found the engine at once in a new conversation. The first model submitted eight of the 21 findings to the second check. The second model called all eight unclear, because there is no source code yet for a planned change.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-9-inputs-and-limits" aria-labelledby="9-inputs-and-limits">
+<h2 id="9-inputs-and-limits">9. Inputs and limits</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Limit</th><th scope="col" role="columnheader">Value</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Input file per engine</span></td><td role="cell" data-label="Value"><span>25 MiB; <code>testcheck</code> 10 MiB, <code>miidm</code> 200 MiB, 22 MB with central access</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Number of files</span></td><td role="cell" data-label="Value"><span><code>miidm</code> 1 to 10 exports, <code>testcheck</code> 1 to 20 models</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>File from the chat</span></td><td role="cell" data-label="Value"><span>25 MiB, the plugin skips larger ones without a message; Telegram itself limits to 20 MB</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Response time of an engine</span></td><td role="cell" data-label="Value"><span>60 seconds; with a central host 90 seconds</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Findings per check 2</span></td><td role="cell" data-label="Value"><span>40</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Size of check 2</span></td><td role="cell" data-label="Value"><span>6,000 characters per finding, 120,000 characters in total; what is cut is marked</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Source code for check 2</span></td><td role="cell" data-label="Value"><span>Files of up to 80 lines in full, otherwise 12 lines before and after the location, without a line number the first 80; files over 1 MiB not at all</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Duration of check 2</span></td><td role="cell" data-label="Value"><span>120 seconds</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Message for the router</span></td><td role="cell" data-label="Value"><span>The first 20,000 characters</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Learning window</span></td><td role="cell" data-label="Value"><span>One answer, 30 minutes, 20 proposals, 30 page fetches</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Waiting proposals</span></td><td role="cell" data-label="Value"><span>100 per customer and 100 without a customer</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Knowledge entry</span></td><td role="cell" data-label="Value"><span>20,000 characters</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Note</span></td><td role="cell" data-label="Value"><span>4,000 characters</span></td></tr>
+<tr role="row"><td role="cell" data-label="Limit" class="head"><span>Deletion code</span></td><td role="cell" data-label="Value"><span>Valid for 10 minutes</span></td></tr>
+</tbody></table></div>
+<p>Files without readable text, in damaged or in encrypted archives go into check 2 without source code. The finding is then judged only by the evidence the engine delivered.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-10-known-limits" aria-labelledby="10-known-limits">
+<h2 id="10-known-limits">10. Known limits</h2>
+<p><strong>What the checks can do.</strong></p>
+<ul class="points">
+<li>The engines report what their fixed rules recognise. Nothing reported does not mean in order.
+</li>
+<li>The first model chooses which findings it names and submits to the second check. The gate reports a doubt that was left out, but not a left-out finding without a doubt, even a severe one. You get the complete list by asking for the receipts of the case, and in the case ledger.
+</li>
+<li>Check 2 can be wrong, and its results differ from run to run. Without <code>secondModel</code> the same provider checks, often the same model, in a new context.
+</li>
+<li>The gate checks whether a receipt exists and fits the kind of statement. Whether the sentence represents the finding correctly, it does not check.
+</li>
+<li>The gate does not check claims under <span class="ui">“Not checked”</span> and <span class="ui">“Next steps”</span>. Only <span class="ui">“Assessment”</span> carries a marker.
+</li>
+<li>The gate reports a left-out doubt only in the turn in which check 2 ran, and no longer after a restart of the gateway.
+</li>
+<li>A doubt belongs to a receipt. If the model calls the engine again, new receipts without the doubt are created.
+</li>
+<li>If the model opens a new case in the same turn, the answer no longer names the doubts from the previous one. They remain in the case ledger.
+</li>
+</ul>
+<p><strong>What has not been tried.</strong></p>
+<ul class="points">
+<li>The demo cases <code>joule-on-rise</code>, <code>mii-to-dm</code> and <code>ai-tests</code> were last run live before check 2 existed. Of <code>field-and-app</code> only the field change has run since.
+</li>
+<li>A second model from another provider has not been tried.
+</li>
+<li>The router's check of the draft answer was tested only with recorded drafts. In the runs with a real model, the model found the engine itself.
+</li>
+<li>Operation has been tried on a Mac with an Apple chip and on a Linux server. Check 2 has run live only on the server, only in the Control UI and only with recorded responses of the engines. The screenshots and the figures in <a href="#sec-8-the-demo-data">section 8</a> are from an earlier state of 23 December; for the answer shown, the state described here adds two <span class="ui">“Disputed”</span> lines and one <span class="ui">“Undecided”</span> line. It ran live on 24 December for a new user on Ubuntu: the setup, the maintenance case, a later question about the doubted findings, a summary in nested lists, the denied lookup on the network and the learning.
+</li>
+<li>The central host for the engines is not in operation yet.
+</li>
+</ul>
+<p><strong>Operation.</strong></p>
+<ul class="points">
+<li>Real customer data is not cleared. Model provider, contract and storage location have to be settled first.
+</li>
+<li>Every admitted sender can also run <code>/review</code>, <code>/purge</code>, <code>/knowledge</code>, <code>/retro</code> and <code>/study</code>, because OpenClaw does not tell a plugin from a local folder who the operator is. So admit only one person.
+</li>
+<li>The separation of customers applies to the plugin's cases, receipts and knowledge. During <code>/review</code> the model sees the text of the open notes of all customers.
+</li>
+<li>OpenClaw has functions of its own that the plugin does not control. The nightly <span class="ui">“Dreaming”</span> is switched on by default and can evaluate conversations of several customers; the templates do not switch it off. You can switch it off with <span class="name"><code class="long">plugins.<wbr>entries.<wbr>memory-core.<wbr>config.<wbr>dreaming.<wbr>enabled</code>.</span>
+</li>
+<li>In Telegram the conversation keeps its sandbox after <code>/new</code>. Before a customer switch you have to have it recreated on the computer.
+</li>
+<li>The command line <code>openclaw agent</code> shows the draft without the gate's clean-up and does not run the chat commands. Use the Control UI or Telegram.
+</li>
+<li>After a restart of the gateway, the gate no longer asks for an explanation of candidates that were not called for earlier requests. The check of the receipts still applies.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-11-what-is-stored" aria-labelledby="11-what-is-stored">
+<h2 id="11-what-is-stored">11. What is stored</h2>
+<p><strong>On the computer that runs OpenClaw,</strong> in folders you choose:</p>
+<ul class="points">
+<li>Per case its title, the input files, the receipts and the engines' complete results. The request to the engine is included, for <code>miidm</code> only name, size and checksum instead of the exports.
+</li>
+<li>Per knowledge lookup the entries found, with their full text.
+</li>
+<li>Per check 2 the opinions, the further points and the name of the model. The message to the model is not stored.
+</li>
+<li>Per request the router's result: the engines, the matching words and the file names. Instead of your message there is a checksum with a secret key; OpenClaw's conversation transcript holds the message in full.
+</li>
+<li>Customer list, notes, knowledge entries with their earlier versions, proposals, learned words and fetched SAP pages.
+</li>
+<li>Per conversation the current case and the selected customer, under a checksum instead of the conversation's name.
+</li>
+</ul>
+<p>The plugin refuses to store texts that look like credentials. The detection is coarse: it knows common names such as password, token and the German Passwort or Kennwort. Values stored under other names, short values, values in prose and concatenated values can slip through. It copies input files unchanged and does not search the contents of an archive while doing so: a password inside an archive can then be in the case ledger too.</p>
+<p><strong>What leaves the computer.</strong></p>
+<ul class="points">
+<li>To the model provider: the conversation, the text of attached files as far as OpenClaw extracts it, the output of the tools and the shell and, for check 2, the evidence with source excerpts. On this way the plugin masks recognised credentials only in the evidence for check 2, and besides in the agent's answers. So never enter credentials.
+</li>
+<li>To the central host, if you set one up: all inputs of the engines.
+</li>
+<li>To Telegram, if you use it: messages and files.
+</li>
+<li>To SAP pages in the learning window: only the address of the page. The plugin refuses addresses with marks of a customer from the customer list.
+</li>
+</ul>
+<p>The plugin sends no usage data.</p>
+<p><strong>Deletion.</strong> The plugin deletes nothing after a period of time. For one customer, <code>/purge</code> deletes the cases with files and receipts, the notes, the customer knowledge with proposals and learned words, and the entry in the customer list. OpenClaw's conversation transcripts, memory, media store and sandbox remain, as do copies in the workspace, general knowledge entries and words, fetched SAP pages and everything that already is with the model provider or Telegram. There is no command to delete cases, notes and knowledge without a customer; you delete them by hand. <code>/new</code> empties the shared inbound folder in the workspace, including files of a parallel conversation; copies in a case remain.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-12-languages" aria-labelledby="12-languages">
+<h2 id="12-languages">12. Languages</h2>
+<ul class="points">
+<li>You can ask in any language the model understands and request the answer in that language. The four headings of the answer stay English, because the gate checks them.
+</li>
+<li>The router knows words in German and English.
+</li>
+<li>The plugin's texts and the gate's notices exist in English only, as do the titles of the receipts unless they repeat your own text.
+</li>
+<li>The most important chat commands have a German name (<a href="#sec-6-router-checks-answer-and-commands">section 6</a>).
+</li>
+<li>The knowledge store finds entries by German and English terms if the entry holds both.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+    <p class="sheet-foot doc-mark">SAP and ABAP are trademarks or registered trademarks of SAP SE. Other product names are trademarks of their respective owners. Checked Twice is an independent project.</p>
+  </article>
+
+  <aside class="read-aside">
+    <div class="doc-rail">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Contents</h2>
+      <ol id="tocList">
+          <li><a href="#sec-1-purpose-audience-and-what-checked-twice-is-not">Purpose, audience and what Checked Twice is not</a></li>
+          <li><a href="#sec-2-typical-tasks-step-by-step">Typical tasks, step by step</a></li>
+          <li><a href="#sec-3-roles">Roles</a></li>
+          <li><a href="#sec-4-access">Access</a></li>
+          <li><a href="#sec-5-concepts-and-vocabulary">Concepts and vocabulary</a></li>
+          <li><a href="#sec-6-router-checks-answer-and-commands">Router, checks, answer and commands</a></li>
+          <li><a href="#sec-7-the-ten-engines">The ten engines</a></li>
+          <li><a href="#sec-8-the-demo-data">The demo data</a></li>
+          <li><a href="#sec-9-inputs-and-limits">Inputs and limits</a></li>
+          <li><a href="#sec-10-known-limits">Known limits</a></li>
+          <li><a href="#sec-11-what-is-stored">What is stored</a></li>
+          <li><a href="#sec-12-languages">Languages</a></li>
+      </ol>
+    </nav>
+    <section class="doc-more" aria-labelledby="more-title">
+      <h2 class="toc-title" id="more-title">Checked Twice</h2>
+<ul class="plates">
+<li><a href="/checked-twice/"><span>Setup guide</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/checked-twice/technical-specification/"><span>Technical specification</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/"><span>Drift Gate for ABAP</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </section>
+    </div>
+  </aside>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

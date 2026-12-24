@@ -198,13 +198,13 @@ components:
 
 The site is a 5S shadow board for one consultant's workstation. A light-grey powder-coated perforated board carries everything: the person with name, role and availability, and the Rulekit for SAP with each of its applications hung on a painted near-black silhouette under its own black label plate. A visitor sees in one look who this is, what he does, which tools he brings and what to take next. On the start page each tool hangs as a use plate (the question it answers, then input → result); taking a tool off the wall is the signature interaction: on hover or focus the item lifts off its silhouette, and on the toolkit page the chosen tool leaves a bare painted place behind while the stage beside the wall shows what it does.
 
-The world is a workshop, not an office. Material honesty rules every surface: the board is perforated, labels are engraved black plates in condensed caps, signal-yellow floor tape marks off the toolkit and Drift Gate zones on the start page and the bench on the toolkit page, availability hangs as a green tag with a punched hole, reading text sits on smooth board panels or on paper sheets clipped to the wall. It rejects the CV page (portrait hero, stat band, card rows), the SaaS toolkit landing, the corporate SAP look, agency marketing, developer costume (terminal, monospace, syntax colours) and the dark dashboard of the previous Leitstand system.
+The world is a workshop, not an office. Material honesty rules every surface: the board is perforated, labels are engraved black plates in condensed caps, signal-yellow floor tape marks off the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page, availability hangs as a green tag with a punched hole, reading text sits on smooth board panels or on paper sheets clipped to the wall. It rejects the CV page (portrait hero, stat band, card rows), the SaaS toolkit landing, the corporate SAP look, agency marketing, developer costume (terminal, monospace, syntax colours) and the dark dashboard of the previous Leitstand system.
 
 Scope: the static pages only (start, profile with Profil-Abgleich, toolkit, case study, legal; DE and EN from shared templates in `templates/` and the legal templates). The pages for the Jira app "Drift Gate for ABAP" under `/drift-gate/` (setup guide in EN and DE, sample archives, privacy statement and terms of use in EN and DE) belong to the static pages; their templates are generated from the app's documents and they are reachable by address only, without a navigation entry. The SAPUI5 app under `/app/` keeps `sap_horizon` and is outside this system. All styling lives in `assets/site.css`; theme switching in `assets/theme-init.js` and `assets/landing.js`.
 
 **Key Characteristics:**
 - Light-grey perforated board (day shift) by default, anthracite board (night shift) on system dark or toggle, same roles in both.
-- One job per colour: board grey is ground, black plates label and carry secondary actions, yellow tape marks only the toolkit and Drift Gate zones on the start page and the bench on the toolkit page, green means only "available" and "book".
+- One job per colour: board grey is ground, black plates label and carry secondary actions, yellow tape marks only the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page, green means only "available" and "book".
 - One label voice: Barlow Condensed caps on every plate, nav entry, status and section title; Barlow for reading.
 - Items sit on painted silhouettes and lift off them; nothing else moves on its own.
 - Square corners with only slight softening (2 to 4 px); rivets only on the station sign.
@@ -219,7 +219,7 @@ A workshop palette: a matte grey board, near-black engraved plates, and exactly 
 
 ### Secondary
 - **Signal Green** (#17804d, hover #116a3f, ink #ffffff): only for availability and booking. The hang tag, the "Verfügbarkeit prüfen" button, the sign CTA, the action bar's lamp and button, hit lamps and the 9 % tint behind matched rows in the Profil-Abgleich.
-- **Signal Yellow Tape** (#f2b705, night #e2a904): only as the 12 px (8 px on phones) border around the toolkit and Drift Gate zones on the start page and the bench on the toolkit page.
+- **Signal Yellow Tape** (#f2b705, night #e2a904): only as the 12 px (8 px on phones) border around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page.
 
 ### Neutral
 - **Ink** (#151615): headings and body text on board and sheet; also the focus ring and the outline of `btn-line`.
@@ -235,7 +235,7 @@ A workshop palette: a matte grey board, near-black engraved plates, and exactly 
 Night shift swaps values, never roles: board #2c3033 with holes #1a1d1f, plate #111213, plate ink #ecece6 / #a8aba4, ink #ecece6 / #cfd2cb / #a9ada6, sheet #383d40 with edge #4c5255, field #26292c, rivet #45494c, go-hover #1b9159. Signal green stays #17804d.
 
 ### Named Rules
-**The One Job per Colour Rule.** Every colour has exactly one job. Green appears only where something is available or bookable; yellow tape marks only the toolkit and Drift Gate zones on the start page and the bench on the toolkit page; black is label and secondary action; grey is ground. A green link that is not a booking or any use of yellow beyond this tape breaks the system.
+**The One Job per Colour Rule.** Every colour has exactly one job. Green appears only where something is available or bookable; yellow tape marks only the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page; black is label and secondary action; grey is ground. A green link that is not a booking or any use of yellow beyond this tape breaks the system.
 
 **The Same Roles at Night Rule.** The night shift is the same wall in anthracite. Add a token to both `:root` and `[data-theme="dark"]` or to neither; never give the night shift a component or colour role the day shift lacks.
 
@@ -296,7 +296,7 @@ The wall is flat. Depth comes from the object metaphor (painted silhouettes behi
 
 ## Shapes
 
-Square, workshop-cut forms with barely softened corners: 2 px (`.125rem`) on screenshots and inputs, 3 px (`.1875rem`) on plates and buttons, 4 px (`.25rem`) on silhouettes and the nameplate. Round shapes are reserved for physical parts: rivets, lamps and the tag hole. The hang tag is the one cut shape, with a pointed left end (`clip-path` polygon) and a punched hole. Borders are structural: 12 px tape around the toolkit and Drift Gate zones on the start page and the bench on the toolkit page, a 3 px inset outline on `btn-line`, a 2 px underline under the nameplate title, 1 px rules elsewhere. Icons come from an inline SVG sprite stroked at 2 with square caps and miter joins.
+Square, workshop-cut forms with barely softened corners: 2 px (`.125rem`) on screenshots and inputs, 3 px (`.1875rem`) on plates and buttons, 4 px (`.25rem`) on silhouettes and the nameplate. Round shapes are reserved for physical parts: rivets, lamps and the tag hole. The hang tag is the one cut shape, with a pointed left end (`clip-path` polygon) and a punched hole. Borders are structural: 12 px tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page, a 3 px inset outline on `btn-line`, a 2 px underline under the nameplate title, 1 px rules elsewhere. Icons come from an inline SVG sprite stroked at 2 with square caps and miter joins.
 
 ### Named Rules
 **The Rivets Stay on the Sign Rule.** Rivets appear on the station sign and nowhere else. Plates, tags and panels carry no fixings.
@@ -317,7 +317,7 @@ The sticky header: a black plate (min-height 3.75rem) with one rivet at each end
 Every item hangs on a painted silhouette: a plate-black shape extending .375rem around it. Tool slots carry their black name plate on top (condensed caps, centred, balanced), the silhouette continues below it around the item; the plate sits above the item, so a lifted item slides under it. On the start page the item is a **use plate** on sheet colour: the question the tool answers (Barlow 600; 1.375rem bold in the large first slot, .9375rem elsewhere, 1rem on phones), then the flow in condensed caps (.75rem): the **input** as a hollow field (1.5 px ink outline on sheet colour), an arrow, the **results** as solid plate-black chips, one per result. Shape carries the meaning, no "Input/Output" labels (screen readers get hidden "Eingabe:" / "Ergebnis:"). The plate is a size container: below 17rem the arrow points down beside the input and the result chips wrap underneath, from 17rem input, arrow (right) and results sit in one row. In the large first slot the results branch off a 2 px ink line, each tick ending in an arrowhead at its chip. Texts come from `toolkit.<id>.question|input|output` in the i18n bundles. The toolkit page wall uses the same use plates (shared partial `templates/partials/tool-use.html`); its first slot spans two columns (and two rows at tablet width) and the demo screenshots appear only on the stage. Hover or focus lifts the item up-left with the lift shadow. On the toolkit page a selected tool (`aria-selected="true"`) leaves its place entirely: the item disappears and a dashed seam outline, labelled "Ausgewählt" / "Selected" in condensed caps, marks the empty silhouette below its plate. The portrait uses the same slot.
 
 ### Toolkit Zone (signature)
-A field bordered by 12 px of yellow tape (the same frame as the Drift Gate zone on the start page and the bench on the toolkit page), with a black zone plate overlapping the top edge ("Rulekit for SAP" plus the application count in muted smaller caps). Holds the wall, a foot row with actions and right-aligned zone meta in condensed caps.
+A field bordered by 12 px of yellow tape (the same frame as the Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page), with a black zone plate overlapping the top edge ("Rulekit for SAP" plus the application count in muted smaller caps). Holds the wall, a foot row with actions and right-aligned zone meta in condensed caps.
 
 ### The Wall
 Start page: MII → DM large, four beside it, five below. Toolkit page: two columns, first and tenth tool spanning both. On phones, one column. The spans are made for ten tools, so that no place on the wall stays empty at any width; a tool more or less means rehanging both walls in `assets/site.css`.
@@ -366,7 +366,7 @@ Every focusable element shows a 3 px solid focus ring offset 4 px: ink on board 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep green (#17804d) for availability and booking only, and yellow tape (#f2b705) only for the toolkit and Drift Gate zones on the start page and the bench on the toolkit page.
+- **Do** keep green (#17804d) for availability and booking only, and yellow tape (#f2b705) only for the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page.
 - **Do** name every item, nav entry, status and section in Barlow Condensed caps on a plate or as a title; keep reading text in Barlow.
 - **Do** hang every use plate, screenshot or portrait on a painted plate-black silhouette that extends .375rem beyond it, with a name plate where it is a tool.
 - **Do** put body copy on a smooth board panel or a sheet, never directly on the perforation.
@@ -377,7 +377,7 @@ Every focusable element shows a 3 px solid focus ring offset 4 px: ink on board 
 - **Do** give every table cell on a guide page its `data-label`, so the table can become stacked records on phones.
 
 ### Don't:
-- **Don't** use green for links, icons, decoration or success states unrelated to availability or booking, and don't use yellow outside the tape around the toolkit and Drift Gate zones on the start page and the bench on the toolkit page.
+- **Don't** use green for links, icons, decoration or success states unrelated to availability or booking, and don't use yellow outside the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page.
 - **Don't** add rivets to anything but the station sign.
 - **Don't** add static drop shadows, gradients, glass or glows; the lift shadow belongs to lifted items only.
 - **Don't** introduce monospace (the Courier New wordmark is the single exception), terminal styling, syntax colours, SAP Fiori styling or another typeface on the static pages.

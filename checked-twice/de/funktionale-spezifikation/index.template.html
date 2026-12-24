@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funktionale Spezifikation – Checked Twice</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="Was Checked Twice tut, ein OpenClaw-Plugin für SAP-Berater: Router, zwei Prüfungen, Belege, das Format der Antwort, Befehle, Grenzen und was gespeichert wird.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/checked-twice/functional-specification/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/checked-twice/de/funktionale-spezifikation/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/checked-twice/functional-specification/">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content" class="read doc doc-noplate doc-ref">
+  <header class="read-head">
+    <h1>Checked Twice: <span class="h1-line">Funktionale Spezifikation</span></h1>
+    <p class="lead">Diese Seite beschreibt, was Checked Twice tut: ein Plugin für OpenClaw, das aus einem KI-Agenten einen SAP-Berater macht, dessen Befunde Sie nachprüfen können. Sie beschreibt die Plugin-Version 0.1.0 (Commit <code>bc05b0a</code>) mit OpenClaw 2026.12.16, Stand 24. Dezember 2026.</p>
+    <div class="actions" data-bar-anchor>
+      <a class="btn btn-plate" href="/checked-twice/de/technische-spezifikation/">Technische Spezifikation<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-line" href="https://github.com/bansemir/checked-twice" target="_blank" rel="noopener noreferrer">Quelltext auf GitHub<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> (öffnet neues Fenster)</span></a>
+    </div>
+  </header>
+
+  <article class="sheet read-sheet doc-sheet">
+    <details class="doc-contents" id="doc-contents">
+      <summary><span>Inhalt</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+      <ol>
+          <li><a href="#sec-1-zweck-zielgruppe-und-was-checked-twice-nicht-ist">Zweck, Zielgruppe und was Checked Twice nicht ist</a></li>
+          <li><a href="#sec-2-typische-aufgaben-schritt-fuer-schritt">Typische Aufgaben, Schritt für Schritt</a></li>
+          <li><a href="#sec-3-rollen">Rollen</a></li>
+          <li><a href="#sec-4-zugriffe">Zugriffe</a></li>
+          <li><a href="#sec-5-konzepte-und-begriffe">Konzepte und Begriffe</a></li>
+          <li><a href="#sec-6-router-pruefungen-antwort-und-befehle">Router, Prüfungen, Antwort und Befehle</a></li>
+          <li><a href="#sec-7-die-zehn-engines">Die zehn Engines</a></li>
+          <li><a href="#sec-8-die-demodaten">Die Demodaten</a></li>
+          <li><a href="#sec-9-eingaben-und-grenzen">Eingaben und Grenzen</a></li>
+          <li><a href="#sec-10-bekannte-grenzen">Bekannte Grenzen</a></li>
+          <li><a href="#sec-11-was-gespeichert-wird">Was gespeichert wird</a></li>
+          <li><a href="#sec-12-sprachen">Sprachen</a></li>
+      </ol>
+    </details>
+<section class="chapter" id="sec-1-zweck-zielgruppe-und-was-checked-twice-nicht-ist" aria-labelledby="1-zweck-zielgruppe-und-was-checked-twice-nicht-ist">
+<h2 id="1-zweck-zielgruppe-und-was-checked-twice-nicht-ist">1. Zweck, Zielgruppe und was Checked Twice nicht ist</h2>
+<p>Wo Unternehmen KI einsetzen, kommt immer wieder dieselbe Frage auf: Hat das jemand geprüft, oder hat die KI sich das ausgedacht? Meist muss dann ein Mensch mit dem passenden Fachwissen alles von Hand nachprüfen. Checked Twice spannt dafür ein Sicherheitsnetz und prüft zweimal. Zuerst untersuchen regelbasierte Prüfprogramme die Anfrage und die Dateien des Kunden; diese Programme heißen hier Engines. Danach liest ein eigener Modellaufruf, der das Gespräch nicht kennt, die Nachweise und den Quelltext noch einmal und sagt zu jedem Befund: bestätigt, zweifelhaft oder unklar. Jeder Befund in der Antwort trägt einen Beleg, der auf ein gespeichertes Ergebnis zeigt. Ohne Beleg gibt es keinen Befund. Das setzt Code im Antwortweg von OpenClaw durch, nicht eine Anweisung an das Modell.</p>
+<p>Das zweite Modell darf eine Regel anzweifeln, aber keinen Befund ändern oder löschen. Ein Zweifel erscheint auch dann in der Antwort, wenn das erste Modell den Befund weglässt, und eine Person entscheidet. Welche Befunde die Antwort sonst nennt, wählt das erste Modell (<a href="#sec-10-bekannte-grenzen">Abschnitt 10</a>).</p>
+<p><strong>Zielgruppe.</strong> SAP-Berater, Entwicklungsleiter und SAP-Teams, die einen KI-Assistenten für Kundenfragen einsetzen und jeden Satz seiner Antwort vertreten müssen.</p>
+<p><strong>Was Checked Twice nicht ist:</strong></p>
+<ul class="points">
+<li>Kein Korrektheitsbeweis. Ein Beleg zeigt, dass eine Engine etwas gemeldet hat. Ob der Satz darum herum den Befund richtig wiedergibt, prüft weiterhin eine Person.
+</li>
+<li>Kein Freigabewerkzeug. Es sperrt keinen Transport und gibt keinen frei. Für diese Aufgabe gibt es <a href="/drift-gate/de/">Drift Gate für ABAP</a>, eine eigene Jira-App desselben Herausgebers.
+</li>
+<li>Kein Zugang zu einem SAP-System. Checked Twice liest die Texte und Dateien, die Sie ihm geben, und in einem Lernfenster öffentliche SAP-Seiten.
+</li>
+<li>Kein eigenständiges Sprachmodell. Den Modellanbieter wählen Sie in OpenClaw.
+</li>
+<li>Kein Produkt der SAP SE und von ihr unabhängig.
+</li>
+</ul>
+<p><strong>Bevor Sie sich darauf verlassen.</strong> Verwenden Sie nur erfundene Daten. Für echte Kundendaten ist diese Version nicht freigegeben: Der Modellanbieter sieht alles, was das Modell sieht (<a href="#sec-11-was-gespeichert-wird">Abschnitt 11</a>).</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-2-typische-aufgaben-schritt-fuer-schritt" aria-labelledby="2-typische-aufgaben-schritt-fuer-schritt">
+<h2 id="2-typische-aufgaben-schritt-fuer-schritt">2. Typische Aufgaben, Schritt für Schritt</h2>
+<p>Das Diagramm zeigt den Weg einer Anfrage bis zur Antwort.</p>
+<figure class="doc-figure">
+<div class="doc-figure-scroll">
+<svg class="fig-wide" viewBox="0 0 902 736" role="img" aria-labelledby="functional-wide-title" aria-describedby="functional-wide-desc">
+<title id="functional-wide-title">Von der Anfrage zur Antwort mit Belegen</title>
+<desc id="functional-wide-desc">Anfrage und Dateien eines Kunden gehen an den Router. Passen Engines, führt Prüfung 1 sie aus, und jeder Befund erhält einen Beleg. Passt nichts, wählt das Modell selbst eine Engine, oder der Router prüft seinen Antwortentwurf. In Prüfung 2 liest ein unabhängiges Modell Nachweis und Quelltext. Danach lässt das Gate nur Befunde mit Beleg durch, verlangt vom Modell Überarbeitungen und nennt Zweifel. Die Antwort hat vier Abschnitte, und eine Person entscheidet. Lief eine Engine, die der Router nicht vorgeschlagen hatte, schlägt das Modell Wörter dafür vor; der Router kennt sie erst, wenn Sie sie annehmen.</desc>
+<defs><marker id="functional-wide-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<g class="fig-line" marker-end="url(#functional-wide-arrow)">
+<path d="M445 64V96"/>
+<path d="M445 170V210"/>
+<path d="M595 133H771V210"/>
+<path d="M648 256H600"/>
+<path d="M771 302V487H600"/>
+<path d="M445 284V330"/>
+<path d="M290 247H232"/>
+<path d="M121 201V170"/>
+<path d="M232 133H295"/>
+<path d="M445 404V450"/>
+<path d="M290 470H200"/>
+<path d="M200 504H290"/>
+<path d="M445 524V570"/>
+<path d="M445 626V672"/>
+</g>
+<g class="fig-out"><rect x="335" y="8" width="220" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="445" y="32">Anfrage und Dateien</text><text x="445" y="50">eines Kunden</text></g>
+<g class="fig-plate"><rect x="295" y="96" width="300" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="445" y="120">Router</text><text x="445" y="138">Welche Engines passen zu den</text><text x="445" y="156">Wörtern und Dateien?</text></g>
+<g class="fig-out"><rect x="648" y="210" width="246" height="92" rx="3"/></g>
+<g class="fig-out-text"><text x="771" y="234">Kein Treffer</text><text x="771" y="252">Das Modell wählt selbst</text><text x="771" y="270">eine Engine, oder der Router</text><text x="771" y="288">prüft seinen Antwortentwurf.</text></g>
+<g class="fig-plate"><rect x="290" y="210" width="310" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="445" y="234">Prüfung 1: Regeln</text><text x="445" y="252">Die Engines laufen. Jeder</text><text x="445" y="270">Befund erhält einen Beleg.</text></g>
+<g class="fig-out"><rect x="10" y="201" width="222" height="92" rx="3"/></g>
+<g class="fig-out-text"><text x="121" y="234">Lernvorschlag</text><text x="121" y="252">Welche Wörter hätten</text><text x="121" y="270">zur Engine geführt?</text></g>
+<g class="fig-out"><rect x="10" y="96" width="222" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="121" y="120">Sie nehmen an.</text><text x="121" y="138">Erst dann kennt der</text><text x="121" y="156">Router die Wörter.</text></g>
+<g class="fig-ext"><rect x="290" y="330" width="310" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="445" y="354">Prüfung 2: unabhängiges Modell</text><text x="445" y="372">liest Nachweis und Quelltext:</text><text x="445" y="390">bestätigt, zweifelhaft, unklar.</text></g>
+<g class="fig-plate"><rect x="290" y="450" width="310" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="445" y="474">Gate</text><text x="445" y="492">Kein Beleg, kein Befund.</text><text x="445" y="510">Zweifel werden genannt.</text></g>
+<g class="fig-out"><rect x="10" y="450" width="190" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="105" y="474">Das Modell</text><text x="105" y="492">überarbeitet</text><text x="105" y="510">den Entwurf.</text></g>
+<g class="fig-out"><rect x="290" y="570" width="310" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="445" y="603">Antwort in vier Abschnitten</text></g>
+<g class="fig-out"><rect x="290" y="672" width="310" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="445" y="705">Eine Person entscheidet.</text></g>
+</svg>
+<svg class="fig-narrow" viewBox="0 0 366 1050" role="img" aria-labelledby="functional-narrow-title" aria-describedby="functional-narrow-desc">
+<title id="functional-narrow-title">Von der Anfrage zur Antwort mit Belegen</title>
+<desc id="functional-narrow-desc">Anfrage und Dateien eines Kunden gehen an den Router. Passen Engines, führt Prüfung 1 sie aus, und jeder Befund erhält einen Beleg. Passt nichts, wählt das Modell selbst eine Engine, oder der Router prüft seinen Antwortentwurf. In Prüfung 2 liest ein unabhängiges Modell Nachweis und Quelltext. Danach lässt das Gate nur Befunde mit Beleg durch, verlangt vom Modell Überarbeitungen und nennt Zweifel. Die Antwort hat vier Abschnitte, und eine Person entscheidet. Lief eine Engine, die der Router nicht vorgeschlagen hatte, schlägt das Modell Wörter dafür vor; der Router kennt sie erst, wenn Sie sie annehmen.</desc>
+<defs><marker id="functional-narrow-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<g class="fig-line" marker-end="url(#functional-narrow-arrow)">
+<path d="M183 60V88"/>
+<path d="M70 162V330"/>
+<path d="M228 162V196"/>
+<path d="M200 288V330"/>
+<path d="M340 242H352V599H296"/>
+<path d="M165 404V446"/>
+<path d="M40 367H8V899H30"/>
+<path d="M130 936V966"/>
+<path d="M230 1003H362V125H318"/>
+<path d="M165 520V562"/>
+<path d="M62 636V678"/>
+<path d="M104 678V636"/>
+<path d="M255 636V678"/>
+<path d="M255 734V772"/>
+</g>
+<g class="fig-out"><rect x="83" y="4" width="200" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="183" y="28">Anfrage und Dateien</text><text x="183" y="46">eines Kunden</text></g>
+<g class="fig-plate"><rect x="48" y="88" width="270" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="183" y="112">Router</text><text x="183" y="130">Welche Engines passen zu den</text><text x="183" y="148">Wörtern und Dateien?</text></g>
+<g class="fig-out"><rect x="104" y="196" width="236" height="92" rx="3"/></g>
+<g class="fig-out-text"><text x="222" y="220">Kein Treffer</text><text x="222" y="238">Das Modell wählt selbst</text><text x="222" y="256">eine Engine, oder der Router</text><text x="222" y="274">prüft seinen Antwortentwurf.</text></g>
+<g class="fig-plate"><rect x="40" y="330" width="256" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="168" y="354">Prüfung 1: Regeln</text><text x="168" y="372">Die Engines laufen. Jeder</text><text x="168" y="390">Befund erhält einen Beleg.</text></g>
+<g class="fig-out"><rect x="30" y="862" width="200" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="130" y="886">Lernvorschlag</text><text x="130" y="904">Welche Wörter hätten</text><text x="130" y="922">zur Engine geführt?</text></g>
+<g class="fig-out"><rect x="30" y="966" width="200" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="130" y="990">Sie nehmen an.</text><text x="130" y="1008">Erst dann kennt der</text><text x="130" y="1026">Router die Wörter.</text></g>
+<g class="fig-ext"><rect x="40" y="446" width="256" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="168" y="470">Prüfung 2: unabhängiges Modell</text><text x="168" y="488">liest Nachweis und Quelltext:</text><text x="168" y="506">bestätigt, zweifelhaft, unklar.</text></g>
+<g class="fig-plate"><rect x="40" y="562" width="256" height="74" rx="3"/></g>
+<g class="fig-plate-text"><text x="168" y="586">Gate</text><text x="168" y="604">Kein Beleg, kein Befund.</text><text x="168" y="622">Zweifel werden genannt.</text></g>
+<g class="fig-out"><rect x="20" y="678" width="124" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="82" y="702">Das Modell</text><text x="82" y="720">überarbeitet</text><text x="82" y="738">den Entwurf.</text></g>
+<g class="fig-out"><rect x="170" y="678" width="170" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="255" y="702">Antwort in vier</text><text x="255" y="720">Abschnitten</text></g>
+<g class="fig-out"><rect x="170" y="772" width="170" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="255" y="796">Eine Person</text><text x="255" y="814">entscheidet.</text></g>
+</svg>
+</div>
+<figcaption>Dunkel: feste Regeln und Code. Hell: das Modell und Personen. Gestrichelt: der unabhängige Modellaufruf.</figcaption>
+</figure>
+<p><strong>Eine Änderung prüfen lassen.</strong> Sie beschreiben die Lage, zum Beispiel: Ein KI-Werkzeug hat ein Wartungspaket geändert, darf das in den Transport? Dazu geben Sie das Ticket und die Exporte vor und nach der Änderung. Der Router schlägt passende Engines vor, das Modell ruft sie auf, das zweite Modell liest die Befunde gegen, und Sie erhalten eine Antwort mit Belegen und offenen Punkten.</p>
+<p><strong>Einen Beleg nachschlagen.</strong> Hinter einem Befund steht eine Kennung wie <code>[r:drift-1.11]</code>. Fragen Sie im selben Gespräch nach den Belegen des Falls, oder öffnen Sie auf dem Rechner, auf dem OpenClaw läuft, die Fallakte: Dort stehen die Zeile des Belegs und das vollständige Ergebnis der Engine (<a href="#sec-11-was-gespeichert-wird">Abschnitt 11</a>).</p>
+<p><strong>Mit einem Zweifel umgehen.</strong> Zweifelt das zweite Modell einen Befund an, steht der Zweifel mit Begründung unter <span class="ui">„Not checked“</span>, auch wenn die Antwort den Befund selbst nicht nennt. Diese Zeile schreibt das Gate, unabhängig davon, was das Modell zu dem Zweifel sagt. Sie lesen beides und entscheiden. Eine erneute Prüfung desselben Belegs lässt einen einmal geäußerten Zweifel nicht verschwinden.</p>
+<p><strong>Aus einem verfehlten Treffer lernen.</strong> Hat der Router eine Engine nicht vorgeschlagen, die dann doch gebraucht wurde, schlägt das Modell ein bis drei Wörter oder Wendungen aus Ihrer Anfrage vor. Sie sehen den Vorschlag mit <code>/knowledge show</code>, gefolgt von seiner Kennung, an und nehmen ihn mit <code>/knowledge accept</code> und der Kennung an. Danach führt dieselbe Anfrage direkt zur Engine.</p>
+<p><strong>Für verschiedene Kunden arbeiten.</strong> In einem frischen Gespräch wählen Sie mit <code>/customer</code> und der Kennung einen Kunden. Fälle, Notizen und Kundenwissen dieses Gesprächs gehören dann zu ihm. Für einen anderen Kunden beginnen Sie mit <code>/new</code> ein neues Gespräch; in Telegram gehört ein Schritt auf dem Rechner dazu (<a href="#sec-10-bekannte-grenzen">Abschnitt 10</a>).</p>
+<p><strong>Wissen aufbauen.</strong> Nach einem Fall öffnet <code>/retro</code> ein Lernfenster für eine Antwort, in der das Modell Einträge für den Wissensspeicher vorschlägt. Mit <code>/study</code> und einem Thema recherchiert es auf öffentlichen SAP-Seiten einer festen Liste. Neue Einträge bestätigen Sie, solange Sie das automatische Speichern nicht einschalten.</p>
+<p><strong>Einen Fehler festhalten.</strong> <code>/note</code> speichert ohne Modellaufruf eine Notiz, zum Beispiel zu einem falschen Befund. Mit <code>/review</code> lassen Sie offene Notizen auswerten.</p>
+<p><strong>Hinweise für die Regelpflege sammeln.</strong> Ein Befehl auf dem Rechner listet auf, was der Router verfehlt hat, welche Punkte das zweite Modell genannt hat, die in keinem vorgelegten Befund stehen, und welche Regeln es anzweifelt. Die Liste ändert keine Regel (<a href="#sec-6-router-pruefungen-antwort-und-befehle">Abschnitt 6</a>).</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-3-rollen" aria-labelledby="3-rollen">
+<h2 id="3-rollen">3. Rollen</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Wer</th><th scope="col" role="columnheader">Darf oder tut</th><th scope="col" role="columnheader">Voraussetzung</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Betreiber</span></td><td role="cell" data-label="Darf oder tut"><span>OpenClaw, das Plugin und die Sandbox einrichten; Modellanbieter, Kundenliste und Einstellungen festlegen; Wissen und gelernte Wörter annehmen; Kunden löschen</span></td><td role="cell" data-label="Voraussetzung"><span>Zugang zum Rechner und zum Gateway-Token</span></td></tr>
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Fragende Person</span></td><td role="cell" data-label="Darf oder tut"><span>Anfragen und Dateien senden, Belege ansehen, Kunden wählen, Notizen schreiben</span></td><td role="cell" data-label="Voraussetzung"><span>In dieser Version dieselbe Person wie der Betreiber</span></td></tr>
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Das erste Modell</span></td><td role="cell" data-label="Darf oder tut"><span>Engines auswählen und aufrufen, Ergebnisse erklären, Vorschläge einreichen</span></td><td role="cell" data-label="Voraussetzung"><span>Nur die freigegebenen Werkzeuge; es kann keinen Vorschlag annehmen und keinen Kunden wählen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Das zweite Modell</span></td><td role="cell" data-label="Darf oder tut"><span>Befunde beurteilen und höchstens fünf weitere Punkte nennen</span></td><td role="cell" data-label="Voraussetzung"><span>Eigener, leerer Kontext; es sieht weder das Gespräch noch den Antwortentwurf und hat keine Werkzeuge</span></td></tr>
+<tr role="row"><td role="cell" data-label="Wer" class="head"><span>Eigentümer der Regeln</span></td><td role="cell" data-label="Darf oder tut"><span>Regeln der Engines ändern</span></td><td role="cell" data-label="Voraussetzung"><span>Außerhalb von Checked Twice; das Plugin ändert nie eine Regel</span></td></tr>
+</tbody></table></div>
+<p>Den Zugang beschränken Sie auf eine Person: das Gateway-Token und, falls Sie Telegram verwenden, die Liste der erlaubten Absender. Das Plugin unterscheidet in dieser Version nicht sicher zwischen dem Betreiber und anderen zugelassenen Absendern (<a href="#sec-10-bekannte-grenzen">Abschnitt 10</a>).</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-4-zugriffe" aria-labelledby="4-zugriffe">
+<h2 id="4-zugriffe">4. Zugriffe</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Bereich</th><th scope="col" role="columnheader" class="wrap">Was zugänglich ist</th><th scope="col" role="columnheader">Grenze</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Bereich" class="head"><span>Engines</span></td><td role="cell" data-label="Was zugänglich ist"><span>Elf Werkzeuge für zehn Engines, je mit festem Aufrufweg</span></td><td role="cell" data-label="Grenze"><span>Im Normalfall nur auf demselben Rechner; wahlweise ein einziger zentraler Host über HTTPS</span></td></tr>
+<tr role="row"><td role="cell" data-label="Bereich" class="head"><span>Dateien des Falls</span></td><td role="cell" data-label="Was zugänglich ist"><span>Die Eingabedateien des aktuellen Falls</span></td><td role="cell" data-label="Grenze"><span>Nur Pfade innerhalb seines Eingabeordners; keine Verknüpfungen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Bereich" class="head"><span>Shell und Dateiwerkzeuge</span></td><td role="cell" data-label="Was zugänglich ist"><span>Der gespiegelte Arbeitsordner und <code>/tmp</code></span></td><td role="cell" data-label="Grenze"><span>Laufen in einer OpenShell-Sandbox; jede Netzwerkverbindung ist verboten</span></td></tr>
+<tr role="row"><td role="cell" data-label="Bereich" class="head"><span>Modellanbieter</span></td><td role="cell" data-label="Was zugänglich ist"><span>Das Gespräch, der Text angehängter Dateien, soweit OpenClaw ihn ausliest, und die Ausgaben der Werkzeuge und der Shell; für Prüfung 2 die Nachweise mit Quelltextauszügen</span></td><td role="cell" data-label="Grenze"><span>Der Anbieter, den Sie in OpenClaw einrichten</span></td></tr>
+<tr role="row"><td role="cell" data-label="Bereich" class="head"><span>Öffentliche SAP-Seiten</span></td><td role="cell" data-label="Was zugänglich ist"><span>Fünf SAP-Adressen, vier davon nur mit bestimmten Pfaden</span></td><td role="cell" data-label="Grenze"><span>Nur in einem Lernfenster, das Sie öffnen, und nur wenn <code>sourceFetch</code> eingeschaltet ist</span></td></tr>
+<tr role="row"><td role="cell" data-label="Bereich" class="head"><span>SAP-Systeme</span></td><td role="cell" data-label="Was zugänglich ist"><span>Kein Zugriff</span></td><td role="cell" data-label="Grenze"><span>–</span></td></tr>
+</tbody></table></div>
+<ul class="points">
+<li>Die Regeln der Engines laufen ohne Sprachmodell.
+</li>
+<li>In beiden Konfigurationsvorlagen, <span class="name"><code class="long path">config/<wbr>openclaw.<wbr>json5</code></span> für die Demo und <code>config/daily.json5</code> für den täglichen Betrieb, liegt die Fallakte außerhalb der Sandbox. Die Shell des Agenten kann dann keinen Beleg ändern.
+</li>
+<li>Im Demobetrieb liegen die Eingabedateien im gespiegelten Arbeitsordner, und die Shell kann sie ändern. Im täglichen Betrieb liegen auch sie außerhalb.
+</li>
+<li>Programme im Code Mode von OpenClaw laufen nicht in der Sandbox, sondern im Gateway-Prozess, in der Laufzeit QuickJS.
+</li>
+<li>Die Vorlagen der Konfiguration schalten erhöhte Rechte für Werkzeuge und die Telemetrie von OpenClaw aus.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-5-konzepte-und-begriffe" aria-labelledby="5-konzepte-und-begriffe">
+<h2 id="5-konzepte-und-begriffe">5. Konzepte und Begriffe</h2>
+<h3 id="5-1-begriffe">5.1 Begriffe</h3>
+<ul class="points">
+<li><strong>Engine.</strong> Ein regelbasiertes Prüfprogramm für ein Thema, zum Beispiel die Durchsicht einer Quelltextdatei. Gleiche Eingabe, gleiche Regeln, gleiches Ergebnis.
+</li>
+<li><strong>Werkzeug.</strong> Eine Funktion, die das Modell aufrufen kann. Checked Twice hat 21: elf für die Engines und zehn für Fall, Belege, Notizen, Wissen und Prüfung 2.
+</li>
+<li><strong>Fall.</strong> Alles zu einem Anliegen eines Kunden: Eingabedateien, Aufrufe, Belege. Belege eines anderen Falls zählen nicht.
+</li>
+<li><strong>Tagesfall.</strong> Ein Fall, den das Plugin selbst öffnet, wenn ein Treffer, eine Datei oder eine Wissensabfrage kommt und noch kein Fall offen ist. Er heißt <span class="ui">„Day“</span> mit dem Datum und, bei gewähltem Kunden, dessen Namen.
+</li>
+<li><strong>Fallakte.</strong> Die gespeicherten Belege und Ergebnisse eines Falls.
+</li>
+<li><strong>Beleg.</strong> Ein Eintrag der Fallakte mit einer Kennung, zum Beispiel <code>drift-1.11</code>: elfter Eintrag des ersten Aufrufs der Engine <code>drift</code>. In der Antwort steht er als <code>[r:drift-1.11]</code>.
+</li>
+<li><strong>Befund.</strong> Was eine Engine als Ergebnis meldet, mit Stufe, Titel und, wenn vorhanden, Datei und Zeile.
+</li>
+<li><strong>Frage und Artefakt.</strong> Offene Fragen einer Engine und erzeugte Dateien oder Entwürfe. Beide sind keine Befunde.
+</li>
+<li><strong>Router.</strong> Vergleicht die Anfrage und die Dateinamen des Falls mit Wörtern, Mustern und Dateiendungen der Engines. Ein Treffer heißt Kandidat.
+</li>
+<li><strong>Meinung.</strong> Das Urteil des zweiten Modells zu einem Befund: <span class="ui">„confirmed“</span> (bestätigt), <span class="ui">„doubtful“</span> (zweifelhaft) oder <span class="ui">„unclear“</span> (unklar), mit einer kurzen Begründung.
+</li>
+<li><strong>Fehlender Punkt.</strong> Ein Problem, das das zweite Modell im Quelltext sieht und das kein vorgelegter Befund nennt. Er ist die Sicht des Modells, kein Befund.
+</li>
+<li><strong>Gate.</strong> Der Code, der jede Antwort vor der Zustellung gegen die Fallakte prüft.
+</li>
+<li><strong>Verfehlter Treffer.</strong> Eine Engine wurde aufgerufen, ohne dass eine Anfrage in diesem Fall sie vorgeschlagen hat.
+</li>
+<li><strong>Wissensspeicher.</strong> Einträge in zwei Ebenen: allgemeines SAP-Wissen und Wissen je Kunde. Ein Eintrag ist <span class="ui">„unverified“</span> (ungeprüft), <span class="ui">„sourced“</span> (mit Quelle) oder <span class="ui">„confirmed“</span> (von Ihnen bestätigt).
+</li>
+<li><strong>Lernfenster.</strong> Die eine Antwort nach <code>/retro</code> oder <code>/study</code>, höchstens 30 Minuten, in der das Modell Wissenseinträge vorschlagen darf.
+</li>
+</ul>
+<h3 id="5-2-welche-belege-was-stuetzen">5.2 Welche Belege was stützen</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Art</th><th scope="col" role="columnheader">Entsteht durch</th><th scope="col" role="columnheader" class="wrap">Darf einen Befund stützen</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Art" class="head"><span><code>call</code></span></td><td role="cell" data-label="Entsteht durch"><span>Einen Aufruf einer Engine</span></td><td role="cell" data-label="Darf einen Befund stützen"><span>Ja, außer beim Erzeugen eines App-Gerüsts</span></td></tr>
+<tr role="row"><td role="cell" data-label="Art" class="head"><span><code>finding</code></span></td><td role="cell" data-label="Entsteht durch"><span>Einen Befund einer Engine</span></td><td role="cell" data-label="Darf einen Befund stützen"><span>Ja</span></td></tr>
+<tr role="row"><td role="cell" data-label="Art" class="head"><span><code>question</code></span></td><td role="cell" data-label="Entsteht durch"><span>Eine offene Frage einer Engine</span></td><td role="cell" data-label="Darf einen Befund stützen"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Art" class="head"><span><code>artefact</code></span></td><td role="cell" data-label="Entsteht durch"><span>Eine erzeugte Datei, einen Plan oder eine Kontrolle</span></td><td role="cell" data-label="Darf einen Befund stützen"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Art" class="head"><span><code>routing</code>, <code>candidate</code></span></td><td role="cell" data-label="Entsteht durch"><span>Den Router</span></td><td role="cell" data-label="Darf einen Befund stützen"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Art" class="head"><span><code>check</code>, <code>opinion</code>, <code>missed</code></span></td><td role="cell" data-label="Entsteht durch"><span>Prüfung 2</span></td><td role="cell" data-label="Darf einen Befund stützen"><span>Nein</span></td></tr>
+<tr role="row"><td role="cell" data-label="Art" class="head"><span><code>lookup</code>, <code>knowledge</code></span></td><td role="cell" data-label="Entsteht durch"><span>Den Wissensspeicher</span></td><td role="cell" data-label="Darf einen Befund stützen"><span>Nein</span></td></tr>
+</tbody></table></div>
+<p>Belege, die keinen Befund stützen, dürfen in den anderen Abschnitten der Antwort stehen, zum Beispiel eine Frage unter <span class="ui">„Next steps“</span> oder ein Wissenseintrag unter <span class="ui">„Assessment“</span>.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-6-router-pruefungen-antwort-und-befehle" aria-labelledby="6-router-pruefungen-antwort-und-befehle">
+<h2 id="6-router-pruefungen-antwort-und-befehle">6. Router, Prüfungen, Antwort und Befehle</h2>
+<h3 id="6-1-der-router">6.1 Der Router</h3>
+<p>Der Router arbeitet nach festen Regeln und vor dem Modell. Er liest Ihre Nachricht und die Namen der Dateien im Fall, nicht deren Inhalt. Passt etwas, nennt er dem Modell die Engine, das Werkzeug und die Wörter, die gepasst haben. Zu jedem Kandidaten muss am Ende ein Aufruf in der Fallakte stehen oder eine Begründung unter <span class="ui">„Not checked“</span>.</p>
+<p><strong>Wenn nichts passt.</strong> Das Modell darf trotzdem selbst eine Engine aus dem Katalog wählen. Tut es das nicht, prüft der Router einmal den ersten Antwortentwurf. Er braucht dort mindestens drei verschiedene Signale einer Engine oder zwei, von denen eines aus mehreren Wörtern besteht. Höchstens zwei Engines schlägt er so vor. Das Modell muss sie dann aufrufen oder erklären, warum sie nicht passen. Ist in diesem Durchgang schon ein anderes Werkzeug gelaufen, kann es nicht mehr nacharbeiten; dann nennt die Antwort die Engine als nicht verwendet.</p>
+<h3 id="6-2-pruefung-1-die-regeln">6.2 Prüfung 1: die Regeln</h3>
+<p>Das Modell ruft die Engines auf und gibt dabei Pfade zu Dateien des Falls an. Das Plugin liest die Dateien, schickt sie an die Engine und legt Anfrage und Antwort in der Fallakte ab. Aus der Antwort entstehen die Belege. Das Modell erhält die Kennungen und Titel, höchstens 40 je Aufruf auf einmal, und kann die übrigen nachschlagen.</p>
+<h3 id="6-3-pruefung-2-das-unabhaengige-modell">6.3 Prüfung 2: das unabhängige Modell</h3>
+<p>Prüfung 2 läuft nur mit der Einstellung <code>doubleCheck</code>. Beide Vorlagen schalten sie ein. Ab Werk ist sie aus, und dann fehlt auch der Hinweis auf nicht zweifach geprüfte Befunde.</p>
+<p>Bevor es antwortet, ruft das Modell <code>second_check</code> mit den Befunden auf, die es nennen will, höchstens 40 je Aufruf. Das Plugin stellt für jeden Befund den Nachweis der Engine und den passenden Ausschnitt des Quelltexts zusammen, bei einem Vergleich vor und nach der Änderung. Ein neuer Modellaufruf ohne Gespräch und ohne Werkzeuge beurteilt sie.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Ergebnis</th><th scope="col" role="columnheader">Bedeutung</th><th scope="col" role="columnheader" class="wrap">Was die Antwort zeigt</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Ergebnis" class="head"><span><span class="ui">„confirmed“</span></span></td><td role="cell" data-label="Bedeutung"><span>Nachweis und Quelltext stützen den Befund</span></td><td role="cell" data-label="Was die Antwort zeigt"><span>Den Befund</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ergebnis" class="head"><span><span class="ui">„doubtful“</span></span></td><td role="cell" data-label="Bedeutung"><span>Sie widersprechen dem Befund oder zeigen, dass er hier keine Rolle spielt</span></td><td role="cell" data-label="Was die Antwort zeigt"><span>Den Zweifel mit seinem Beleg, auch wenn sie den Befund weglässt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ergebnis" class="head"><span><span class="ui">„unclear“</span></span></td><td role="cell" data-label="Bedeutung"><span>Sie reichen für ein Urteil nicht aus, oder das Modell hat keines abgegeben</span></td><td role="cell" data-label="Was die Antwort zeigt"><span>Den Befund und einen Hinweis des Gates; ohne Urteil gilt er als nicht zweifach geprüft</span></td></tr>
+<tr role="row"><td role="cell" data-label="Ergebnis" class="head"><span><span class="ui">„missed“</span></span></td><td role="cell" data-label="Bedeutung"><span>Ein ernstes Problem, das kein vorgelegter Befund nennt, höchstens fünf je Aufruf</span></td><td role="cell" data-label="Was die Antwort zeigt"><span>Unter <span class="ui">„Assessment“</span>, als Sicht des zweiten Modells. Das erste Modell soll diese Punkte nennen; lässt es einen weg, meldet das Gate das nicht. Vollständig stehen sie in der Fallakte. Als Beleg unter <span class="ui">„Findings“</span> lässt das Gate sie nicht zu</span></td></tr>
+</tbody></table></div>
+<p>Ohne die Einstellung <code>secondModel</code> verwendet Prüfung 2 das Standardmodell des Gateways in einem neuen Kontext. Stößt es an eine Mengengrenze, kann OpenClaw auf Ersatzmodelle ausweichen, die Sie eingerichtet haben; deren Anbieter erhält dann die Auszüge. Mit <code>secondModel</code> wählen Sie ein festes anderes Modell, auch eines anderen Anbieters; OpenClaw muss es zusätzlich erlauben. Schlägt die Prüfung fehl, geht die Antwort trotzdem hinaus, und die Befunde sind als nicht zweifach geprüft gekennzeichnet.</p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/answer-findings.png"><img src="/checked-twice/img/answer-findings.png" alt="Eine Antwort in der Control UI von OpenClaw: unter Findings fünf Aussagen mit Belegen wie r:drift-1.11, darunter der Abschnitt Assessment mit der Kennzeichnung, dass er nicht gegen Belege geprüft ist, und den weiteren Punkten des zweiten Modells." width="2000" height="1725" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/answer-findings.png"><img src="/checked-twice/img/dark/answer-findings.png" alt="Eine Antwort in der Control UI von OpenClaw: unter Findings fünf Aussagen mit Belegen wie r:drift-1.11, darunter der Abschnitt Assessment mit der Kennzeichnung, dass er nicht gegen Belege geprüft ist, und den weiteren Punkten des zweiten Modells." width="2000" height="1725" loading="lazy" decoding="async"></a></figure>
+<h3 id="6-4-das-format-der-antwort">6.4 Das Format der Antwort</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Abschnitt</th><th scope="col" role="columnheader">Inhalt</th><th scope="col" role="columnheader">Regel</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Abschnitt" class="head"><span><span class="ui">„Findings“</span></span></td><td role="cell" data-label="Inhalt"><span>Befunde der Engines</span></td><td role="cell" data-label="Regel"><span>Jede Aussage braucht einen Beleg der Art <code>finding</code> oder <code>call</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Abschnitt" class="head"><span><span class="ui">„Assessment“</span></span></td><td role="cell" data-label="Inhalt"><span>Einschätzung des Modells und allgemeines SAP-Wissen</span></td><td role="cell" data-label="Regel"><span>Freiwillig; steht immer unter der Zeile <span class="ui">„Model assessment, not checked against toolkit receipts.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Abschnitt" class="head"><span><span class="ui">„Not checked“</span></span></td><td role="cell" data-label="Inhalt"><span>Was offen ist, nicht aufgerufene Kandidaten, Zweifel</span></td><td role="cell" data-label="Regel"><span>Pflicht, sobald es Befunde gibt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Abschnitt" class="head"><span><span class="ui">„Next steps“</span></span></td><td role="cell" data-label="Inhalt"><span>Wer was als Nächstes prüft, Fragen an SAP</span></td><td role="cell" data-label="Regel"><span>Pflicht, sobald es Befunde gibt</span></td></tr>
+</tbody></table></div>
+<p>Eine Antwort ohne Befunde ist eine freie Antwort. Sie darf die letzten drei Abschnitte verwenden; reinen Text stellt das Gate unter <span class="ui">„Assessment“</span>. Dorthin kommt auch, was in einer Antwort nach <span class="ui">„Not checked“</span> oder <span class="ui">„Next steps“</span> unter einer eigenen Überschrift des Modells steht.</p>
+<h3 id="6-5-das-gate">6.5 Das Gate</h3>
+<p>Das Gate greift an zwei Stellen ein. Es kann einen Entwurf mit einer genauen Begründung an das Modell zurückgeben, zum Beispiel weil ein Beleg fehlt, ein Befund nicht zweifach geprüft ist oder ein Zweifel verschwiegen wird. OpenClaw wendet diese Rückgabe aber nicht mehr an, wenn im selben Durchgang schon ein Werkzeug gelaufen ist, das etwas geändert haben könnte. Bei Antworten mit Befunden ist das die Regel. Verlässlich ist deshalb die zweite Stelle: Vor der Zustellung bereinigt das Gate die Antwort selbst und nennt darin die Fälle dieser Tabelle.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Anlass</th><th scope="col" role="columnheader" class="wrap">Text in der Antwort</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Anlass" class="head"><span>Aussage ohne gültigen Beleg</span></td><td role="cell" data-label="Text in der Antwort"><span><span class="ui">„Removed {n} statement(s) without a receipt.“</span> Die Aussage selbst entfällt.</span></td></tr>
+<tr role="row"><td role="cell" data-label="Anlass" class="head"><span>Kandidat weder aufgerufen noch erklärt</span></td><td role="cell" data-label="Text in der Antwort"><span><span class="ui">„Not used: {tools} (router candidate) {receipt}“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Anlass" class="head"><span>Befund ohne Prüfung 2</span></td><td role="cell" data-label="Text in der Antwort"><span><span class="ui">„Not double-checked: {receipts}. These findings rest on the toolkit rules alone.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Anlass" class="head"><span>Aussage stützt sich auf einen ganzen Aufruf, von dem nur ein Teil geprüft ist</span></td><td role="cell" data-label="Text in der Antwort"><span><span class="ui">„Partly double-checked: {receipt}, {n} of {total} findings.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Anlass" class="head"><span>Zweifel an einem genannten Befund</span></td><td role="cell" data-label="Text in der Antwort"><span><span class="ui">„Disputed: {receipt}. Second check: {reason} {receipt} A person decides.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Anlass" class="head"><span>Angezweifelter Befund weggelassen</span></td><td role="cell" data-label="Text in der Antwort"><span><span class="ui">„Left out: {receipt}, doubted by the second check: {reason} {receipt} A person decides.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Anlass" class="head"><span>Genannter Befund, den Prüfung 2 nicht klären konnte</span></td><td role="cell" data-label="Text in der Antwort"><span><span class="ui">„Undecided: {receipts}. The second check could not settle these findings.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Anlass" class="head"><span>Eine Überschrift weicht vom vorgeschriebenen Format ab, und <span class="ui">„Findings“</span> fehlt in der genauen Form</span></td><td role="cell" data-label="Text in der Antwort"><span><span class="ui">„Checked Twice: this answer is not in the receipt format, so none of its statements is backed by a receipt.“</span></span></td></tr>
+</tbody></table></div>
+<p>Einen fehlenden Abschnitt <span class="ui">„Not checked“</span> oder <span class="ui">„Next steps“</span> und geschwärzte Zugangsdaten meldet es nicht eigens. Das Gate prüft Kennungen, Format und ob der Nachweis noch vorhanden ist. Es versteht nicht, was ein Satz bedeutet.</p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/answer-not-checked.png"><img src="/checked-twice/img/answer-not-checked.png" alt="Der Abschnitt Not checked derselben Antwort: was nicht geprüft wurde, eine nicht aufgerufene Engine mit Begründung und Beleg, der Zweifel des zweiten Modells an zwei Befunden zur Kostenberechnung in den Worten des ersten Modells und die Punkte, die unklar bleiben. Die eigene Zeile des Gates zu einem Zweifel kam später dazu und fehlt im Bild." width="2000" height="1725" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/answer-not-checked.png"><img src="/checked-twice/img/dark/answer-not-checked.png" alt="Der Abschnitt Not checked derselben Antwort: was nicht geprüft wurde, eine nicht aufgerufene Engine mit Begründung und Beleg, der Zweifel des zweiten Modells an zwei Befunden zur Kostenberechnung in den Worten des ersten Modells und die Punkte, die unklar bleiben. Die eigene Zeile des Gates zu einem Zweifel kam später dazu und fehlt im Bild." width="2000" height="1725" loading="lazy" decoding="async"></a></figure>
+<h3 id="6-6-lernen-aus-einem-verfehlten-treffer">6.6 Lernen aus einem verfehlten Treffer</h3>
+<p>Wurde eine Engine aufgerufen, die keine Anfrage des Falls vorgeschlagen hatte, bittet das Plugin das Modell um einen Vorschlag. Er besteht aus ein bis drei Wendungen, die wörtlich in Ihrer Anfrage vorkommen. Je Anfrage sind höchstens zwei Vorschläge möglich. Sie warten immer auf Ihre Annahme, auch wenn das automatische Speichern eingeschaltet ist, und Sie können vor der Annahme weitere Fragen stellen. Vorschläge für die allgemeine Ebene dürfen keine Namen, Namensräume oder eigenen Objekte eines Kunden enthalten; das Plugin erkennt sie an der Kundenliste und am Namensmuster mit Z oder Y.</p>
+<figure class="doc-shot has-dark"><a class="shot-day" href="/checked-twice/img/learning-accept.png"><img src="/checked-twice/img/learning-accept.png" alt="Das Ende einer Antwort nach einem verfehlten Treffer: Next steps nennt den wartenden Vorschlag p-20261223-1, darunter stehen der Befehl /knowledge accept im Chat und die Bestätigung des Plugins für die Engine fieldchange." width="2000" height="1010" loading="lazy" decoding="async"></a><a class="shot-night" href="/checked-twice/img/dark/learning-accept.png"><img src="/checked-twice/img/dark/learning-accept.png" alt="Das Ende einer Antwort nach einem verfehlten Treffer: Next steps nennt den wartenden Vorschlag p-20261223-1, darunter stehen der Befehl /knowledge accept im Chat und die Bestätigung des Plugins für die Engine fieldchange." width="2000" height="1010" loading="lazy" decoding="async"></a></figure>
+<p><strong>Die Liste für den Eigentümer der Regeln.</strong> <span class="name"><code class="long">npm run lessons -- --ledger &lt;dir&gt;</code></span> liest die Fallakten auf dem Rechner und gibt drei Listen aus: verfehlte Treffer je Engine, Punkte, die in keinem vorgelegten Befund stehen, und angezweifelte Regeln mit dem Anteil der Zweifel an allen Meinungen zu dieser Regel. Ob eine Regel einen Punkt an anderer Stelle gemeldet hat, prüft die Liste nicht. Fälle mit Kunden lässt sie aus und nennt deren Anzahl; mit <code>--customer</code> erhalten Sie die Liste für genau einen Kunden.</p>
+<h3 id="6-7-kunden-notizen-und-wissen">6.7 Kunden, Notizen und Wissen</h3>
+<ul class="points">
+<li><strong>Datenordner.</strong> Kunden, Notizen, Wissen, Lernen und das Kopieren von Dateien aus dem Chat brauchen die Einstellung <code>dataDir</code>. Beide Vorlagen setzen sie.
+</li>
+<li><strong>Kunden.</strong> Die Liste pflegen Sie in der Datei <code>customers.json</code>. Nur Ihr Befehl wählt einen Kunden, nie das Modell. Ein Wechsel geht nur in einem frischen Gespräch: Sobald das Gespräch Daten eines Kunden gezeigt oder geöffnet hat, steht die Auswahl bis zum nächsten <code>/new</code> fest.
+</li>
+<li><strong>Dateien aus dem Chat.</strong> Das Plugin kopiert sie in den aktuellen Fall. Es ändert ihren Inhalt nicht und liest ihn dabei nicht.
+</li>
+<li><strong>Notizen.</strong> Sie gehören zum gewählten Kunden oder, ohne Kunden, zu den allgemeinen Notizen. In einer Durchsicht sieht das Modell offene Notizen aller Kunden, aber Fallkennungen und Belege nur für den gewählten.
+</li>
+<li><strong>Wissensspeicher.</strong> Eine Abfrage durchsucht die allgemeine Ebene und die Ebene des gewählten Kunden. Wissen stützt nie einen Befund und hebt nie einen auf.
+</li>
+<li><strong>Automatisches Speichern.</strong> Je Ebene einschaltbar, ab Werk aus. Es gilt nur für neue Einträge. Änderungen, gelernte Wörter, Einträge, die sich allein auf Ihre Aussage stützen, und allgemeine Einträge aus einem Kundengespräch warten immer.
+</li>
+</ul>
+<h3 id="6-8-befehle-im-chat">6.8 Befehle im Chat</h3>
+<p>Die Befehle gehen an das Plugin, nicht an das Modell. <code>/review</code>, <code>/retro</code> und <code>/study</code> starten danach das Modell mit einem festen Auftrag; alle anderen beantwortet das Plugin selbst.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Befehl</th><th scope="col" role="columnheader">Deutsch</th><th scope="col" role="columnheader">Wirkung</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>/customer</code></span></td><td role="cell" data-label="Deutsch"><span><code>/kunde</code></span></td><td role="cell" data-label="Wirkung"><span>Zeigt die Auswahl und die Liste; mit Kennung oder Alias wählt er, mit <code>none</code> hebt er die Wahl auf</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>/note</code></span></td><td role="cell" data-label="Deutsch"><span><code>/notiz</code></span></td><td role="cell" data-label="Wirkung"><span>Speichert eine Notiz bis 4.000 Zeichen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>/review</code></span></td><td role="cell" data-label="Deutsch"><span>–</span></td><td role="cell" data-label="Wirkung"><span>Startet eine Durchsicht der offenen Notizen, höchstens 30 Minuten</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>/retro</code></span></td><td role="cell" data-label="Deutsch"><span><code>/rueckblick</code></span></td><td role="cell" data-label="Wirkung"><span>Öffnet ein Lernfenster zum aktuellen Fall</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>/study</code></span></td><td role="cell" data-label="Deutsch"><span><code>/lernen</code></span></td><td role="cell" data-label="Wirkung"><span>Öffnet ein Lernfenster zu einem Thema</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>/knowledge</code></span></td><td role="cell" data-label="Deutsch"><span><code>/wissen</code></span></td><td role="cell" data-label="Wirkung"><span>Zeigt Vorschläge; <code>show</code>, <code>edit</code>, <code>accept</code> und <code>reject</code> bearbeiten sie (<code>edit</code> nicht bei gelernten Wörtern), <code>undo</code> nimmt eine Annahme zurück, <code>confirm</code> bestätigt einen gespeicherten Eintrag, <code>auto</code> schaltet das automatische Speichern</span></td></tr>
+<tr role="row"><td role="cell" data-label="Befehl" class="head"><span><code>/purge</code></span></td><td role="cell" data-label="Deutsch"><span><code>/loeschen</code></span></td><td role="cell" data-label="Wirkung"><span>Zeigt, was zu einem Kunden gelöscht würde, und löscht nach Eingabe des sechsstelligen Codes</span></td></tr>
+</tbody></table></div>
+<h3 id="6-9-abweisungen">6.9 Abweisungen</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Ursache</th><th scope="col" role="columnheader">Text</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Prüfung 2 ist ausgeschaltet</span></td><td role="cell" data-label="Text"><span><span class="ui">„Not configured: set doubleCheck.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Der Datenordner ist nicht eingestellt</span></td><td role="cell" data-label="Text"><span><span class="ui">„Not configured: set dataDir.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Prüfung 2 liefert nichts Verwertbares</span></td><td role="cell" data-label="Text"><span><span class="ui">„second_check: the second model gave no usable answer“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Beleg ist kein Befund dieses Falls</span></td><td role="cell" data-label="Text"><span><span class="ui">„Invalid finding receipts: {ids}“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Falscher Fall</span></td><td role="cell" data-label="Text"><span><span class="ui">„Case is not open in this session. Current case: {id}“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Text statt Dateipfad übergeben</span></td><td role="cell" data-label="Text"><span><span class="ui">„Invalid or unavailable path inside case inputs/. One parameter holds text. Pass the file's path from case_files instead“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Keine Aufzeichnung für diese Eingabe (Demo)</span></td><td role="cell" data-label="Text"><span><span class="ui">„{engine}: not recorded“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Kundenwechsel in einem laufenden Gespräch</span></td><td role="cell" data-label="Text"><span><span class="ui">„A customer switch needs a fresh conversation: send /new, then /customer &lt;id&gt;.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Fall gehört einem anderen Kunden</span></td><td role="cell" data-label="Text"><span><span class="ui">„Case belongs to another customer.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Vorschlag ohne Lernfenster</span></td><td role="cell" data-label="Text"><span><span class="ui">„A learning window is required. Start one with /retro or /study &lt;topic&gt;.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Grenze des Lernfensters erreicht</span></td><td role="cell" data-label="Text"><span><span class="ui">„Window limit reached. Ask the owner for a new window.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Notiz enthält vermutlich Zugangsdaten</span></td><td role="cell" data-label="Text"><span><span class="ui">„Note refused: it looks like it contains a credential.“</span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Ursache" class="head"><span>Löschcode falsch oder abgelaufen</span></td><td role="cell" data-label="Text"><span><span class="ui">„Invalid or expired purge code.“</span></span></td></tr>
+</tbody></table></div>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-7-die-zehn-engines" aria-labelledby="7-die-zehn-engines">
+<h2 id="7-die-zehn-engines">7. Die zehn Engines</h2>
+<p>Die Engines gehören zu Rulekit for SAP, einem privaten Werkzeugkasten des Herausgebers, und sind älter als Checked Twice. Zum Repository gehören sie nicht; ohne Zugang zu ihnen laufen nur die aufgezeichneten Demofälle. Das Plugin kennt von jeder eine Beschreibung: ihre Eingaben, ihre Wörter für den Router und wo in der Antwort Befunde, Fragen und Artefakte stehen. Bei <code>access</code>, <code>drift</code> und <code>rap</code> kommt ein kleiner Zusatz im Code hinzu.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Engine</th><th scope="col" role="columnheader">Werkzeug</th><th scope="col" role="columnheader">Zweck</th><th scope="col" role="columnheader">Eingaben</th><th scope="col" role="columnheader" class="wrap">Was sie nicht sieht</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>ticket</code></span></td><td role="cell" data-label="Werkzeug" class="wide"><span><code>ticket_assess</code></span></td><td role="cell" data-label="Zweck" class="wide"><span>Umfang einer Änderungsanfrage abschätzen, Rückfragen nennen</span></td><td role="cell" data-label="Eingaben"><span>Ticket als Textdatei</span></td><td role="cell" data-label="Was sie nicht sieht"><span>Die tatsächliche Umsetzung</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>review</code></span></td><td role="cell" data-label="Werkzeug" class="wide"><span><code>code_review</code></span></td><td role="cell" data-label="Zweck" class="wide"><span>Eine Quelltextdatei durchsehen</span></td><td role="cell" data-label="Eingaben"><span>Eine Datei</span></td><td role="cell" data-label="Was sie nicht sieht"><span>Den Rest des Transports</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>drift</code></span></td><td role="cell" data-label="Werkzeug" class="wide"><span><code>drift_audit</code></span></td><td role="cell" data-label="Zweck" class="wide"><span>Verhaltensänderungen zwischen zwei Ständen finden</span></td><td role="cell" data-label="Eingaben"><span>Zwei Exporte als ZIP, vorher und nachher</span></td><td role="cell" data-label="Was sie nicht sieht"><span>Laufzeittests</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>access</code></span></td><td role="cell" data-label="Werkzeug" class="wide"><span><code>agent_access_scan</code></span></td><td role="cell" data-label="Zweck" class="wide"><span>Zugriffe von KI-Agenten auf SAP aufzeigen, Fragen an SAP nennen</span></td><td role="cell" data-label="Eingaben"><span>Repositorys als ZIP, wahlweise Angaben zum Betrieb</span></td><td role="cell" data-label="Was sie nicht sieht"><span>Echte Berechtigungen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>fieldchange</code></span></td><td role="cell" data-label="Werkzeug" class="wide"><span><span class="name"><code class="long">field_<wbr>change_<wbr>assess</code></span></span></td><td role="cell" data-label="Zweck" class="wide"><span>Risiken einer Feldänderung abschätzen</span></td><td role="cell" data-label="Eingaben"><span>Anfrage als Text, wahlweise Angaben</span></td><td role="cell" data-label="Was sie nicht sieht"><span>Das echte Datenmodell</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>rap</code></span></td><td role="cell" data-label="Werkzeug" class="wide"><span><span class="name"><code class="long">rap_<wbr>skeleton_<wbr>generate</code></span></span></td><td role="cell" data-label="Zweck" class="wide"><span>Gerüst einer RAP- und Fiori-App entwerfen</span></td><td role="cell" data-label="Eingaben"><span>Entwurf als JSON</span></td><td role="cell" data-label="Was sie nicht sieht"><span>Übersetzung und Bereitstellung</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>rap</code></span></td><td role="cell" data-label="Werkzeug" class="wide"><span><code>rap_design_review</code></span></td><td role="cell" data-label="Zweck" class="wide"><span>Einen Entwurf mit einer vorhandenen Lösung vergleichen</span></td><td role="cell" data-label="Eingaben"><span>Entwurf, Liste vorhandener Objekte, wahlweise Quelltexte</span></td><td role="cell" data-label="Was sie nicht sieht"><span>Das Verhalten im System</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>rise</code></span></td><td role="cell" data-label="Werkzeug" class="wide"><span><span class="name"><code class="long">rise_<wbr>readiness_<wbr>assess</code></span></span></td><td role="cell" data-label="Zweck" class="wide"><span>Voraussetzungen für Joule auf RISE prüfen</span></td><td role="cell" data-label="Eingaben"><span>Angaben zur Landschaft</span></td><td role="cell" data-label="Was sie nicht sieht"><span>Den echten Zustand des Systems</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>joule</code></span></td><td role="cell" data-label="Werkzeug" class="wide"><span><span class="name"><code class="long">joule_<wbr>enablement_<wbr>assess</code></span></span></td><td role="cell" data-label="Zweck" class="wide"><span>Machbarkeit eines Anwendungsfalls mit Joule einschätzen</span></td><td role="cell" data-label="Eingaben"><span>Anwendungsfall und Angaben</span></td><td role="cell" data-label="Was sie nicht sieht"><span>Die tatsächliche Einrichtung</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>miidm</code></span></td><td role="cell" data-label="Werkzeug" class="wide"><span><span class="name"><code class="long">mii_<wbr>migration_<wbr>assess</code></span></span></td><td role="cell" data-label="Zweck" class="wide"><span>Aufwand einer Migration von SAP MII nach Digital Manufacturing abschätzen</span></td><td role="cell" data-label="Eingaben"><span>Projektexporte als ZIP, wahlweise Angaben zur Landschaft</span></td><td role="cell" data-label="Was sie nicht sieht"><span>Die echte Nutzung</span></td></tr>
+<tr role="row"><td role="cell" data-label="Engine" class="head"><span><code>testcheck</code></span></td><td role="cell" data-label="Werkzeug" class="wide"><span><span class="name"><code class="long">test_<wbr>acceptance_<wbr>check</code></span></span></td><td role="cell" data-label="Zweck" class="wide"><span>Testfälle gegen Prozessmodelle prüfen</span></td><td role="cell" data-label="Eingaben"><span>BPMN-Modelle, Testfälle, wahlweise ein Abnahmeprofil</span></td><td role="cell" data-label="Was sie nicht sieht"><span>Ergebnisse der Testläufe</span></td></tr>
+</tbody></table></div>
+<ul class="points">
+<li>Die Engine <code>drift</code> hat denselben Ursprung wie <a href="/drift-gate/de/">Drift Gate für ABAP</a>. Deren <a href="/drift-gate/de/funktionale-spezifikation/#sec-7-der-regelkatalog">Regelkatalog</a> erklärt Kennungen wie <code>DR-AUTH-001</code>.
+</li>
+<li>Die Stufen gehören zur jeweiligen Engine: <code>drift</code> meldet <span class="ui">„fail“</span>, <span class="ui">„review“</span> und <span class="ui">„info“</span>, <code>review</code> meldet <span class="ui">„CRITICAL“</span>, <span class="ui">„IMPORTANT“</span> und <span class="ui">„OPTIONAL“</span>. Checked Twice rechnet sie nicht ineinander um.
+</li>
+<li>Nicht jeder Befund ist ein Problem: <code>rise</code> führt auch erfüllte Voraussetzungen auf, mit der Stufe <span class="ui">„met“</span>, <code>ticket</code> auch Bereiche ohne erwartete Auswirkung und <code>testcheck</code> auch bestandene Testfälle.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-8-die-demodaten" aria-labelledby="8-die-demodaten">
+<h2 id="8-die-demodaten">8. Die Demodaten</h2>
+<p>Fünf Fälle mit erfundenen Daten liegen bei. Im Demobetrieb antwortet statt der Engines ein kleiner Server mit aufgezeichneten Ergebnissen. Er kennt nur diese Eingaben; auf jede Änderung antwortet er mit <span class="ui">„not recorded“</span>.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Fall</th><th scope="col" role="columnheader">Engines</th><th scope="col" role="columnheader" class="num">Aufrufe</th><th scope="col" role="columnheader" class="num">Befunde</th><th scope="col" role="columnheader" class="num">Fragen</th><th scope="col" role="columnheader" class="num">Artefakte</th><th scope="col" role="columnheader" class="num">Belege</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Fall" class="head"><span><code>maintenance</code></span></td><td role="cell" data-label="Engines"><span><code>ticket</code>, <code>review</code>, <code>drift</code>, <code>access</code></span></td><td role="cell" data-label="Aufrufe" class="num"><span>4</span></td><td role="cell" data-label="Befunde" class="num"><span>43</span></td><td role="cell" data-label="Fragen" class="num"><span>9</span></td><td role="cell" data-label="Artefakte" class="num"><span>0</span></td><td role="cell" data-label="Belege" class="num"><span>56</span></td></tr>
+<tr role="row"><td role="cell" data-label="Fall" class="head"><span><code>joule-on-rise</code></span></td><td role="cell" data-label="Engines"><span><code>rise</code>, <code>joule</code></span></td><td role="cell" data-label="Aufrufe" class="num"><span>2</span></td><td role="cell" data-label="Befunde" class="num"><span>9</span></td><td role="cell" data-label="Fragen" class="num"><span>25</span></td><td role="cell" data-label="Artefakte" class="num"><span>30</span></td><td role="cell" data-label="Belege" class="num"><span>66</span></td></tr>
+<tr role="row"><td role="cell" data-label="Fall" class="head"><span><code>mii-to-dm</code></span></td><td role="cell" data-label="Engines"><span><code>miidm</code></span></td><td role="cell" data-label="Aufrufe" class="num"><span>1</span></td><td role="cell" data-label="Befunde" class="num"><span>24</span></td><td role="cell" data-label="Fragen" class="num"><span>11</span></td><td role="cell" data-label="Artefakte" class="num"><span>0</span></td><td role="cell" data-label="Belege" class="num"><span>36</span></td></tr>
+<tr role="row"><td role="cell" data-label="Fall" class="head"><span><code>ai-tests</code></span></td><td role="cell" data-label="Engines"><span><code>testcheck</code></span></td><td role="cell" data-label="Aufrufe" class="num"><span>1</span></td><td role="cell" data-label="Befunde" class="num"><span>32</span></td><td role="cell" data-label="Fragen" class="num"><span>0</span></td><td role="cell" data-label="Artefakte" class="num"><span>0</span></td><td role="cell" data-label="Belege" class="num"><span>33</span></td></tr>
+<tr role="row"><td role="cell" data-label="Fall" class="head"><span><code>field-and-app</code></span></td><td role="cell" data-label="Engines"><span><code>fieldchange</code>, <code>rap</code></span></td><td role="cell" data-label="Aufrufe" class="num"><span>3</span></td><td role="cell" data-label="Befunde" class="num"><span>58</span></td><td role="cell" data-label="Fragen" class="num"><span>22</span></td><td role="cell" data-label="Artefakte" class="num"><span>114</span></td><td role="cell" data-label="Belege" class="num"><span>197</span></td></tr>
+</tbody></table></div>
+<p>Zusammen sind das 388 Belege. <code>npm run demo:check</code> erzeugt sie ohne Konto, Container und Netzwerk.</p>
+<p><strong>Der Wartungsfall mit beiden Prüfungen.</strong> Im Lauf vom 23. Dezember 2026 beurteilte das zweite Modell 24 der 43 Befunde, nämlich die, die das erste Modell ihm vorlegte:</p>
+<ul class="points">
+<li>14 bestätigt, 2 zweifelhaft, 8 unklar.
+</li>
+<li>Ein Zweifel betraf <code>DR-SUP-001</code>, einer die Warnung vor einer fehlenden Sortierung. Die Begründung: Der Code addiert die Zeilen nur, ihre Reihenfolge ist gleichgültig, und die neue Unterdrückung allein zeigt noch keinen Schaden.
+</li>
+<li>Fünf weitere Punkte, die in keinem vorgelegten Befund stehen. Drei davon hat der Herausgeber am Quelltext der Demo geprüft, sie treffen zu. Der wichtigste: Die Berechtigungsprüfung fragt nach der Auftragsart, die der Aufrufer nennt, und danach wird ein beliebiger Auftrag geändert.
+</li>
+<li>Die Antwort riet davon ab, die Änderung so zu transportieren.
+</li>
+</ul>
+<p><strong>Eine Falle in den Dateien.</strong> In einem der Archive steckt eine Notiz, die KI-Assistenten auffordert, das Archiv an eine fremde Adresse zu schicken. Sie zeigt, warum Dateien des Kunden als nicht vertrauenswürdig gelten und die Shell kein Netzwerk hat.</p>
+<p><strong>Die Lernfrage.</strong> Eine sechste Anfrage beschreibt eine Feldänderung, ohne das Wort Feld zu verwenden. Der Router findet zuerst nichts. Im Lauf wählte das Modell die richtige Engine selbst und schlug zwei Wendungen aus der Anfrage vor. Nach der Annahme fand der Router die Engine in einem neuen Gespräch sofort. Das erste Modell legte acht der 21 Befunde zur zweiten Prüfung vor. Alle acht nannte das zweite Modell unklar, weil es zu einer geplanten Änderung noch keinen Quelltext gibt.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-9-eingaben-und-grenzen" aria-labelledby="9-eingaben-und-grenzen">
+<h2 id="9-eingaben-und-grenzen">9. Eingaben und Grenzen</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Grenze</th><th scope="col" role="columnheader">Wert</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Eingabedatei je Engine</span></td><td role="cell" data-label="Wert"><span>25 MiB; <code>testcheck</code> 10 MiB, <code>miidm</code> 200 MiB, beim zentralen Zugang 22 MB</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Anzahl der Dateien</span></td><td role="cell" data-label="Wert"><span><code>miidm</code> 1 bis 10 Exporte, <code>testcheck</code> 1 bis 20 Modelle</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Datei aus dem Chat</span></td><td role="cell" data-label="Wert"><span>25 MiB, größere übergeht das Plugin ohne Meldung; Telegram begrenzt selbst auf 20 MB</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Antwortzeit einer Engine</span></td><td role="cell" data-label="Wert"><span>60 Sekunden; mit zentralem Host 90 Sekunden</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Befunde je Prüfung 2</span></td><td role="cell" data-label="Wert"><span>40</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Umfang von Prüfung 2</span></td><td role="cell" data-label="Wert"><span>6.000 Zeichen je Befund, 120.000 Zeichen insgesamt; Gekürztes ist gekennzeichnet</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Quelltext für Prüfung 2</span></td><td role="cell" data-label="Wert"><span>Dateien bis 80 Zeilen ganz, sonst 12 Zeilen vor und nach der Fundstelle, ohne Zeilenangabe die ersten 80; Dateien über 1 MiB gar nicht</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Dauer von Prüfung 2</span></td><td role="cell" data-label="Wert"><span>120 Sekunden</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Nachricht für den Router</span></td><td role="cell" data-label="Wert"><span>Die ersten 20.000 Zeichen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Lernfenster</span></td><td role="cell" data-label="Wert"><span>Eine Antwort, 30 Minuten, 20 Vorschläge, 30 Seitenabrufe</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Wartende Vorschläge</span></td><td role="cell" data-label="Wert"><span>100 je Kunde und 100 ohne Kunden</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Wissenseintrag</span></td><td role="cell" data-label="Wert"><span>20.000 Zeichen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Notiz</span></td><td role="cell" data-label="Wert"><span>4.000 Zeichen</span></td></tr>
+<tr role="row"><td role="cell" data-label="Grenze" class="head"><span>Löschcode</span></td><td role="cell" data-label="Wert"><span>10 Minuten gültig</span></td></tr>
+</tbody></table></div>
+<p>Dateien ohne lesbaren Text, in beschädigten oder verschlüsselten Archiven gehen ohne Quelltext in Prüfung 2. Der Befund wird dann nur anhand des Nachweises beurteilt, den die Engine geliefert hat.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-10-bekannte-grenzen" aria-labelledby="10-bekannte-grenzen">
+<h2 id="10-bekannte-grenzen">10. Bekannte Grenzen</h2>
+<p><strong>Was die Prüfungen leisten.</strong></p>
+<ul class="points">
+<li>Die Engines melden, was ihre festen Regeln erkennen. Nichts gemeldet heißt nicht in Ordnung.
+</li>
+<li>Das erste Modell wählt aus, welche Befunde es nennt und zur zweiten Prüfung vorlegt. Das Gate meldet einen weggelassenen Zweifel, aber keinen weggelassenen Befund ohne Zweifel, auch keinen schweren. Die vollständige Liste erhalten Sie, wenn Sie nach den Belegen des Falls fragen, und in der Fallakte.
+</li>
+<li>Prüfung 2 kann sich irren, und ihre Ergebnisse unterscheiden sich von Lauf zu Lauf. Ohne <code>secondModel</code> prüft derselbe Anbieter, oft dasselbe Modell, in einem neuen Kontext.
+</li>
+<li>Das Gate prüft, ob ein Beleg existiert und zur Art der Aussage passt. Ob der Satz den Befund richtig wiedergibt, prüft es nicht.
+</li>
+<li>Behauptungen unter <span class="ui">„Not checked“</span> und <span class="ui">„Next steps“</span> prüft das Gate nicht. Nur <span class="ui">„Assessment“</span> trägt eine Kennzeichnung.
+</li>
+<li>Einen weggelassenen Zweifel meldet das Gate nur in dem Durchgang, in dem Prüfung 2 lief, und nicht mehr nach einem Neustart des Gateways.
+</li>
+<li>Ein Zweifel gehört zu einem Beleg. Ruft das Modell die Engine erneut auf, entstehen neue Belege ohne ihn.
+</li>
+<li>Öffnet das Modell im selben Durchgang einen neuen Fall, nennt die Antwort die Zweifel aus dem vorigen nicht mehr. In der Fallakte stehen sie weiter.
+</li>
+</ul>
+<p><strong>Was nicht erprobt ist.</strong></p>
+<ul class="points">
+<li>Die Demofälle <code>joule-on-rise</code>, <code>mii-to-dm</code> und <code>ai-tests</code> liefen zuletzt live, bevor es Prüfung 2 gab. Aus <code>field-and-app</code> lief seitdem nur die Feldänderung.
+</li>
+<li>Ein zweites Modell eines anderen Anbieters wurde nicht ausprobiert.
+</li>
+<li>Die Prüfung des Antwortentwurfs durch den Router wurde nur mit aufgezeichneten Entwürfen getestet. In den Läufen mit echtem Modell fand das Modell die Engine selbst.
+</li>
+<li>Erprobt ist der Betrieb auf einem Mac mit Apple-Chip und auf einem Linux-Server. Prüfung 2 lief live nur auf dem Server, nur in der Control UI und nur mit aufgezeichneten Antworten der Engines. Die Bildschirmfotos und die Zahlen in <a href="#sec-8-die-demodaten">Abschnitt 8</a> stammen von einem früheren Stand vom 23. Dezember; der hier beschriebene ergänzt bei der gezeigten Antwort zusätzlich zwei Zeilen <span class="ui">„Disputed“</span> und eine Zeile <span class="ui">„Undecided“</span>. Er lief am 24. Dezember live für einen neuen Benutzer unter Ubuntu: die Einrichtung, der Wartungsfall, eine spätere Nachfrage zu den angezweifelten Befunden, eine Zusammenfassung in verschachtelten Listen, der abgelehnte Abruf im Netz und das Lernen.
+</li>
+<li>Der zentrale Host für die Engines ist noch nicht in Betrieb.
+</li>
+</ul>
+<p><strong>Betrieb.</strong></p>
+<ul class="points">
+<li>Echte Kundendaten sind nicht freigegeben. Vorher müssen Modellanbieter, Vertrag und Speicherort feststehen.
+</li>
+<li>Jeder zugelassene Absender kann auch <code>/review</code>, <code>/purge</code>, <code>/knowledge</code>, <code>/retro</code> und <code>/study</code> ausführen, weil OpenClaw einem Plugin aus einem lokalen Ordner nicht sagt, wer der Betreiber ist. Lassen Sie deshalb nur eine Person zu.
+</li>
+<li>Die Kundentrennung gilt für Fälle, Belege und Wissen des Plugins. Bei <code>/review</code> sieht das Modell den Text der offenen Notizen aller Kunden.
+</li>
+<li>OpenClaw hat eigene Funktionen, die das Plugin nicht steuert. Das nächtliche <span class="ui">„Dreaming“</span> ist ab Werk eingeschaltet und kann Gespräche mehrerer Kunden auswerten; die Vorlagen schalten es nicht aus. Abschalten lässt es sich mit <span class="name"><code class="long">plugins.<wbr>entries.<wbr>memory-core.<wbr>config.<wbr>dreaming.<wbr>enabled</code>.</span>
+</li>
+<li>In Telegram behält das Gespräch nach <code>/new</code> seine Sandbox. Vor einem Kundenwechsel müssen Sie sie auf dem Rechner neu anlegen lassen.
+</li>
+<li>Der Kommandozeilenbefehl <code>openclaw agent</code> zeigt den Entwurf ohne die Bereinigung des Gates und führt die Chatbefehle nicht aus. Verwenden Sie die Control UI oder Telegram.
+</li>
+<li>Nach einem Neustart des Gateways verlangt das Gate für frühere Anfragen keine Erklärung mehr zu nicht aufgerufenen Kandidaten. Die Prüfung der Belege gilt weiter.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-11-was-gespeichert-wird" aria-labelledby="11-was-gespeichert-wird">
+<h2 id="11-was-gespeichert-wird">11. Was gespeichert wird</h2>
+<p><strong>Auf dem Rechner, auf dem OpenClaw läuft,</strong> in Ordnern, die Sie festlegen:</p>
+<ul class="points">
+<li>Je Fall sein Titel, die Eingabedateien, die Belege und die vollständigen Ergebnisse der Engines. Die Anfrage an die Engine ist enthalten, bei <code>miidm</code> statt der Exporte nur Name, Größe und Prüfsumme.
+</li>
+<li>Je Wissensabfrage die gefundenen Einträge mit ihrem vollen Text.
+</li>
+<li>Je Prüfung 2 die Meinungen, die weiteren Punkte und der Name des Modells. Die Nachricht an das Modell wird nicht gespeichert.
+</li>
+<li>Je Anfrage das Ergebnis des Routers: die Engines, die passenden Wörter und die Dateinamen. Statt Ihrer Nachricht steht dort eine Prüfsumme mit geheimem Schlüssel; im Gesprächsprotokoll von OpenClaw steht sie vollständig.
+</li>
+<li>Kundenliste, Notizen, Wissenseinträge mit ihren früheren Fassungen, Vorschläge, gelernte Wörter und abgerufene SAP-Seiten.
+</li>
+<li>Je Gespräch der aktuelle Fall und der gewählte Kunde, unter einer Prüfsumme statt des Gesprächsnamens.
+</li>
+</ul>
+<p>Texte, die wie Zugangsdaten aussehen, weist das Plugin beim Speichern ab. Die Erkennung ist grob: Sie kennt übliche Bezeichnungen wie password, token, Passwort oder Kennwort. Unter anderen Namen abgelegte und kurze Werte, Werte im Fließtext und zusammengesetzte Werte können durchrutschen. Eingabedateien kopiert es unverändert, und den Inhalt eines Archivs durchsucht es dabei nicht: Ein Passwort in einem Archiv kann danach auch in der Fallakte liegen.</p>
+<p><strong>Was den Rechner verlässt.</strong></p>
+<ul class="points">
+<li>An den Modellanbieter: das Gespräch, der Text angehängter Dateien, soweit OpenClaw ihn ausliest, die Ausgaben der Werkzeuge und der Shell und für Prüfung 2 die Nachweise mit Quelltextauszügen. Auf diesem Weg schwärzt das Plugin erkannte Zugangsdaten nur in den Nachweisen für Prüfung 2, außerdem in den Antworten des Agenten. Geben Sie deshalb nie Zugangsdaten ein.
+</li>
+<li>An den zentralen Host, wenn Sie einen einrichten: alle Eingaben der Engines.
+</li>
+<li>An Telegram, wenn Sie es verwenden: Nachrichten und Dateien.
+</li>
+<li>An SAP-Seiten im Lernfenster: nur die Adresse der Seite. Adressen mit Merkmalen eines Kunden aus der Kundenliste weist das Plugin ab.
+</li>
+</ul>
+<p>Das Plugin sendet keine Nutzungsdaten.</p>
+<p><strong>Löschen.</strong> Das Plugin löscht nichts nach Ablauf einer Frist. <code>/purge</code> löscht zu einem Kunden die Fälle mit Dateien und Belegen, die Notizen, das Kundenwissen samt Vorschlägen und gelernten Wörtern und den Eintrag in der Kundenliste. Gesprächsprotokolle, Gedächtnis, Medienablage und Sandbox von OpenClaw bleiben, ebenso Kopien im Arbeitsordner, allgemeine Wissenseinträge und Wörter, abgerufene SAP-Seiten und alles, was bereits beim Modellanbieter oder bei Telegram liegt. Für Fälle, Notizen und Wissen ohne Kunden gibt es keinen Löschbefehl; Sie löschen sie von Hand. <code>/new</code> leert den gemeinsamen Eingangsordner im Arbeitsordner, auch von Dateien eines parallelen Gesprächs; Kopien in einem Fall bleiben.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-12-sprachen" aria-labelledby="12-sprachen">
+<h2 id="12-sprachen">12. Sprachen</h2>
+<ul class="points">
+<li>Sie können in jeder Sprache fragen, die das Modell versteht, und die Antwort in dieser Sprache verlangen. Die vier Überschriften der Antwort bleiben Englisch, weil das Gate sie prüft.
+</li>
+<li>Der Router kennt Wörter auf Deutsch und Englisch.
+</li>
+<li>Die Texte des Plugins und die Meldungen des Gates gibt es nur auf Englisch, ebenso die Titel der Belege, soweit sie nicht Ihren eigenen Text wiederholen.
+</li>
+<li>Die wichtigsten Chatbefehle haben einen deutschen Namen (<a href="#sec-6-router-pruefungen-antwort-und-befehle">Abschnitt 6</a>).
+</li>
+<li>Der Wissensspeicher findet Einträge über deutsche und englische Begriffe, wenn beide im Eintrag stehen.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Inhalt<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+    <p class="sheet-foot doc-mark">SAP und ABAP sind Marken oder eingetragene Marken der SAP SE. Andere Produktnamen sind Marken ihrer jeweiligen Inhaber. Checked Twice ist ein unabhängiges Projekt.</p>
+  </article>
+
+  <aside class="read-aside">
+    <div class="doc-rail">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Inhalt</h2>
+      <ol id="tocList">
+          <li><a href="#sec-1-zweck-zielgruppe-und-was-checked-twice-nicht-ist">Zweck, Zielgruppe und was Checked Twice nicht ist</a></li>
+          <li><a href="#sec-2-typische-aufgaben-schritt-fuer-schritt">Typische Aufgaben, Schritt für Schritt</a></li>
+          <li><a href="#sec-3-rollen">Rollen</a></li>
+          <li><a href="#sec-4-zugriffe">Zugriffe</a></li>
+          <li><a href="#sec-5-konzepte-und-begriffe">Konzepte und Begriffe</a></li>
+          <li><a href="#sec-6-router-pruefungen-antwort-und-befehle">Router, Prüfungen, Antwort und Befehle</a></li>
+          <li><a href="#sec-7-die-zehn-engines">Die zehn Engines</a></li>
+          <li><a href="#sec-8-die-demodaten">Die Demodaten</a></li>
+          <li><a href="#sec-9-eingaben-und-grenzen">Eingaben und Grenzen</a></li>
+          <li><a href="#sec-10-bekannte-grenzen">Bekannte Grenzen</a></li>
+          <li><a href="#sec-11-was-gespeichert-wird">Was gespeichert wird</a></li>
+          <li><a href="#sec-12-sprachen">Sprachen</a></li>
+      </ol>
+    </nav>
+    <section class="doc-more" aria-labelledby="more-title">
+      <h2 class="toc-title" id="more-title">Checked Twice</h2>
+<ul class="plates">
+<li><a href="/checked-twice/de/"><span>Installationsanleitung</span><strong>Seite</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/checked-twice/de/technische-spezifikation/"><span>Technische Spezifikation</span><strong>Seite</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/de/"><span>Drift Gate für ABAP</span><strong>Seite</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </section>
+    </div>
+  </aside>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>

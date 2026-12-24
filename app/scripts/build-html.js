@@ -254,7 +254,11 @@ var PAGES = {
     dgsamples: { en: "/drift-gate/samples/", de: "/drift-gate/de/" },
     dgpipeline: { en: "/drift-gate/pipeline/", de: "/drift-gate/de/" },
     dgfunctional: { en: "/drift-gate/functional-specification/", de: "/drift-gate/de/funktionale-spezifikation/" },
-    dgtechnical: { en: "/drift-gate/technical-specification/", de: "/drift-gate/de/technische-spezifikation/" }
+    dgtechnical: { en: "/drift-gate/technical-specification/", de: "/drift-gate/de/technische-spezifikation/" },
+    // Checked Twice: Anleitung und Spezifikationen des OpenClaw-Plugins (englisch zuerst, wie bei Drift Gate).
+    checkedtwice: { en: "/checked-twice/", de: "/checked-twice/de/" },
+    ctfunctional: { en: "/checked-twice/functional-specification/", de: "/checked-twice/de/funktionale-spezifikation/" },
+    cttechnical: { en: "/checked-twice/technical-specification/", de: "/checked-twice/de/technische-spezifikation/" }
 };
 
 var templates = [
@@ -281,7 +285,13 @@ var templates = [
     { tpl: "drift-gate/de/datenschutz/index.template.html", page: "dgprivacy", lang: "de", out: "drift-gate/de/datenschutz/index.html" },
     { tpl: "drift-gate/de/nutzungsbedingungen/index.template.html", page: "dgterms", lang: "de", out: "drift-gate/de/nutzungsbedingungen/index.html" },
     { tpl: "drift-gate/de/funktionale-spezifikation/index.template.html", page: "dgfunctional", lang: "de", out: "drift-gate/de/funktionale-spezifikation/index.html" },
-    { tpl: "drift-gate/de/technische-spezifikation/index.template.html", page: "dgtechnical", lang: "de", out: "drift-gate/de/technische-spezifikation/index.html" }
+    { tpl: "drift-gate/de/technische-spezifikation/index.template.html", page: "dgtechnical", lang: "de", out: "drift-gate/de/technische-spezifikation/index.html" },
+    { tpl: "checked-twice/index.template.html", page: "checkedtwice", lang: "en", out: "checked-twice/index.html" },
+    { tpl: "checked-twice/de/index.template.html", page: "checkedtwice", lang: "de", out: "checked-twice/de/index.html" },
+    { tpl: "checked-twice/functional-specification/index.template.html", page: "ctfunctional", lang: "en", out: "checked-twice/functional-specification/index.html" },
+    { tpl: "checked-twice/technical-specification/index.template.html", page: "cttechnical", lang: "en", out: "checked-twice/technical-specification/index.html" },
+    { tpl: "checked-twice/de/funktionale-spezifikation/index.template.html", page: "ctfunctional", lang: "de", out: "checked-twice/de/funktionale-spezifikation/index.html" },
+    { tpl: "checked-twice/de/technische-spezifikation/index.template.html", page: "cttechnical", lang: "de", out: "checked-twice/de/technische-spezifikation/index.html" }
 ];
 
 // <!--#include name--> setzt templates/partials/name.html ein.

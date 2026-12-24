@@ -26,6 +26,8 @@ case-study/drift-gate/index.html
 case-study/en/drift-gate/index.html
 # Generated Drift Gate pages (build-html.js outputs of drift-gate/**/index.template.html)
 drift-gate/**/index.html
+# Generated Checked Twice pages (build-html.js outputs of checked-twice/**/index.template.html)
+checked-twice/**/index.html
 # Review captures of built pages (they show the name and contact details the build fills in)
 .impeccable/review/
 # Local working dirs and duplicate staging assets (app uses its own tracked copy

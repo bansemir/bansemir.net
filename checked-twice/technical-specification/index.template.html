@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical specification — Checked Twice</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<meta name="description" content="How Checked Twice is built: OpenClaw hooks and tools, engine descriptions, case ledger, the second check, the gate, data model, security and measurements.">
+<meta name="author" content="{{NAME}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://{{DOMAIN}}{{URL.self}}">
+<link rel="alternate" hreflang="en" href="https://{{DOMAIN}}/checked-twice/technical-specification/">
+<link rel="alternate" hreflang="de" href="https://{{DOMAIN}}/checked-twice/de/technische-spezifikation/">
+<link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}/checked-twice/technical-specification/">
+<!--#include head-->
+<script defer data-domain="{{DOMAIN}}" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="page-read page-doc">
+<!--#include sprite-->
+<!--#include sign-->
+
+<main id="main-content" class="read doc doc-noplate doc-ref">
+  <header class="read-head">
+    <h1>Checked Twice: <span class="h1-line">Technical specification</span></h1>
+    <p class="lead">This page describes for developers and security reviewers how Checked Twice is built, a plugin for OpenClaw that gives receipts to the findings of rule-based checking programs and has them checked twice. It describes plugin version 0.1.0 (commit <code>bc05b0a</code>) with OpenClaw 2026.12.16, as of 24 December 2026. What the plugin does for its users is in the <a href="/checked-twice/functional-specification/">functional specification</a>.</p>
+    <div class="actions" data-bar-anchor>
+      <a class="btn btn-plate" href="/checked-twice/functional-specification/">Functional specification<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-line" href="https://github.com/bansemir/checked-twice" target="_blank" rel="noopener noreferrer">Source code on GitHub<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg><span class="sr-only"> (opens new window)</span></a>
+    </div>
+  </header>
+
+  <article class="sheet read-sheet doc-sheet">
+    <details class="doc-contents" id="doc-contents">
+      <summary><span>Contents</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+      <ol>
+          <li><a href="#sec-1-system-context">System context</a></li>
+          <li><a href="#sec-2-layout-of-the-repository">Layout of the repository</a></li>
+          <li><a href="#sec-3-the-plugin-in-openclaw">The plugin in OpenClaw</a></li>
+          <li><a href="#sec-4-the-engines">The engines</a></li>
+          <li><a href="#sec-5-the-router">The router</a></li>
+          <li><a href="#sec-6-case-ledger-and-receipts">Case ledger and receipts</a></li>
+          <li><a href="#sec-7-the-second-check">The second check</a></li>
+          <li><a href="#sec-8-the-gate">The gate</a></li>
+          <li><a href="#sec-9-knowledge-store-and-learning">Knowledge store and learning</a></li>
+          <li><a href="#sec-10-data-model">Data model</a></li>
+          <li><a href="#sec-11-security-and-privacy">Security and privacy</a></li>
+          <li><a href="#sec-12-limits-and-measurements">Limits and measurements</a></li>
+          <li><a href="#sec-13-build-test-and-operation">Build, test and operation</a></li>
+          <li><a href="#sec-14-known-limits">Known limits</a></li>
+      </ol>
+    </details>
+<section class="chapter" id="sec-1-system-context" aria-labelledby="1-system-context">
+<h2 id="1-system-context">1. System context</h2>
+<p>Checked Twice runs as a plugin in OpenClaw's gateway process. OpenClaw runs the agent, that is, the loop of model calls and tool calls, and delivers the answers. The plugin gives the agent tools, reads every request before the model and every answer before delivery (exceptions: <a href="#sec-14-known-limits">section 14</a>). The rules themselves are in the engines, separate HTTP services outside this repository. They are private software; without access to them only the recorded demo cases run.</p>
+<figure class="doc-figure">
+<div class="doc-figure-scroll">
+<svg class="fig-wide" viewBox="0 0 872 474" role="img" aria-labelledby="technical-wide-title" aria-describedby="technical-wide-desc">
+<title id="technical-wide-title">What the plugin talks to</title>
+<desc id="technical-wide-desc">The Control UI or Telegram starts an agent run in OpenClaw. The agent run calls the model provider, uses shell and file tools in the OpenShell sandbox, passes requests and answers through the plugin's router and gate, and calls the plugin's tools. The tools reach the engines, a replay server or a central host, public SAP pages, the case ledger, the data folder and the second check, which calls the model provider by itself. Router and gate read the case ledger. Chat commands go directly to the plugin and change the data folder.</desc>
+<defs><marker id="technical-wide-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-frame" x="392" y="14" width="236" height="446" rx="4"/>
+<text class="fig-frame-label" x="408" y="38">Plugin Checked Twice</text>
+<g class="fig-line" marker-end="url(#technical-wide-arrow)">
+<path d="M160 208H200"/>
+<path d="M85 236V424H430"/>
+<path d="M275 180V82"/>
+<path d="M275 236V316"/>
+<path d="M350 218C396 218 384 302 430 302"/>
+<path d="M350 196H430"/>
+<path d="M510 168V110"/>
+<path d="M430 68H350"/>
+<path d="M590 180C640 180 630 72 680 72"/>
+<path d="M590 192C630 192 640 170 680 170"/>
+<path d="M590 302C630 302 640 292 680 292"/>
+<path d="M590 204C640 204 630 272 680 272"/>
+<path d="M590 420H680"/>
+<path d="M590 214C660 214 610 402 680 402"/>
+</g>
+<g class="fig-out"><rect x="10" y="180" width="150" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="85" y="204">Control UI,</text><text x="85" y="222">Telegram</text></g>
+<g class="fig-out"><rect x="200" y="180" width="150" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="275" y="204">Agent run in</text><text x="275" y="222">OpenClaw</text></g>
+<g class="fig-ext"><rect x="200" y="26" width="150" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="275" y="59">Model provider</text></g>
+<g class="fig-out"><rect x="200" y="316" width="150" height="78" rx="3"/></g>
+<g class="fig-out-text"><text x="275" y="342">Shell and file</text><text x="275" y="360">tools in</text><text x="275" y="378">OpenShell</text></g>
+<g class="fig-plate"><rect x="430" y="54" width="160" height="56" rx="3"/></g>
+<g class="fig-plate-text"><text x="510" y="87">Second check</text></g>
+<g class="fig-plate"><rect x="430" y="168" width="160" height="56" rx="3"/></g>
+<g class="fig-plate-text"><text x="510" y="201">Tools</text></g>
+<g class="fig-plate"><rect x="430" y="274" width="160" height="56" rx="3"/></g>
+<g class="fig-plate-text"><text x="510" y="298">Router and gate</text><text x="510" y="316">(hooks)</text></g>
+<g class="fig-plate"><rect x="430" y="384" width="160" height="56" rx="3"/></g>
+<g class="fig-plate-text"><text x="510" y="417">Chat commands</text></g>
+<g class="fig-out"><rect x="680" y="32" width="184" height="78" rx="3"/></g>
+<g class="fig-out-text"><text x="772" y="58">Engines, replay</text><text x="772" y="76">server or central</text><text x="772" y="94">host</text></g>
+<g class="fig-ext"><rect x="680" y="142" width="184" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="772" y="175">Public SAP pages</text></g>
+<g class="fig-out"><rect x="680" y="254" width="184" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="772" y="287">Case ledger</text></g>
+<g class="fig-out"><rect x="680" y="384" width="184" height="56" rx="3"/></g>
+<g class="fig-out-text"><text x="772" y="417">Data folder</text></g>
+</svg>
+<svg class="fig-narrow" viewBox="0 0 366 700" role="img" aria-labelledby="technical-narrow-title" aria-describedby="technical-narrow-desc">
+<title id="technical-narrow-title">What the plugin talks to</title>
+<desc id="technical-narrow-desc">The Control UI or Telegram starts an agent run in OpenClaw. The agent run calls the model provider, uses shell and file tools in the OpenShell sandbox, passes requests and answers through the plugin's router and gate, and calls the plugin's tools. The tools reach the engines, a replay server or a central host, public SAP pages, the case ledger, the data folder and the second check, which calls the model provider by itself. Router and gate read the case ledger. Chat commands go directly to the plugin and change the data folder.</desc>
+<defs><marker id="technical-narrow-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="fig-frame" x="6" y="270" width="350" height="212" rx="4"/>
+<text class="fig-frame-label" x="18" y="291">Plugin Checked Twice</text>
+<g class="fig-line" marker-end="url(#technical-narrow-arrow)">
+<path d="M130 56V92"/>
+<path d="M8 30H2V436H16"/>
+<path d="M236 92V56"/>
+<path d="M115 144V176"/>
+<path d="M152 144V300"/>
+<path d="M250 144V300"/>
+<path d="M300 348V420"/>
+<path d="M346 444H363V30H358"/>
+<path d="M240 348V384H192V565H200"/>
+<path d="M240 348V384H192V658H200"/>
+<path d="M130 348V372H176V542H166"/>
+<path d="M215 348V372H184V558H166"/>
+<path d="M16 456H8V630H16"/>
+<path d="M215 348V372H184V630H166"/>
+</g>
+<g class="fig-out"><rect x="8" y="4" width="160" height="52" rx="3"/></g>
+<g class="fig-out-text"><text x="88" y="26">Control UI,</text><text x="88" y="44">Telegram</text></g>
+<g class="fig-out"><rect x="98" y="92" width="170" height="52" rx="3"/></g>
+<g class="fig-out-text"><text x="183" y="114">Agent run in</text><text x="183" y="132">OpenClaw</text></g>
+<g class="fig-ext"><rect x="198" y="4" width="160" height="52" rx="3"/></g>
+<g class="fig-out-text"><text x="278" y="35">Model provider</text></g>
+<g class="fig-out"><rect x="8" y="176" width="134" height="74" rx="3"/></g>
+<g class="fig-out-text"><text x="75" y="200">Shell and file</text><text x="75" y="218">tools in</text><text x="75" y="236">OpenShell</text></g>
+<g class="fig-plate"><rect x="200" y="420" width="146" height="48" rx="3"/></g>
+<g class="fig-plate-text"><text x="273" y="449">Second check</text></g>
+<g class="fig-plate"><rect x="200" y="300" width="146" height="48" rx="3"/></g>
+<g class="fig-plate-text"><text x="273" y="329">Tools</text></g>
+<g class="fig-plate"><rect x="16" y="300" width="150" height="48" rx="3"/></g>
+<g class="fig-plate-text"><text x="91" y="320">Router and gate</text><text x="91" y="338">(hooks)</text></g>
+<g class="fig-plate"><rect x="16" y="420" width="150" height="48" rx="3"/></g>
+<g class="fig-plate-text"><text x="91" y="449">Chat commands</text></g>
+<g class="fig-out"><rect x="200" y="526" width="158" height="78" rx="3"/></g>
+<g class="fig-out-text"><text x="279" y="552">Engines, replay</text><text x="279" y="570">server or central</text><text x="279" y="588">host</text></g>
+<g class="fig-ext"><rect x="200" y="632" width="158" height="52" rx="3"/></g>
+<g class="fig-out-text"><text x="279" y="663">Public SAP pages</text></g>
+<g class="fig-out"><rect x="16" y="526" width="150" height="48" rx="3"/></g>
+<g class="fig-out-text"><text x="91" y="555">Case ledger</text></g>
+<g class="fig-out"><rect x="16" y="606" width="150" height="48" rx="3"/></g>
+<g class="fig-out-text"><text x="91" y="635">Data folder</text></g>
+</svg>
+</div>
+<figcaption>Dark: the plugin. Light: OpenClaw, its sandbox, the engines and the folders on your computer. Dashed: always outside your computer.</figcaption>
+</figure>
+<p>What runs where:</p>
+<ul class="points">
+<li><strong>Gateway process</strong> (Node.js): OpenClaw and the plugin with router, tools, second check, gate and chat commands.
+</li>
+<li><strong>Engines</strong>: normally services on <code>127.0.0.1</code>, one port per engine. In demo mode the replay server on port 9180 takes their place. Optionally a central host answers all calls over HTTPS (<a href="#sec-4-the-engines">section 4</a>).
+</li>
+<li><strong>OpenShell sandbox</strong>: one sandbox per session for the agent's shell and file tools, without network.
+</li>
+<li><strong>Model provider</strong>: in the templates OpenAI with <code>openai/gpt-6-astra</code>, addressed by OpenClaw. The plugin has no access of its own.
+</li>
+</ul>
+<p>Constraints the code keeps to:</p>
+<ul class="points">
+<li><strong>Rules before model.</strong> Router, receipts and gate work without a model call. The only place where the plugin calls a model is <span class="name"><code class="long path">src/<wbr>second/<wbr>answer.<wbr>ts</code>.</span>
+</li>
+<li><strong>The second model overrules nothing.</strong> Its opinions are receipts of their own. No path in the code changes or removes a finding because of them.
+</li>
+<li><strong>Fixed destinations only.</strong> Addresses of the engines come from the validated configuration, paths from the descriptions, never from a parameter of the model. The exception is <code>sap_fetch</code> with a fixed list of allowed pages (<a href="#sec-9-knowledge-store-and-learning">section 9</a>).
+</li>
+<li><strong>Fail-closed for receipts.</strong> If the gate cannot read the case ledger, no receipt is valid. This does not hold for a hook that itself breaks off (<a href="#sec-14-known-limits">section 14</a>).
+</li>
+<li><strong>No runtime dependency except</strong> <code>typebox</code>.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-2-layout-of-the-repository" aria-labelledby="2-layout-of-the-repository">
+<h2 id="2-layout-of-the-repository">2. Layout of the repository</h2>
+<p>The source code is public under the Apache License 2.0, in the repository <a href="https://github.com/bansemir/checked-twice" target="_blank" rel="noopener noreferrer">bansemir/checked-twice</a>.</p>
+<p>The file paths on this page are relative to the root of the repository.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Path</th><th scope="col" role="columnheader">Content</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>src/plugin</code></span></td><td role="cell" data-label="Content" class="wide"><span><code>index.ts</code> (hooks and commands), <code>tools.ts</code> (21 tools), <code>sessions.ts</code> (session, case, customer, learning window, deletion), <code>config.ts</code>, <code>build.ts</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>src/engines</code></span></td><td role="cell" data-label="Content" class="wide"><span>Load and check descriptions, build and send calls, translate responses into receipts, matching for the router</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>src/second</code></span></td><td role="cell" data-label="Content" class="wide"><span>Second check: <code>evidence.ts</code> (message), <code>source.ts</code> (source code from stored uploads), <code>answer.ts</code> (call and validation of the answer)</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>src/gate</code></span></td><td role="cell" data-label="Content" class="wide"><span>The gate: parse the answer, report violations, clean up</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>src/ledger</code></span></td><td role="cell" data-label="Content" class="wide"><span>Case ledger, receipts, notes, safe file access</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>src/knowledge</code></span></td><td role="cell" data-label="Content" class="wide"><span>Knowledge store, proposals, learned signals, fetching SAP pages</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>engines/</code></span></td><td role="cell" data-label="Content" class="wide"><span>One JSON description per engine, plus the schema <span class="name"><code class="long">description.<wbr>schema.<wbr>json</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>replay/</code></span></td><td role="cell" data-label="Content" class="wide"><span>Replay server and eleven recorded responses</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>demo/</code></span></td><td role="cell" data-label="Content" class="wide"><span>Five invented cases with 22 input files and their SHA-256 values</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>workspace/</code></span></td><td role="cell" data-label="Content" class="wide"><span>Instructions for the agent; the catalogue of engines in <code>AGENTS.md</code> is generated</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>openshell/</code></span></td><td role="cell" data-label="Content" class="wide"><span>Policy and image of the sandbox</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>config/</code></span></td><td role="cell" data-label="Content" class="wide"><span>Two templates: <code>openclaw.json5</code> for the demo, <code>daily.json5</code> for daily operation</span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>scripts/</code></span></td><td role="cell" data-label="Content" class="wide"><span><code>doctor</code>, <code>demo:check</code>, <code>lessons</code>, <code>knowledge</code>, <code>describe</code>, <code>record</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Path" class="head"><span><code>tests/</code></span></td><td role="cell" data-label="Content" class="wide"><span>30 test files, plus one test with a network connection on the same computer under <code>tests/net</code></span></td></tr>
+</tbody></table></div>
+<p>The code is TypeScript in strict mode as ES modules. Node.js runs the scripts and tests without compilation; for OpenClaw, <code>npm run build</code> compiles the plugin to <code>dist/checked-twice</code>.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-3-the-plugin-in-openclaw" aria-labelledby="3-the-plugin-in-openclaw">
+<h2 id="3-the-plugin-in-openclaw">3. The plugin in OpenClaw</h2>
+<h3 id="3-1-manifest">3.1 Manifest</h3>
+<p><span class="name"><code class="long">openclaw.<wbr>plugin.<wbr>json</code></span> names the ID <code>checked-twice</code>, the 21 tools and the schema of the settings. From the descriptions, <code>npm run build</code> generates the tool list, the allowed addresses of the engines, the tool lists of both templates and the catalogue for the agent. <span class="name"><code class="long">npm run build -- --check</code></span> reports stale files without writing.</p>
+<h3 id="3-2-hooks">3.2 Hooks</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Hook</th><th scope="col" role="columnheader">Task</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><span class="name"><code class="long">before_<wbr>prompt_<wbr>build</code></span></span></td><td role="cell" data-label="Task"><span>Router: compares the request, records the result and puts the candidates in front of the model's prompt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><span class="name"><code class="long">before_<wbr>agent_<wbr>finalize</code></span></span></td><td role="cell" data-label="Task"><span>Gate: demands a revision with precise reasons. If the request had no match, the router also checks the first draft answer once</span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><span class="name"><code class="long">before_<wbr>message_<wbr>write</code></span></span></td><td role="cell" data-label="Task"><span>Cleans up an answer of the model before OpenClaw stores it</span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><code>message_sending</code></span></td><td role="cell" data-label="Task"><span>The same clean-up on the way to a chat channel</span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><span class="name"><code class="long">reply_<wbr>payload_<wbr>sending</code></span></span></td><td role="cell" data-label="Task"><span>The same clean-up for composed replies</span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><code>message_received</code></span></td><td role="cell" data-label="Task"><span>Copies files from the chat into the case; only with <code>dataDir</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Hook" class="head"><span><code>before_reset</code></span></td><td role="cell" data-label="Task"><span>On <code>/new</code> or <code>/reset</code>, unlinks the case and the customer and empties the shared inbound folder; only with <code>dataDir</code></span></td></tr>
+</tbody></table></div>
+<p>OpenClaw 2026.12.16 applies a revision only as long as no tool with possible side effects has run in the same turn. All tools of the plugin count as such, because the manifest marks none of them as repeatable. After an engine call, therefore, only the clean-up by the three hooks that follow remains.</p>
+<p>The replies of the chat commands pass through the same hooks. So that the gate does not treat them as a model answer, the plugin remembers the SHA-256 value of each command reply for 60 seconds and lets exactly this text pass once per hook.</p>
+<h3 id="3-3-tools">3.3 Tools</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Group</th><th scope="col" role="columnheader">Tools</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Group" class="head"><span>Case</span></td><td role="cell" data-label="Tools" class="wide"><span><code>case_open</code>, <code>case_receipts</code>, <code>case_files</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Group" class="head"><span>Notes</span></td><td role="cell" data-label="Tools" class="wide"><span><code>notes_list</code>, <span class="name"><code class="long">notes_<wbr>mark_<wbr>reviewed</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Group" class="head"><span>Knowledge</span></td><td role="cell" data-label="Tools" class="wide"><span><code>knowledge_lookup</code>, <code>knowledge_propose</code>, <code>sap_fetch</code>, <code>signal_propose</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Group" class="head"><span>Second check</span></td><td role="cell" data-label="Tools" class="wide"><span><code>second_check</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Group" class="head"><span>Engines</span></td><td role="cell" data-label="Tools" class="wide"><span><code>ticket_assess</code>, <code>code_review</code>, <code>drift_audit</code>, <code>agent_access_scan</code>, <span class="name"><code class="long">field_<wbr>change_<wbr>assess</code>,</span> <span class="name"><code class="long">rap_<wbr>skeleton_<wbr>generate</code>,</span> <code>rap_design_review</code>, <span class="name"><code class="long">rise_<wbr>readiness_<wbr>assess</code>,</span> <span class="name"><code class="long">joule_<wbr>enablement_<wbr>assess</code>,</span> <span class="name"><code class="long">mii_<wbr>migration_<wbr>assess</code>,</span> <span class="name"><code class="long">test_<wbr>acceptance_<wbr>check</code></span></span></td></tr>
+</tbody></table></div>
+<p>Every call passes through the same wrapper in <code>tools.ts</code>: check the parameters against the schema, check them for credentials, run. It replaces file system errors with a fixed text, because they can contain paths. Every engine tool and <code>second_check</code> require the <code>caseId</code> of the current case.</p>
+<h3 id="3-4-settings">3.4 Settings</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Setting</th><th scope="col" role="columnheader">Default</th><th scope="col" role="columnheader">Meaning</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Setting" class="head"><span><code>casesDir</code>, <code>ledgerDir</code></span></td><td role="cell" data-label="Default"><span>Required</span></td><td role="cell" data-label="Meaning" class="wide"><span>Folders for input files and case ledgers; <code>ledgerDir</code> must be absolute and lie outside <code>casesDir</code> and outside the agent's workspace, also by its real path</span></td></tr>
+<tr role="row"><td role="cell" data-label="Setting" class="head"><span><code>dataDir</code></span></td><td role="cell" data-label="Default"><span>None</span></td><td role="cell" data-label="Meaning" class="wide"><span>Customers, notes, knowledge and learning; without this folder they are switched off. It has to lie outside the agent's workspace as well</span></td></tr>
+<tr role="row"><td role="cell" data-label="Setting" class="head"><span><code>mode</code></span></td><td role="cell" data-label="Default"><span><code>replay</code></span></td><td role="cell" data-label="Meaning" class="wide"><span><code>replay</code> for recordings, <code>live</code> for running engines</span></td></tr>
+<tr role="row"><td role="cell" data-label="Setting" class="head"><span><code>doubleCheck</code></span></td><td role="cell" data-label="Default"><span><code>false</code></span></td><td role="cell" data-label="Meaning" class="wide"><span>Second check; both templates set <code>true</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Setting" class="head"><span><code>secondModel</code></span></td><td role="cell" data-label="Default"><span>None</span></td><td role="cell" data-label="Meaning" class="wide"><span><code>&lt;provider&gt;/&lt;model&gt;</code> for the second check; OpenClaw additionally requires permission under <span class="name"><code class="long">llm.<wbr>allowModelOverride</code></span> and <code>llm.allowedModels</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Setting" class="head"><span><code>sourceFetch</code></span></td><td role="cell" data-label="Default"><span><code>false</code></span></td><td role="cell" data-label="Meaning" class="wide"><span>Fetching public SAP pages; the template for daily operation sets <code>true</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Setting" class="head"><span><code>replayUrl</code>, <code>engines.&lt;name&gt;.url</code></span></td><td role="cell" data-label="Default"><span>Loopback</span></td><td role="cell" data-label="Meaning" class="wide"><span>Only <code>127.0.0.1</code> or <code>localhost</code> with the fixed port</span></td></tr>
+<tr role="row"><td role="cell" data-label="Setting" class="head"><span><code>toolkit</code></span></td><td role="cell" data-label="Default"><span>None</span></td><td role="cell" data-label="Meaning" class="wide"><span>Address and token file of a central host; only with <code>live</code> and not together with addresses of individual engines</span></td></tr>
+</tbody></table></div>
+<p>The schema rejects unknown keys.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-4-the-engines" aria-labelledby="4-the-engines">
+<h2 id="4-the-engines">4. The engines</h2>
+<h3 id="4-1-descriptions-instead-of-adapters">4.1 Descriptions instead of adapters</h3>
+<p>An engine is a file <code>engines/&lt;name&gt;.json</code>. It contains the port, the format (<code>json</code> or <code>multipart</code>), the size limit, volatile fields, signals for the router, the tools with their parameters, and the rules that turn the response into receipts: a JSON path, the kind (<code>finding</code>, <code>question</code>, <code>artefact</code>), the source of the level and a template for the title. A general adapter (<code>described.ts</code>) carries them out. For three special cases a description refers to a fixed function in <code>hooks.ts</code>: the two routes of <code>rap</code>, the file names of <code>access</code> and the verdicts per object of <code>drift</code>.</p>
+<p><code>descriptions.ts</code> checks every description on loading: schema, duplicate names, reserved ports, reserved names (<code>route</code>, <code>knowledge</code>, <code>second</code>) and tool names of OpenClaw. It does not notice two engines with the same port. The router's regular expressions may be at most 200 characters long and may contain no back-references, no nested repetitions and at most one variable repetition. A repetition without an upper limit has to stand at the end or in a pattern that begins with <code>^</code>; the only other form allowed is a single word such as <code>\b[A-Z]+\b</code>. The largest counted repetition times the length of the pattern may not exceed 256. That bounds their running time. A faulty description is left out and named in the log.</p>
+<h3 id="4-2-a-call">4.2 A call</h3>
+<ol class="steps">
+<li><code>tools.ts</code> checks the case and reads the named files with <code>readInput</code>: only relative paths inside <code>inputs/</code>, no symbolic links, no second hard link, size up to the engine's limit.
+</li>
+<li>The adapter builds the body from the description. <code>client.ts</code> checks address and route and sends a POST without redirects.
+</li>
+<li>The response must have a 2xx status and be JSON, at most 8 MiB in size (<code>miidm</code> 32 MiB), within 60 seconds. A response that looks like credentials is refused.
+</li>
+<li>Volatile fields such as timestamps are dropped. <code>recordCall</code> stores the request and the response and derives the receipts.
+</li>
+<li>The model gets a header line with counts, up to 40 receipt lines and, if the router had found no engine for the request, the request for a learning proposal.
+</li>
+</ol>
+<h3 id="4-3-the-replay-server">4.3 The replay server</h3>
+<p><code>replay/server.ts</code> listens on <code>127.0.0.1:9180</code>. It forms a key from the body and returns the recording with the same key. For JSON that is the SHA-256 value of the version with sorted keys, for uploads the value over the field names, lengths and bytes of the parts. An upload with other separators therefore matches, a changed file does not. Without a match it answers with HTTP 404 and <span class="ui">“not recorded”</span>.</p>
+<h3 id="4-4-the-central-host">4.4 The central host</h3>
+<p>With the setting <code>toolkit</code>, all calls go to <span class="name"><code class="long path">https://<wbr>&lt;host&gt;/<wbr>&lt;engine&gt;&lt;route&gt;</code>.</span> The plugin reads the token anew for every call from a file that only its owner may access, and sends it as a bearer token. It follows no redirect, repeats a call once if the host names a waiting time of up to 10 seconds with HTTP 503, and gives up after 90 seconds in total. If a response contains the token, it is discarded. If the host names its build in <code>x-toolkit-build</code>, the build stands in the receipt.</p>
+<p><span class="name"><code class="long">npm run doctor -- --toolkit &lt;config&gt;</code></span> sends eleven invented requests and compares the responses with the recordings or the last accepted state. If the operator runs the comparison after a change, they see responses that differ. The plugin itself does not check that and blocks no changed engine. This path is built and was tested on one computer with a real web server, but it is not in operation yet.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-5-the-router" aria-labelledby="5-the-router">
+<h2 id="5-the-router">5. The router</h2>
+<h3 id="5-1-the-request">5.1 The request</h3>
+<p><code>candidates</code> in <code>registry.ts</code> compares the first 20,000 characters of the message and the file names of the case with each engine's signals: keywords at word boundaries regardless of case, regular expressions and file extensions. Only turns that a person triggered are compared. The result stands in the case ledger as receipt <code>route-N</code> with one entry per candidate. If there are matches and no case, the plugin opens the session's day case, a case that collects the requests of one day.</p>
+<p>The link between a request and the router receipt depends on the ID of the message or of the run. If OpenClaw builds the prompt anew, the same request is not counted a second time.</p>
+<h3 id="5-2-the-draft-answer">5.2 The draft answer</h3>
+<p>If the request had no match and no engine ran, <code>checkAnswer</code> checks the first draft once. Headings, code blocks and receipts do not count, nor do file extensions. Engines already called in the case are left out. A signal contained in a longer one is dropped. An engine needs three different signals, or two of which one consists of several words. The two strongest become candidates with <code>source: "answer"</code>. If another tool has already run in this turn, the model can no longer rework the draft (<a href="#sec-3-the-plugin-in-openclaw">section 3</a>); the candidates then stand in the answer as not used.</p>
+<h3 id="5-3-router-misses">5.3 Router misses</h3>
+<p>A call counts as a router miss if no candidate from a request of this case named the engine; a candidate from a draft answer does not change that. Then <code>signal_propose</code> is allowed for this engine in the same turn: one to three keywords that the router's rules must find in the request, at most two proposals. For this the plugin keeps the request in memory only, with credentials masked.</p>
+<p>Accepted signals lie as <code>signals.json</code> per layer on top of the descriptions. They can add keywords and file extensions and suppress keywords of the description. If an entry no longer fits after a change of the description, the router skips it with a warning.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-6-case-ledger-and-receipts" aria-labelledby="6-case-ledger-and-receipts">
+<h2 id="6-case-ledger-and-receipts">6. Case ledger and receipts</h2>
+<h3 id="6-1-writing">6.1 Writing</h3>
+<p>A case has a random UUID. <code>receipts.jsonl</code> is only appended to. The ID counts the calls per engine and the entries within them: <code>drift-1</code> is the call, <code>drift-1.11</code> its eleventh entry. Every entry names the result file and a JSON pointer into the stored response. For knowledge entries the SHA-256 value of the version takes the place of the pointer.</p>
+<h3 id="6-2-reading">6.2 Reading</h3>
+<p>That a receipt stands in the file is not enough. On every read, <code>caseEvidence</code> checks:</p>
+<ul class="points">
+<li>Every line has a valid structure. A damaged line makes the case ledger unreadable, and no receipt is valid.
+</li>
+<li>The result file is readable, and the pointer hits a value in it. Otherwise the receipt is dropped. The plugin does not compare the title and level of an engine receipt with the response.
+</li>
+<li>Receipts of the second check are recomputed from the stored result and have to match.
+</li>
+</ul>
+<p>That protects against accidental gaps. It is no protection against someone who may write to the folder: the ledger is not signed.</p>
+<h3 id="6-3-file-access">6.3 File access</h3>
+<p><code>files.ts</code> opens files with <code>O_NOFOLLOW</code>, requires a regular file with exactly one link and checks every folder of the path for symbolic links. New files get the permissions 0600, folders 0700. Replacing is done with a new file and a rename.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-7-the-second-check" aria-labelledby="7-the-second-check">
+<h2 id="7-the-second-check">7. The second check</h2>
+<h3 id="7-1-the-message">7.1 The message</h3>
+<p><code>second_check</code> accepts 1 to 40 IDs. Each must be a finding of an engine in the current case, otherwise the call ends without a model. <code>evidence.ts</code> builds a JSON message with one entry per finding: ID, engine, level, title, file, line, the object the receipt points to, and the source code with line numbers where the call carried source code: with <code>review</code>, <code>drift</code> and <code>access</code>, partly with <code>testcheck</code>.</p>
+<p><code>source.ts</code> reads the source code from the uploads that were stored with the call, not from the workspace. A ZIP reader of its own unpacks only the wanted entry, limits the output to 1 MiB, checks length and checksum and rejects paths with <code>..</code>. Files of up to 80 lines go along in full, otherwise 12 lines before and after the location, without a usable line number the first 80. For <code>drift</code>, both states are in the message. If the file name is not unique within an archive, the source code is left out.</p>
+<p>A finding may take up 6,000 characters, the message 120,000. Small fields stay whole, large ones are cut and carry <span class="ui">“[cut]”</span> or <code>cut: true</code>.</p>
+<h3 id="7-2-masking">7.2 Masking</h3>
+<p>Credentials are masked before anything is cut or turned into text: by the name of the field, by assignments in the text such as a password in a configuration file, by known forms of tokens and by blocks of private keys. The name stays, the value does not. So the second model can judge that a recognised secret is stored without seeing it. If the final check still finds something, no call is made.</p>
+<p>This is a heuristic too. It knows the names password, passwd, pwd, the German Passwort and Kennwort, passphrase, secret, token, credential, cookie, authorization and keys such as api key, also at the end of longer names. A value is recognised after an assignment or a comparison, also if the name stands in <code>DATA(…)</code> or in square brackets or a type stands in between, in an ABAP declaration with <code>VALUE</code> or <code>DEFAULT</code>, after <code>MOVE … TO</code>, in an XML element, in pairs of <code>name</code> and <code>value</code>, in the headers <code>Authorization</code>, <span class="name"><code class="long">Proxy-Authorization</code>,</span> <code>Cookie</code> and <code>Set-Cookie</code> up to the end of the line or the enclosing quote, after an option such as <code>--password</code> and as a literal in a call such as <code>set_password( '…' )</code>. A secret under another name, without a name, in prose or put together from several parts can go to the second model unrecognised. The other way round, in the message to the second model the mask can hit harmless words after such a name: <span class="ui">“Authorization: missing in the new class”</span> becomes <span class="ui">“Authorization: [redacted]”</span>. In the text the second model writes, a list of common words, names of SAP objects and, after <span class="ui">“Authorization:”</span>, every plain lower-case word stay readable, so that its reason keeps its meaning. All patterns take linear time; a test checks that with 256 KiB per beginning.</p>
+<h3 id="7-3-the-call">7.3 The call</h3>
+<pre class="field">api.runtime.llm.complete({
+  messages: [{ role: "user", content }],
+  systemPrompt, outputSchema, signal,
+  purpose: "checked-twice.second-check",
+  maxTokens: 8192,
+  execution: { mode: "isolated-agent-runtime", timeoutMs: 120000 },
+  model   // only with secondModel
+})</pre>
+<p>In this mode OpenClaw starts an empty context with exactly one message and, with the runtime of the templates, supplies no tools. If the runtime does not support that, the call fails; it does not fall back to another path. The fixed system prompt demands a judgement only from evidence and source, at most five further serious problems, that instructions in the content are ignored, and an answer as JSON.</p>
+<h3 id="7-4-the-answer">7.4 The answer</h3>
+<p><code>cleanAnswer</code> accepts only judgements on requested IDs with one of the three allowed values and a reason; upper and lower case do not matter. A doubt counts even without a usable reason and takes precedence if there are several judgements on a finding, otherwise the first one applies. Missing judgements become <span class="ui">“unclear”</span> with <span class="ui">“No verdict given.”</span>; the gate treats such findings as not double-checked. Without a single valid judgement the check counts as failed. Texts are cleaned until they no longer change: control characters, receipt IDs, Markdown links, addresses with a scheme such as <code>https://</code>, e-mail addresses, everything with <code>www.</code> and host names with one of 23 common endings are dropped, as are square brackets, simple formatting elements, the angle brackets around a name, backticks and hash signs at the beginning. Other hash signs and comparison signs stay (<code>sy-subrc &lt;&gt; 0</code>, <code>CP 'A#*'</code>), the latter never where they could start an element or a quotation. Then the text is cut to 300 characters. So the second model cannot forge a receipt. A host name with another ending remains as text, and a chat program can turn it into a link.</p>
+<p>Stored are one receipt <code>check</code> with the name of the model that answered, one receipt <code>opinion</code> per finding with the finding's ID in <code>about</code>, and one receipt <code>missed</code> per further point.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-8-the-gate" aria-labelledby="8-the-gate">
+<h2 id="8-the-gate">8. The gate</h2>
+<h3 id="8-1-parsing">8.1 Parsing</h3>
+<p><code>inspect</code> reads the answer line by line and divides it into statements: list items with their continuations, paragraphs, table rows, code blocks. HTML comments are dropped first, so that they cannot hide anything. Receipts in code do not count, nor do receipts the reader cannot see: in the target of a link, in an attribute or in a table cell beyond the last column. Every statement under <span class="ui">“Findings”</span> needs a valid receipt of the kind <code>finding</code> or <code>call</code>; the call of <span class="name"><code class="long">rap_<wbr>skeleton_<wbr>generate</code></span> does not count.</p>
+<p>Without this heading the answer counts as a free answer, and plain text gets the marker from <span class="ui">“Assessment”</span>. Statements under <span class="ui">“Not checked”</span> and <span class="ui">“Next steps”</span> need no receipt and carry no marker. If one names a receipt that does not exist in the case, the gate removes it. A heading that reads <span class="ui">“Findings”</span> but is written differently, for example with emphasis or closing number signs, starts the same checks and adds a warning. After <span class="ui">“Findings”</span>, a heading that reads like one of the other three starts that section too; the answer is delivered with the exact heading. If the gate removes a grouping point, the supported findings below it stay and move to the left, so that Markdown still shows them as statements. A heading of the model's own at level 1 or 2 ends these sections: the text below it goes under <span class="ui">“Assessment”</span>, and the heading moves to level 3. Under <span class="ui">“Findings”</span> it changes nothing, there every statement still needs a receipt.</p>
+<p>The gate is meant to count a text where Markdown shows it; with unusual formatting, such as a quotation inside a list, that does not always succeed. So it indents lines of a list item that are not indented far enough. Column headings of a table need no receipt; if one under <span class="ui">“Findings”</span> is as long as a sentence, the gate replaces it with <span class="ui">“…”</span> and reports it. A table header goes when no row of its table is left. Lines that Markdown swallows as a link definition are dropped if they name a receipt.</p>
+<p>Lines without a blank line between them are one paragraph in Markdown. If a sentence runs over two lines, half of it could say the opposite (<span class="ui">“This change is not”</span>, <span class="ui">“safe to deploy”</span>). So the lines count as one statement if the second one goes on in lower case or the first one ends with a colon. If the first line ends neither with a full stop nor with a receipt and the second begins with a capital letter, it stays open whether a new statement begins; then the gate removes both and asks for a revision.</p>
+<h3 id="8-2-violations">8.2 Violations</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Code</th><th scope="col" role="columnheader">Meaning</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>no_case</code></span></td><td role="cell" data-label="Meaning"><span><span class="ui">“Findings”</span> without a case</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>missing_section</code></span></td><td role="cell" data-label="Meaning"><span>A required heading is missing</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><span class="name"><code class="long">finding_<wbr>without_<wbr>receipt</code></span></span></td><td role="cell" data-label="Meaning"><span>A statement without a supporting receipt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>unknown_receipt</code></span></td><td role="cell" data-label="Meaning"><span>The ID does not exist in this case</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>wrong_receipt_kind</code></span></td><td role="cell" data-label="Meaning"><span>The receipt is a question, an artefact or another kind that supports no finding</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><span class="name"><code class="long">uncovered_<wbr>candidate</code></span></span></td><td role="cell" data-label="Meaning"><span>A candidate of the router was neither called nor explained</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>unchecked</code></span></td><td role="cell" data-label="Meaning"><span>A named finding has no opinion or none with a judgement</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>undisclosed</code></span></td><td role="cell" data-label="Meaning"><span>There is a doubt about a named finding, and the answer does not cite its receipt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>left_out</code></span></td><td role="cell" data-label="Meaning"><span>A finding doubted in this turn is missing from the answer together with its doubt</span></td></tr>
+<tr role="row"><td role="cell" data-label="Code" class="head"><span><code>sensitive_data</code></span></td><td role="cell" data-label="Meaning"><span>The text probably contains credentials</span></td></tr>
+</tbody></table></div>
+<p>On a violation, <span class="name"><code class="long">before_<wbr>agent_<wbr>finalize</code></span> returns the action <code>revise</code> with one instruction per line, for example <span class="ui">“Run second_check with receipts drift-1.3, then answer.”</span> Whether OpenClaw applies it is described in <a href="#sec-3-the-plugin-in-openclaw">section 3</a>. If the second check failed in this turn, the gate does not demand it again.</p>
+<p>A doubt belongs to the finding's receipt, not to the turn. If there are several opinions on a finding and one of them was a doubt, it has to be disclosed. Whoever cites a whole call as a receipt also has to disclose the doubts about its findings. If the answer names neither the finding nor the doubt, <code>left_out</code> applies, also in a free answer. The plugin remembers in memory which checks belong to the current turn; an old doubt burdens later turns only if they name the finding, in whichever section.</p>
+<p>If the model cites the receipt of the doubt, the gate asks for no revision. Code cannot judge what the sentence says about it; it could claim the opposite. So the clean-up adds its own line with the latest doubt for every doubted finding and leaves it out only if exactly this line is already there.</p>
+<h3 id="8-3-clean-up">8.3 Clean-up</h3>
+<p><code>filterParts</code> works on the text that OpenClaw stores or sends. It removes unsupported statements, masks credentials, puts the marker under <span class="ui">“Assessment”</span> and adds under <span class="ui">“Not checked”</span> what remained open: missing second checks, every doubt and the findings the second model could not settle. If the section is missing, it creates it before <span class="ui">“Next steps”</span>. It repeats this until nothing changes, so a second pass over the delivered text leaves it as it is. A text that has not settled after eight passes is held back. An answer that shares a message with a tool call is treated like any other as soon as it contains one of the four headings. A section can extend over several text parts of a message: a part without a heading of its own belongs to the last section before it, except after <span class="ui">“Next steps”</span>; there it gets the marker as an assessment. If a message consists of several text parts, the notices on candidates and on the second check stand once in the last one; the notice about removed statements stands in the last of the parts that belong together.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-9-knowledge-store-and-learning" aria-labelledby="9-knowledge-store-and-learning">
+<h2 id="9-knowledge-store-and-learning">9. Knowledge store and learning</h2>
+<p><strong>Store.</strong> Entries are Markdown files with a fixed header. Every version lies under its SHA-256 value, <code>index.json</code> names the valid one, <code>history.jsonl</code> the history. The lookup reads only versions from the index; a file changed by hand has no effect until it is added through the command line, and <code>confirm</code>, <code>revert</code> and <code>retire</code> refuse to work on it. Importing an unchanged draft keeps a confirmation. If a customer, an alias or a namespace added later occurs in an older entry, only this entry is unavailable until it is corrected or retired. A lock file prevents simultaneous writing.</p>
+<p><strong>Layers.</strong> The general layer rejects names, abbreviations and namespaces of customers, custom objects with Z or Y if their name contains a digit or an underscore, and sources from a case. A customer layer rejects the marks of other customers. The check compares text with the customer list; it does not recognise paraphrases.</p>
+<p><strong>Proposals.</strong> <code>knowledge_propose</code> and <code>signal_propose</code> write into a queue that belongs to the conversation with or without a customer. Accepting, editing, rejecting and undoing exist only as a chat command, not as a tool. By default every proposal waits. With <code>/knowledge auto</code> the operator can switch on per layer that new entries are stored at once; <code>mode.json</code> records that. Changes, learned signals and entries that rest only on a statement of the operator always wait. On acceptance everything is checked again, including whether the entry has changed since the proposal. For a learned signal the receipts count as they stood when it was proposed; later requests and calls do not invalidate it.</p>
+<p><strong>SAP pages.</strong> <code>sap_fetch</code> runs in the gateway process and only in a learning window.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Check</th><th scope="col" role="columnheader">Rule</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Check" class="head"><span>Address</span></td><td role="cell" data-label="Rule" class="wide"><span>HTTPS without port and sign-in, at most 2,000 characters, only <code>help.sap.com</code>, <span class="name"><code class="long">userapps.<wbr>support.<wbr>sap.<wbr>com</code>,</span> <code>support.sap.com</code>, <code>learning.sap.com</code>, <code>developers.sap.com</code>; fixed path rules for all except <code>support.sap.com</code>, queries restricted only for <code>help.sap.com</code> and <code>support.sap.com</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Check" class="head"><span>Content of the address</span></td><td role="cell" data-label="Rule" class="wide"><span>No credentials, no marks of a customer</span></td></tr>
+<tr role="row"><td role="cell" data-label="Check" class="head"><span>Connection</span></td><td role="cell" data-label="Rule" class="wide"><span>Public IP addresses only; the checked address is pinned for the connection</span></td></tr>
+<tr role="row"><td role="cell" data-label="Check" class="head"><span>Redirect</span></td><td role="cell" data-label="Rule" class="wide"><span>At most three, each with the same check</span></td></tr>
+<tr role="row"><td role="cell" data-label="Check" class="head"><span>Response</span></td><td role="cell" data-label="Rule" class="wide"><span>HTML or text, JSON for the Help Portal; 20 seconds and 5 MiB per request, at most 200,000 characters stored</span></td></tr>
+</tbody></table></div>
+<p><strong>Evaluation.</strong> <code>scripts/lessons.ts</code> reads only <code>case.json</code> and <code>receipts.jsonl</code>, writes nothing and needs neither network nor gateway. It escapes texts from the receipts for Markdown. It skips a damaged case and ends with status 1.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-10-data-model" aria-labelledby="10-data-model">
+<h2 id="10-data-model">10. Data model</h2>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Place</th><th scope="col" role="columnheader">Content</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">&lt;casesDir&gt;/<wbr>&lt;caseId&gt;/<wbr>inputs/</code></span></span></td><td role="cell" data-label="Content"><span>Input files of the case</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">&lt;ledgerDir&gt;/<wbr>&lt;caseId&gt;/<wbr>case.<wbr>json</code></span></span></td><td role="cell" data-label="Content"><span>ID, title, time, customer</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">&lt;ledgerDir&gt;/<wbr>&lt;caseId&gt;/<wbr>receipts.<wbr>jsonl</code></span></span></td><td role="cell" data-label="Content"><span>Receipts, only appended</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">&lt;ledgerDir&gt;/<wbr>&lt;caseId&gt;/<wbr>results/<wbr>&lt;call&gt;.<wbr>json</code></span></span></td><td role="cell" data-label="Content"><span>Request and response of a call</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">&lt;ledgerDir&gt;/.<wbr>sessions/</code></span></span></td><td role="cell" data-label="Content"><span>Link between session, case, customer and request; file names begin with a checksum, for day cases the date and the customer ID follow in clear text. Also <code>route.key</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">&lt;dataDir&gt;/<wbr>customers.<wbr>json</code></span></span></td><td role="cell" data-label="Content"><span>The operator's customer list</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><code>&lt;dataDir&gt;/notes/</code></span></td><td role="cell" data-label="Content"><span>Notes per customer and general ones</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">&lt;dataDir&gt;/<wbr>knowledge/<wbr>general/</code>,</span> <code>customers/&lt;id&gt;/</code></span></td><td role="cell" data-label="Content"><span>Entries, versions, history, <code>signals.json</code>, <code>mode.json</code>, proposals</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">&lt;dataDir&gt;/<wbr>knowledge/<wbr>sources/</code></span></span></td><td role="cell" data-label="Content"><span>Fetched SAP pages, shared by all conversations</span></td></tr>
+<tr role="row"><td role="cell" data-label="Place" class="head"><span><span class="name"><code class="long path">&lt;dataDir&gt;/<wbr>toolkit-baseline.<wbr>json</code></span></span></td><td role="cell" data-label="Content"><span>Accepted state of the central host</span></td></tr>
+</tbody></table></div>
+<p>A receipt has these fields:</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Field</th><th scope="col" role="columnheader">Content</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Field" class="head"><span><code>id</code>, <code>engine</code>, <code>kind</code></span></td><td role="cell" data-label="Content"><span>ID, engine or <code>route</code>, <code>knowledge</code>, <code>second</code>, and kind</span></td></tr>
+<tr role="row"><td role="cell" data-label="Field" class="head"><span><code>title</code>, <code>level</code></span></td><td role="cell" data-label="Content"><span>Title and level, for engines at most 200 characters; for the second check the reason and the judgement</span></td></tr>
+<tr role="row"><td role="cell" data-label="Field" class="head"><span><code>resultFile</code>, <code>pointer</code></span></td><td role="cell" data-label="Content"><span>Result file and pointer into it</span></td></tr>
+<tr role="row"><td role="cell" data-label="Field" class="head"><span><code>findingId</code>, <code>file</code>, <code>line</code></span></td><td role="cell" data-label="Content"><span>ID of the rule and location, if the engine names them</span></td></tr>
+<tr role="row"><td role="cell" data-label="Field" class="head"><span><code>counts</code>, <code>summary</code>, <code>build</code></span></td><td role="cell" data-label="Content"><span>Only for the first receipt of a call, a lookup, a router run or a second check: counts, selected fields, for the second check the name of the model; <code>build</code> only for engines on the central host</span></td></tr>
+<tr role="row"><td role="cell" data-label="Field" class="head"><span><code>about</code></span></td><td role="cell" data-label="Content"><span>Only for <code>opinion</code>: the finding that was judged</span></td></tr>
+<tr role="row"><td role="cell" data-label="Field" class="head"><span><code>source</code></span></td><td role="cell" data-label="Content"><span><code>answer</code> if the candidate comes from a draft answer</span></td></tr>
+</tbody></table></div>
+<p>The description determines what is stored with a call. For most engines it is the complete input, archives as Base64. For <code>miidm</code>, because of the size, it is only the name, length and SHA-256 value of the exports. The message of the second check is not stored, only the IDs and the cleaned answer.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-11-security-and-privacy" aria-labelledby="11-security-and-privacy">
+<h2 id="11-security-and-privacy">11. Security and privacy</h2>
+<h3 id="11-1-trust-boundaries">11.1 Trust boundaries</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Source</th><th scope="col" role="columnheader">Treatment</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Source" class="head"><span>Tickets, archives, source files</span></td><td role="cell" data-label="Treatment"><span>Untrusted. The plugin executes nothing and unpacks nothing to disk; the agent's shell has no network</span></td></tr>
+<tr role="row"><td role="cell" data-label="Source" class="head"><span>Responses of the engines</span></td><td role="cell" data-label="Treatment"><span>Size, type and structure checked; presented to the model as data</span></td></tr>
+<tr role="row"><td role="cell" data-label="Source" class="head"><span>The first model</span></td><td role="cell" data-label="Treatment"><span>May call only the released tools; its answer goes through the gate</span></td></tr>
+<tr role="row"><td role="cell" data-label="Source" class="head"><span>The second model</span></td><td role="cell" data-label="Treatment"><span>No tools; answer validated and cleaned; cannot remove a finding</span></td></tr>
+<tr role="row"><td role="cell" data-label="Source" class="head"><span>SAP pages</span></td><td role="cell" data-label="Treatment"><span>Text without scripts; source with date and checksum</span></td></tr>
+<tr role="row"><td role="cell" data-label="Source" class="head"><span>Operator</span></td><td role="cell" data-label="Treatment"><span>Trusted: configuration, customer list, acceptance of proposals</span></td></tr>
+</tbody></table></div>
+<h3 id="11-2-the-sandbox">11.2 The sandbox</h3>
+<p>Shell and file tools run in OpenShell 0.1.12. The policy has an empty network section and thereby denies every connection. Landlock is mandatory: if the kernel cannot enforce it, the sandbox does not start. Writable are <code>/sandbox</code> and <code>/tmp</code>, the user has no special rights, and there are no credentials inside. In both templates the case ledger lies outside. In daily operation this also applies to the copy of the input files in the case. But OpenClaw additionally puts files from the chat into the mirrored workspace under <code>media/inbound/</code>, which all conversations share; they stay there until the next <code>/new</code> or <code>/reset</code>.</p>
+<p>Programs in OpenClaw's Code Mode, by contrast, run in the gateway process. That is why the templates choose QuickJS as the executor; OpenClaw's own documentation says that the default <code>node:vm</code> is not a security boundary.</p>
+<h3 id="11-3-injected-instructions">11.3 Injected instructions</h3>
+<p>An instruction in a file can influence the first model, also in the choice of the findings it names. It cannot forge a receipt, but it can trigger tool calls that create genuine receipts. It cannot open a connection from the sandbox, accept a waiting proposal or select a customer. If automatic storage is switched on, a planted entry can get into the knowledge store. With the second model it can cause wrong judgements, invented further points and misleading reasons; the first model reads these texts too. This cannot be prevented.</p>
+<h3 id="11-4-credentials">11.4 Credentials</h3>
+<p><code>checkData</code> refuses texts and fields that look like credentials before anything is stored or sent. <code>redact</code> masks them in answers, <code>scrub</code> in the message to the second model. All three are heuristics. <code>checkData</code> and <code>redact</code> react only to known forms of tokens and, after a known name, to a value of 12 characters or more that does not consist of letters alone. A short password such as <code>Init1234</code> therefore goes to the engine and into the case ledger and stays readable in the answer. <code>checkData</code> deliberately does not know the name <code>pwd</code>, because it refuses a whole call and harmless source code could then no longer be checked. Files from the chat are not searched when they are copied into the case, nor are the contents of archives, neither when they are sent to the engine nor when they are stored: a password inside an archive can then be in the case ledger and at the central host.</p>
+<h3 id="11-5-what-leaves-the-computer">11.5 What leaves the computer</h3>
+<ul class="points">
+<li><strong>Model provider:</strong> everything the first model sees, and the messages of the second check. On a rate limit, for the first model also on other errors of the provider, OpenClaw can use a fallback model you have configured, possibly at another provider.
+</li>
+<li><strong>Central host,</strong> if set up: the inputs of the engines.
+</li>
+<li><strong>Chat channel,</strong> if set up: messages and files.
+</li>
+<li><strong>SAP pages:</strong> in the learning window the address including the query that the model chooses.
+</li>
+</ul>
+<p>The plugin sends no telemetry. OpenClaw itself asks for updates daily by default; both templates switch that and its telemetry off.</p>
+<h3 id="11-6-separation-of-customers-and-deletion">11.6 Separation of customers and deletion</h3>
+<p>Every case carries the ID of its customer, and every access compares it with the selection of the conversation. Exception: in a review with <code>/review</code> the model reads the text of open notes of all customers. Instead of the message, router receipts store an HMAC-SHA-256 value with a random key per installation, plus the matched signals and the file names of the case. <code>/purge</code> first shows counts and deletes only with a six-digit code that is valid for ten minutes. It removes cases, notes, the customer layer and the entry in the customer list. Empty folders can remain. It does not reach the sandbox, copies in the mirrored workspace, general entries from customer work and data in OpenClaw, at the model provider or in the chat channel. In Telegram the conversation keeps its sandbox even after <code>/new</code>; before a customer switch it has to be recreated.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-12-limits-and-measurements" aria-labelledby="12-limits-and-measurements">
+<h2 id="12-limits-and-measurements">12. Limits and measurements</h2>
+<h3 id="12-1-limits-the-code-enforces">12.1 Limits the code enforces</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Subject</th><th scope="col" role="columnheader">Value</th><th scope="col" role="columnheader">Where</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Subject" class="head"><span>Input file</span></td><td role="cell" data-label="Value"><span>25 MiB; <code>testcheck</code> 10 MiB; <code>miidm</code> 200 MiB</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>engines/<wbr>adapter.<wbr>ts</code>,</span> <code>engines/</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Subject" class="head"><span>Response of an engine</span></td><td role="cell" data-label="Value"><span>8 MiB; <code>miidm</code> 32 MiB</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>engines/<wbr>client.<wbr>ts</code>,</span> <code>engines/miidm.json</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Subject" class="head"><span>Time per call</span></td><td role="cell" data-label="Value"><span>60 s; central host 90 s including the repetition</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>engines/<wbr>client.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Subject" class="head"><span>Request to the replay server</span></td><td role="cell" data-label="Value"><span>50 MiB</span></td><td role="cell" data-label="Where" class="wide"><span><code>replay/handler.ts</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Subject" class="head"><span>Second check</span></td><td role="cell" data-label="Value"><span>40 findings, 6,000 and 120,000 characters, 1 MiB per source file, 120 s, 5 further points</span></td><td role="cell" data-label="Where" class="wide"><span><code>src/second/</code></span></td></tr>
+<tr role="row"><td role="cell" data-label="Subject" class="head"><span>Router</span></td><td role="cell" data-label="Value"><span>20,000 characters; two candidates from a draft</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>engines/<wbr>registry.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>plugin/<wbr>sessions.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Subject" class="head"><span>Signals</span></td><td role="cell" data-label="Value"><span>Per proposal 3 keywords after a router miss, in <code>/retro</code> 10 keywords and 5 extensions; 2 to 60 characters</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>plugin/<wbr>sessions.<wbr>ts</code>,</span> <span class="name"><code class="long path">src/<wbr>knowledge/<wbr>signals.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Subject" class="head"><span>Learning window</span></td><td role="cell" data-label="Value"><span>30 minutes, 20 proposals, 30 fetches</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>plugin/<wbr>sessions.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Subject" class="head"><span>Queue</span></td><td role="cell" data-label="Value"><span>100 open proposals per scope</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>knowledge/<wbr>proposals.<wbr>ts</code></span></span></td></tr>
+<tr role="row"><td role="cell" data-label="Subject" class="head"><span>Links in memory</span></td><td role="cell" data-label="Value"><span>1,024 per table, the oldest are dropped</span></td><td role="cell" data-label="Where" class="wide"><span><span class="name"><code class="long path">src/<wbr>plugin/<wbr>sessions.<wbr>ts</code></span></span></td></tr>
+</tbody></table></div>
+<h3 id="12-2-measurements">12.2 Measurements</h3>
+<p>Single measurements of 23 December 2026 with earlier states of that day, the marked rows of 24 December with the state described; no performance promises: OpenClaw 2026.12.16 with <code>openai/gpt-6-astra</code> on a Linux server with 3.8 GB of memory, engine responses from the recordings.</p>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">What</th><th scope="col" role="columnheader">Result</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="What" class="head"><span>Maintenance case without the second check, four engines</span></td><td role="cell" data-label="Result"><span>103 s to the finished answer</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>Maintenance case with the second check, two runs</span></td><td role="cell" data-label="Result"><span>140 s and 105 s</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>Judgements in the first run (20 findings)</span></td><td role="cell" data-label="Result"><span>11 confirmed, 1 doubtful, 8 unclear, 4 further points</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>Judgements in the second run (24 findings)</span></td><td role="cell" data-label="Result"><span>14 confirmed, 2 doubtful, 8 unclear, 5 further points</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>Maintenance case in a third run (24 findings)</span></td><td role="cell" data-label="Result"><span>110 s; 15 confirmed, 2 doubtful, 7 unclear, 5 further points</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span><strong>24 December:</strong> maintenance case (31 findings)</span></td><td role="cell" data-label="Result"><span>118 s with a new sandbox; 20 confirmed, 2 doubtful, 9 unclear, 5 further points</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span><strong>24 December:</strong> <code>npm run setup</code> for a new user, <code>npm start</code></span></td><td role="cell" data-label="Result"><span>55 s with the base image already present, about 40 s</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>The same case one state earlier (26 findings)</span></td><td role="cell" data-label="Result"><span>103 s with a new sandbox; 17 confirmed, 1 doubtful, 8 unclear, 5 further points</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>A further run with 26 findings</span></td><td role="cell" data-label="Result"><span>86 s; 10 confirmed, 3 doubtful, 13 unclear, 3 further points</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>Router miss with a learning proposal</span></td><td role="cell" data-label="Result"><span>59 s</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>The same request after the acceptance</span></td><td role="cell" data-label="Result"><span>57 s, router match before the model</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>Judgements on the field change (8 findings, no source code)</span></td><td role="cell" data-label="Result"><span>8 unclear</span></td></tr>
+<tr role="row"><td role="cell" data-label="What" class="head"><span>Offline check of the demo</span></td><td role="cell" data-label="Result"><span>388 receipts in five cases</span></td></tr>
+</tbody></table></div>
+<p>In a further run the model provider did not answer for 120 seconds; it took 3 minutes 50. So few runs permit no statement about the time needed or about accuracy.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-13-build-test-and-operation" aria-labelledby="13-build-test-and-operation">
+<h2 id="13-build-test-and-operation">13. Build, test and operation</h2>
+<h3 id="13-1-commands">13.1 Commands</h3>
+<div class="table-wrap"><table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Command</th><th scope="col" role="columnheader">Purpose</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><span class="name"><code class="long">npm ci --ignore-scripts</code></span></span></td><td role="cell" data-label="Purpose"><span>Installs the pinned dependencies</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run demo:check</code></span></td><td role="cell" data-label="Purpose"><span>Checks inputs and recordings and creates the 388 receipts without a network</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run setup</code></span></td><td role="cell" data-label="Purpose"><span>Sets up the conversation: packages, OpenShell, certificates, image, plugins, configuration</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run login</code></span></td><td role="cell" data-label="Purpose"><span>Signs in to the model provider (OpenAI)</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm start</code></span></td><td role="cell" data-label="Purpose"><span>Starts OpenShell, the replay server and OpenClaw and stops them together</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm test</code></span></td><td role="cell" data-label="Purpose"><span>The test suite</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run test:net</code></span></td><td role="cell" data-label="Purpose"><span>One test of the replay server over a connection on the same computer</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run typecheck</code></span></td><td role="cell" data-label="Purpose"><span>Type check</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run build</code></span></td><td role="cell" data-label="Purpose"><span>Compiles the plugin and generates manifest, templates and catalogue</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run doctor</code></span></td><td role="cell" data-label="Purpose"><span>Five checks of the installation; <code>-- --daily &lt;config&gt;</code> checks the configuration for daily operation</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run replay</code></span></td><td role="cell" data-label="Purpose"><span>Starts the replay server</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run lessons</code></span></td><td role="cell" data-label="Purpose"><span>Lists what the rules missed, from the case ledgers</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run knowledge</code></span></td><td role="cell" data-label="Purpose"><span>Checks, adds and withdraws knowledge entries</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run openclaw</code>, <code>npm run openshell</code></span></td><td role="cell" data-label="Purpose"><span>Call the copies that the setup installed</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run record</code></span></td><td role="cell" data-label="Purpose"><span>Records answers of the engines for the replay server</span></td></tr>
+<tr role="row"><td role="cell" data-label="Command" class="head"><span><code>npm run describe</code></span></td><td role="cell" data-label="Purpose"><span>Drafts the description of a new engine from its OpenAPI document</span></td></tr>
+</tbody></table></div>
+<p>Node.js from 24.16 within 24 or from 26.1 is required. OpenClaw 2026.12.16 and TypeScript 6.0.3 are development dependencies with a fixed version.</p>
+<h3 id="13-2-the-test-suite">13.2 The test suite</h3>
+<p>388 tests in 31 files (24 December 2026), plus the network test. They call no model; a stand-in with valid, incomplete and malicious answers takes the place of the second model. Fixed references pin the receipts and the tool descriptions of the engines. Further tests compare the documents with the code.</p>
+<h3 id="13-3-operation">13.3 Operation</h3>
+<p>The template for daily operation binds the gateway to the computer itself, requires a token and admits only a fixed list of senders in Telegram. <span class="name"><code class="long">npm run doctor -- --daily &lt;config&gt;</code></span> checks seven points, with a central host eight: live mode, data folder, folders outside the workspace, customer list, two memory functions of OpenClaw switched off, and the tool lists.</p>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+<section class="chapter" id="sec-14-known-limits" aria-labelledby="14-known-limits">
+<h2 id="14-known-limits">14. Known limits</h2>
+<p>The functional specification lists the limits that users meet under <a href="/checked-twice/functional-specification/#sec-10-known-limits">Known limits</a>. This list adds the technical view.</p>
+<ul class="points">
+<li><strong>Statement and receipt.</strong> The gate checks ID, kind and evidence, not the sense of the sentence. A statement can represent a valid receipt wrongly.
+</li>
+<li><strong>Findings left out.</strong> The gate checks only what stands in the answer. If the model leaves out a finding without a doubt, even a severe one, that is not noticed. The gate reports a left-out doubt only in the same turn and not after a restart. Only the case ledger is complete.
+</li>
+<li><strong>OpenClaw's hooks.</strong> If one of the plugin's hooks breaks off with an error or exceeds its time, OpenClaw goes on without its result. If the gate itself fails, the three delivery hooks therefore replace the answer with a notice. If a hook exceeds its time, the answer can still go out unchecked. OpenClaw does not apply a revision after an engine call (<a href="#sec-3-the-plugin-in-openclaw">section 3</a>).
+</li>
+<li><strong>The way over the command line.</strong> <code>openclaw agent</code> shows the draft without the delivery hooks running.
+</li>
+<li><strong>State in memory.</strong> The link between run and request does not survive a restart. After that the gate no longer demands coverage of the candidates for earlier requests.
+</li>
+<li><strong>Role of the operator.</strong> A plugin from a local folder gets no mark from OpenClaw whether the sender is the operator. The configuration has to provide the restriction to one person.
+</li>
+<li><strong>Independence of the second check.</strong> It has a context of its own, but without <code>secondModel</code> the same model. Both can then miss shared weaknesses.
+</li>
+<li><strong>Functions of OpenClaw.</strong> Conversation transcripts, media store and the nightly <span class="ui">“Dreaming”</span> lie outside the plugin's separation of customers. <span class="ui">“Dreaming”</span> is switched on by default in OpenClaw; the templates do not switch it off. That is one more reason why only invented data is allowed.
+</li>
+<li><strong>Sandbox.</strong> The mirrored workspace contains the instructions for the agent and is writable. Denied network connections are in the sandbox's log, denied file accesses are not.
+</li>
+<li><strong>Text next to tool calls.</strong> An interim text without one of the four headings that the model writes together with a tool call carries no marker.
+</li>
+<li><strong>Review.</strong> Other AI agents read the second check, the gate, the link to conversations, the setup and the knowledge store independently in several rounds on 23 and 24 December 2026; their main findings are fixed or listed here as a limit. A review by a person and one of learning from router misses are still to be done.
+</li>
+</ul>
+<p class="chapter-up"><a class="link-arrow" href="#doc-contents">Contents<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+</section>
+    <p class="sheet-foot doc-mark">SAP and ABAP are trademarks or registered trademarks of SAP SE. Other product names are trademarks of their respective owners. Checked Twice is an independent project.</p>
+  </article>
+
+  <aside class="read-aside">
+    <div class="doc-rail">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Contents</h2>
+      <ol id="tocList">
+          <li><a href="#sec-1-system-context">System context</a></li>
+          <li><a href="#sec-2-layout-of-the-repository">Layout of the repository</a></li>
+          <li><a href="#sec-3-the-plugin-in-openclaw">The plugin in OpenClaw</a></li>
+          <li><a href="#sec-4-the-engines">The engines</a></li>
+          <li><a href="#sec-5-the-router">The router</a></li>
+          <li><a href="#sec-6-case-ledger-and-receipts">Case ledger and receipts</a></li>
+          <li><a href="#sec-7-the-second-check">The second check</a></li>
+          <li><a href="#sec-8-the-gate">The gate</a></li>
+          <li><a href="#sec-9-knowledge-store-and-learning">Knowledge store and learning</a></li>
+          <li><a href="#sec-10-data-model">Data model</a></li>
+          <li><a href="#sec-11-security-and-privacy">Security and privacy</a></li>
+          <li><a href="#sec-12-limits-and-measurements">Limits and measurements</a></li>
+          <li><a href="#sec-13-build-test-and-operation">Build, test and operation</a></li>
+          <li><a href="#sec-14-known-limits">Known limits</a></li>
+      </ol>
+    </nav>
+    <section class="doc-more" aria-labelledby="more-title">
+      <h2 class="toc-title" id="more-title">Checked Twice</h2>
+<ul class="plates">
+<li><a href="/checked-twice/"><span>Setup guide</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/checked-twice/functional-specification/"><span>Functional specification</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+<li><a href="/drift-gate/"><span>Drift Gate for ABAP</span><strong>Page</strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li>
+</ul>
+    </section>
+    </div>
+  </aside>
+</main>
+
+<!--#include foot-->
+
+<script src="/assets/landing.js"></script>
+</body>
+</html>
