@@ -101,6 +101,7 @@ check "landing page /de/"                  "https://$DOMAIN/de/"                
 check "UI5 app bootstrap (sap_horizon)"    "https://$DOMAIN/app/"                      "sap_horizon"
 check "app JSON model readable (perms)"    "https://$DOMAIN/app/model/projects.json"   ""
 check "case study: Drift Gate"             "https://$DOMAIN/case-study/drift-gate/"    ""
+check "case study: Checked Twice"          "https://$DOMAIN/case-study/checked-twice/" ""
 check "case study: SAPUI5 profile"         "https://$DOMAIN/case-study/sapui5-profil/" ""
 if curl -sI --max-time 15 "https://$DOMAIN/case-study/" | grep -qi "^location:.*/case-study/drift-gate/"; then
     echo "  OK   /case-study/ opens the current case study"

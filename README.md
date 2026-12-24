@@ -55,7 +55,7 @@ Hybrid approach: static landing pages handle SEO and initial load speed, the SAP
 
 ```
 bansemir.net/
-├── index.html              ← Root redirect (language detection)
+├── index.html              ← Root entry; .htaccess redirects / to /de/
 ├── de/index.html           ← Landing Page (German)
 ├── en/index.html           ← Landing Page (English)
 ├── case-study/             ← Case studies: this site, Drift Gate, Checked Twice (DE + EN, static HTML)
@@ -134,6 +134,8 @@ cp content/casestudy-de.example.json   content/casestudy-de.json
 cp content/casestudy-en.example.json   content/casestudy-en.json
 cp content/casestudy-driftgate-de.example.json   content/casestudy-driftgate-de.json
 cp content/casestudy-driftgate-en.example.json   content/casestudy-driftgate-en.json
+cp content/casestudy-checkedtwice-de.example.json   content/casestudy-checkedtwice-de.json
+cp content/casestudy-checkedtwice-en.example.json   content/casestudy-checkedtwice-en.json
 ```
 
 The SAPUI5 app reads `app/webapp/model/config.json` directly. The static landing

@@ -27,7 +27,7 @@ Kein einzelnes Merkmal trägt die Positionierung, sondern die Kombination, und z
 
 - **SAP-Tiefe:** 12+ Jahre SAP Fiori, ABAP, BTP und MII/MES. Fachlicher Schwerpunkt Produktion (PP, PM), Logistik (WM, eWM, YL) und Service (CS). Kunden u. a. Schwarz IT/Lidl, Zeppelin, ARYZTA, HUK-Coburg.
 - **Architektur-Breite:** Seit 2002 in der IT, 20+ Jahre Softwarearchitektur in vier Branchen (Versicherung, Logistik, Lebensmittelproduktion, Bauindustrie), davon 12 Jahre außerhalb der SAP-Welt (Java EE, WebSphere). Diplom-Informatiker mit Schwerpunkt KI (FAU Erlangen-Nürnberg).
-- **Eigene AI-Werkzeuge, nachprüfbar:** Das Rulekit for SAP ist regelbasiert und deterministisch, ohne LLM zur Laufzeit. Weder Code noch Fachdaten verlassen die Kundenumgebung. Die KI steckt im Bauen, nicht im Betrieb. Und die Website selbst ist eine SAPUI5-App, deren AI-gestützter Build offen dokumentiert ist (öffentliches Repo, Case Study).
+- **Eigene AI-Werkzeuge, nachprüfbar:** Das Rulekit for SAP ist regelbasiert und deterministisch, ohne LLM zur Laufzeit. Weder Code noch Fachdaten verlassen die Kundenumgebung. Die KI steckt im Bauen, nicht im Betrieb. Checked Twice ist die Ausnahme: Dort arbeitet ein Sprachmodell, dessen Befunde Belege aus dem Rulekit brauchen; der Stand ist eine Demo mit erfundenen Daten. Und die Website selbst ist eine SAPUI5-App, deren AI-gestützter Build offen dokumentiert ist (öffentliches Repo, Case Study).
 
 - **Schwerpunkte 2026 laut CV-Master:** Migration SAP MII/ME → SAP Digital Manufacturing (Wartungsende 2030; Anker ist die MII/ME/PCo-Praxis, keine DM-Projektreferenz behaupten) und AI-Enablement für SAP-Entwicklungsteams. Die Website führt Digital Manufacturing derzeit nicht als eigenen Schwerpunkt.
 
@@ -36,7 +36,8 @@ Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen
 ## Operating Context
 
 - **Einstieg:** Statische Landing Pages `/de/` und `/en/` (Root leitet auf `/de/`). Sie tragen SEO und den 30-Sekunden-Überblick.
-- **Vertiefung:** SAPUI5-Profil-App unter `/app/` mit Projekthistorie, Projektdetails, Skill-Matrix, Toolkit-Tabs und Case Study. Die Case Study gibt es zusätzlich als statische Seiten `/case-study/sapui5-profil/` und `/case-study/en/sapui5-profile/`; `/case-study/` leitet auf die aktuelle Case Study weiter (Drift Gate).
+- **Vertiefung:** SAPUI5-Profil-App unter `/app/` mit Projekthistorie, Projektdetails, Skill-Matrix, Toolkit-Tabs und Case Study. Die Case Study gibt es zusätzlich als statische Seiten `/case-study/sapui5-profil/` und `/case-study/en/sapui5-profile/`; dazu kommen Case Studies zu Drift Gate (`/case-study/drift-gate/`) und Checked Twice (`/case-study/checked-twice/`), je DE und EN. `/case-study/` leitet auf Drift Gate weiter.
+- **Eigene Produkte:** Drift Gate for ABAP (Jira-App, `/drift-gate/`) und Checked Twice (OpenClaw-Plugin, `/checked-twice/`) haben je einen Bereich auf der Startseite, einen Menüpunkt und eigene Seiten mit Anleitung, Film und Spezifikationen (EN und DE). Der Quelltext beider ist öffentlich.
 - **Kontakt:** Calendly-Terminbuchung, dazu Kontakt- und Social-Links.
 - **Toolkit live:** Gehostete Toolkit-Apps im Portal app.bansemir.net, Zugang per Passkey oder Trial-Code.
 - **Inhaltspflege:** Projekthistorie, Skills und Toolkit-Kennzahlen werden außerhalb dieses Repos im CV-Master gepflegt und als Patch übernommen. Die Website ist Ausgabe, nicht Quelle dieser Inhalte.
@@ -51,8 +52,8 @@ Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen
 - **Öffentliches Repo.** Getrackte Dateien enthalten keine Zugangsdaten, keine privaten Kontaktdaten und keine lokalen Pfade. Echte Inhalte (`content/*.json`, `config.json`) sind gitignored.
 - **Angebot:** Dienstleistung (Freelance-Projekte). Stundensatz 85–105 €/h, je nach Laufzeit und Auslastung: seit 06.08.2026 öffentlich, steht in der SAPUI5-App, die Landing führt ihn derzeit nicht. CV und Beraterprofil auf Anfrage.
 - **Zeitabhängige Aussagen:** „Verfügbar ab sofort · Stand <Monat Jahr>“ (ohne Prozentangabe) gilt nur, solange es stimmt; das Datum muss gepflegt werden.
-- **Toolkit-Umfang:** Die Seite zeigt aktuell zehn Toolkit-Apps, zuletzt ergänzt der AI Test Acceptance Check für SAP (`app/webapp/model/toolkit.json`; der CV-Master nennt noch sechs). Drift Gate, die Jira-App auf Basis der Drift-Auditor-Engine, steht nur als Hinweis beim Drift-Audit, solange sie nicht veröffentlicht ist. Kennzahlen kommen aus dieser Datei und den i18n-Bundles, nicht aus Freitext.
-- **Begriffe:** „Rulekit for SAP“, „Interaktives SAPUI5-Profil“, „Case Study“, „Verfügbarkeit prüfen“, „AI-assisted Development“.
+- **Toolkit-Umfang:** Die Seite zeigt aktuell zehn Toolkit-Apps, zuletzt ergänzt der AI Test Acceptance Check für SAP (`app/webapp/model/toolkit.json`; der CV-Master nennt noch sechs). Drift Gate und Checked Twice sind keine Toolkit-Apps und zählen dort nicht mit. Kennzahlen kommen aus dieser Datei und den i18n-Bundles, nicht aus Freitext.
+- **Begriffe:** „Rulekit for SAP“, „Drift Gate for ABAP“, „Checked Twice“, „Interaktives SAPUI5-Profil“, „Case Study“, „Verfügbarkeit prüfen“, „AI-assisted Development“.
 - **Bewusst ausgeklammert:** Blog/Newsletter und ein Clean-Core-Check sind spätere Phasen, nicht Teil des heutigen Produkts.
 
 ## Brand Commitments
@@ -68,6 +69,7 @@ Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen
 - **Skill-Matrix** nach Kategorie, mit Jahren, Level und Projektbezug (`app/webapp/model/skills.json`).
 - **Toolkit:** 150.000+ Zeilen Code, 300+ Prüfregeln, 17.000+ Tests, 10 SAP-Domänen (`toolkit.json`). Dazu Screenshots je App (`app/webapp/assets/toolkit/`) und ein Demo-Video (`assets/toolkit-demo/`).
 - **Case Study des Website-Builds:** 63 Minuten reine Implementierung, 21 Workpackages, 9 AI-Agenten, 13 Screenshots (`assets/case-study/`), DE und EN.
+- **Case Studies zu Drift Gate und Checked Twice:** Demofall, Bauweise, Fehler und Grenzen, DE und EN. Checked Twice wurde am 24.12.2026 bei der „OpenClaw Challenge: Round 2“ eingereicht; über ein Ergebnis nichts behaupten.
 - **Öffentliches GitHub-Repo** mit Commit-Historie und PRD (`docs/PRD.md`).
 - **Kundennamen**, wie im CV genannt: Schwarz IT/Lidl, Zeppelin, ARYZTA, HUK-Coburg.
 - **Zertifikat:** Anthropic Academy „Claude Code in Action“ (03/2026, öffentlich verifizierbar).

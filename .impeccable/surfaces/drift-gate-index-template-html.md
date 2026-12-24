@@ -11,7 +11,7 @@ Scope: `drift-gate/index.template.html` → `/drift-gate/` (guide, English) and 
 
 Audience and job: a Jira admin or an SAP developer who installs the Jira app "Drift Gate for ABAP" and follows the steps with the app open beside the page; a Marketplace reviewer or a jury member who checks one section (what the app stores, known limits); a reader who needs the legal pages for the installation link. The reader's question is "what do I do next, and what should I see". Success: every step and its expected result are found without searching; the legal pages read like the site's other legal pages.
 
-Settled with the user (2026-12-21): English and German; reachable by address only (no navigation entry, no change to other pages); the terms name German law; privacy and terms placeholders are filled like the Impressum. Untouched: every existing page, the sign, the footer, the toolkit texts.
+Settled with the user (2026-12-21): English and German; reachable by address only (no navigation entry, no change to other pages); the terms name German law; privacy and terms placeholders are filled like the Impressum. Untouched: every existing page, the sign, the footer, the toolkit texts. Since 2026-12-22 the guide has an entry in the sign and a zone on the start page.
 
 Constraints: static hosting, strict CSP (no inline scripts), WCAG 2.1 AA, Plausible only on content pages, no monospace (DESIGN.md), one job per colour: no verdict colours, green stays booking, yellow stays the toolkit tape. Source texts are the app's documents; the page adapts only repository paths to site addresses.
 
