@@ -248,7 +248,7 @@ main{display:block}
 .person-id .portrait,.page-head .portrait{flex:none;margin:.375rem}
 .hero>.person{grid-column:1 / -1;display:flex;flex-direction:column;align-items:center;text-align:center}
 .hero .person-id{text-align:left}
-.person .hook{max-width:52ch;margin-top:1.5rem}
+:is(.person,.page-head) .hook{max-width:52ch;margin-top:1.5rem}
 .status{display:grid;gap:.875rem;align-content:start;padding-top:.375rem}
 .status .tag{display:flex;margin-top:0}
 .status .note{margin:0}
@@ -325,9 +325,6 @@ h1 .role-line{color:var(--ink-2)}
 
 /* ---- Unterseiten: Kopf ---- */
 .page-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.75rem 2rem;align-items:start}
-.page-head h1 .name{font-size:var(--fs-h1)}
-.page-head h1 .role{margin-top:.5rem;max-width:none}
-.page-head .lead{max-width:52ch;margin-top:.75rem}
 
 /* ---- Typenschild ---- */
 .nameplate{position:relative;padding:1.75rem 2rem 1.75rem;border-radius:.25rem;color:var(--plate-ink);background:var(--plate)}

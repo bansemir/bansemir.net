@@ -249,8 +249,8 @@ Night shift swaps values, never roles: board #2c3033 with holes #1a1d1f, plate #
 Both are self-hosted from `assets/fonts/` (latin and latin-ext subsets, OFL). Body text uses tabular numerals throughout (`font-variant-numeric: tabular-nums`); headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
 
 ### Hierarchy
-- **Name** (Barlow Condensed 700, clamp(3rem, 1.5rem + 3.9vw, 5.25rem), line-height .92, -0.01em): the person's name on the start page only.
-- **Headline** (Barlow Condensed 700, clamp(2.75rem, 1.6rem + 3vw, 4.5rem), .95 to .98): page titles on subpages (toolkit, case study, legal, profile name).
+- **Name** (Barlow Condensed 700, clamp(3rem, 1.5rem + 3.9vw, 5.25rem), line-height .92, -0.01em): the person's name on the start page and the profile page.
+- **Headline** (Barlow Condensed 700, clamp(2.75rem, 1.6rem + 3vw, 4.5rem), .95 to .98): page titles on subpages (toolkit, case study, legal).
 - **Title** (Barlow Condensed 700, clamp(2rem, 1.45rem + 1.6vw, 2.875rem), 1): section titles (Kurzprofil, Kontakt, Abgleich, Hintergrund). Case-study and legal chapter heads run smaller (clamp(1.625rem, 1.3rem + 1vw, 2.125rem), 1.1).
 - **Role** (Barlow 600, clamp(1.25rem, 1.05rem + .6vw, 1.625rem), 1.25): role and role line under the name.
 - **Lead** (Barlow 400, clamp(1.125rem, 1.05rem + .25vw, 1.25rem), 1.5, max 36 to 60ch): hook and section leads.
