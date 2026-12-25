@@ -321,8 +321,21 @@ function resolveIncludes(html) {
 
 // Das Icon steht in head.html. Die Vorlagen von Drift Gate und Checked Twice
 // entstehen ausserhalb des Repos und bringen noch eine eigene Icon-Zeile mit.
-function readTemplate(file) {
-    return resolveIncludes(fs.readFileSync(file, "utf8").replace(/<link rel="icon"[^>]*>\n/, ""));
+function readTemplate(file, page) {
+    var html = fs.readFileSync(file, "utf8").replace(/<link rel="icon"[^>]*>\n/, "");
+    return resolveIncludes(PROJECT_LOGOS[page] ? addProjectLogo(html, file, PROJECT_LOGOS[page]) : html);
+}
+
+// Zeichen des Projekts neben Titel und Untertitel. Der Build setzt es ein, weil
+// zwei der drei Vorlagen ausserhalb des Repos entstehen.
+var PROJECT_LOGOS = { toolkit: "rulekit", driftgate: "drift-gate", checkedtwice: "checked-twice" };
+
+function addProjectLogo(html, file, name) {
+    var title = '<h1 class="kit-title">';
+    if (html.split(title).length !== 2) {
+        throw new Error(file + ": " + title + " fehlt oder steht mehrfach da, Logo " + name + " nicht eingesetzt");
+    }
+    return html.replace(title, "<!--#include logo-" + name + "-->\n      " + title);
 }
 
 // <!--#each tool-->...<!--/each--> wiederholt den Block fuer jede Anwendung
@@ -369,7 +382,7 @@ function readJson(rel) {
 templates.forEach(function (entry) {
     var src = path.join(root, entry.tpl);
     var dest = path.join(root, entry.out);
-    var content = readTemplate(src);
+    var content = readTemplate(src, entry.page);
     content = expandToolBlocks(content);
 
     // Markiert den Navigationspunkt der aktuellen Seite und das Untermenue, in dem er steht.

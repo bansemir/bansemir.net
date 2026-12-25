@@ -30,6 +30,7 @@
   --tape:#f2b705;
   --go:#17804d;
   --go-hover:#116a3f;
+  --logo-accent:#17804d;
   --go-ink:#ffffff;
   --focus:#151615;
 
@@ -70,6 +71,7 @@
   --tape:#e2a904;
   --go:#17804d;
   --go-hover:#1b9159;
+  --logo-accent:#5ad590;
   --focus:#ecece6;
   color-scheme:dark;
 }
@@ -385,6 +387,13 @@ h1 .role-line{color:var(--ink-2)}
 .kit-head{padding-top:2.75rem;row-gap:2rem;align-items:start}
 .kit-result{max-width:60ch;margin-top:1rem;font-weight:600}
 .kit-title{font-family:var(--font-label);font-weight:700;font-size:var(--fs-h1);line-height:.95;letter-spacing:-.005em}
+/* Zeichen des Projekts rechts neben Titel und Untertitel, buendig mit dem Text darunter */
+.kit-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(1.25rem,3vw,3rem)}
+.kit-intro>*{grid-column:1/-1}
+.kit-intro>:is(.kit-title,.lead){grid-column:1}
+.kit-intro>.lead{align-self:start}
+.kit-logo{grid-column:2;grid-row:1/span 2;width:clamp(6rem,14vw,11rem);height:auto;margin-top:.375rem;fill:var(--ink)}
+.kit-logo rect{fill:var(--logo-accent)}
 .kit-intro .lead{max-width:44ch;margin-top:1rem;font-weight:600;color:var(--ink)}
 .prose{max-width:66ch}
 .kit-intro .prose{max-width:60ch;margin-top:1rem;color:var(--ink-2)}
@@ -815,6 +824,7 @@ h1 .role-line{color:var(--ink-2)}
 }
 
 @media (width < 30rem){
+  .kit-intro .kit-logo{grid-column:1;grid-row:auto;width:4.5rem;margin:0 0 1rem}
   .sign{padding-inline:1.25rem;column-gap:.5rem}
   .sign-tools,.lang-switch{gap:.5rem}
 }
