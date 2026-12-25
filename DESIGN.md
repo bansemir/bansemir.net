@@ -321,7 +321,7 @@ Start page: MII → DM large, four beside it, five below. Toolkit page: two colu
 Beside the toolkit wall: the selected tool's black title plate, a lead, the demo video on its own painted silhouette with a centred "Demo abspielen" play plate (scales to 1.04 on hover), function and benefit in a two-column fact list, and a trial-request `btn-line`.
 
 ### Nameplate (Steckbrief)
-A black data plate (padding 1.75rem 2rem, 4 px corners): condensed uppercase title underlined 2 px in plate ink, then label/value rows divided by seam hairlines. Used for the Steckbrief on the start page (rail, label above value; two columns at tablet width), the profile facts, the toolkit specification and the case study figures.
+A black data plate (padding 1.75rem 2rem, 4 px corners): condensed uppercase title underlined 2 px in plate ink, then label/value rows divided by seam hairlines. Used for the KI-Projekte panel on the start page (user decision 2026-12-25, it replaced the Steckbrief there: three entries, each with symbol, name, kind and two short statements, the whole entry a link to the project page; it ends on the lower edge of the Kurzprofil, three columns at tablet width), the profile facts (the Steckbrief, now only on the profile page), the toolkit specification and the case study figures.
 
 ### Hang Tag (status)
 A green tag with a pointed left end and a punched hole showing the board: "Verfügbar ab sofort" in condensed caps plus "Stand <Monat Jahr>" in Barlow 600. Appears in the contact section of the start page and on the profile status card (removed from the start hero on 2026-12-12: the contact section carries it).

@@ -73,16 +73,29 @@
   </div>
 
   <div class="brief-row frame">
-    <section class="nameplate facts-block" aria-labelledby="facts-title">
-      <h2 class="nameplate-title" id="facts-title">{{L.statsLabel}}</h2>
-      <dl class="nameplate-rows">
-        <div><dt>{{L.stat0Label}}</dt><dd>{{L.stat0Value}}</dd></div>
-        <div><dt>{{L.stat1Label}}</dt><dd>{{L.stat1Value}}</dd></div>
-        <div><dt>{{L.stat2Label}}</dt><dd>{{L.stat2Value}}</dd></div>
-        <div><dt>{{L.stat3Label}}</dt><dd>{{L.stat3Value}}</dd></div>
-        <div><dt>{{L.stat4Label}}</dt><dd>{{L.stat4Value}}</dd></div>
-        <div><dt>{{L.statusWorkLabel}}</dt><dd>{{L.statusWorkValue}}</dd></div>
-      </dl>
+    <section class="nameplate projects" aria-labelledby="projects-title">
+      <h2 class="nameplate-title" id="projects-title">{{L.projectsTitle}}</h2>
+      <ul class="project-list">
+        <li class="project">
+          <svg class="project-logo" viewBox="0 0 92 71" aria-hidden="true" focusable="false"><use href="#p-rulekit"/></svg>
+          <h3 class="project-name"><a href="{{URL.toolkit}}">{{T.heading}}</a></h3>
+          <p class="project-kind">{{L.projectsRulekitKind}}</p>
+          <p class="project-text">{{L.projectsRulekitLead}} <span>{{L.projectsRulekitNote}}</span></p>
+        </li>
+        <li class="project">
+          <svg class="project-logo" viewBox="0 0 92 71" aria-hidden="true" focusable="false"><use href="#p-drift-gate"/></svg>
+          <h3 class="project-name"><a href="{{URL.driftgate}}">{{L.driftGateHeading}}</a></h3>
+          <p class="project-kind">{{L.driftGateLabel}}</p>
+          <p class="project-text">{{L.driftGateLead}} <span>{{L.driftGateNote}}</span></p>
+        </li>
+        <li class="project">
+          <svg class="project-logo" viewBox="0 0 92 71" aria-hidden="true" focusable="false"><use href="#p-checked-twice"/></svg>
+          <h3 class="project-name"><a href="{{URL.checkedtwice}}">{{L.checkedTwiceHeading}}</a></h3>
+          <p class="project-kind">{{L.checkedTwiceLabel}}</p>
+          <p class="project-text">{{L.checkedTwiceLead}} <span>{{L.checkedTwiceNote}}</span></p>
+        </li>
+      </ul>
+      <p class="project-foot">{{L.projectsBuiltNote}}</p>
     </section>
     <section class="brief sheet" id="profil" aria-labelledby="brief-title">
       <h2 class="sheet-title" id="brief-title">{{L.profileHeading}}</h2>
