@@ -86,7 +86,7 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 **Landing Pages / Case Study** (`content/`, gitignored):
 - `content/landing-{de,en}.json` — Texte für Start, Profil, Toolkit-Seite und die gemeinsame Navigation (auch Basis für Case Study und Rechtliches); neue Schlüssel immer auch in `*.example.json`
 - `content/casestudy-{de,en}.json` — Case Study zum Bau der Website; `content/casestudy-driftgate-{de,en}.json` — Case Study zu Drift Gate; `content/casestudy-checkedtwice-{de,en}.json` — Case Study zu Checked Twice. Jede verweist in der Randspalte auf die beiden anderen (`otherCaseStudyTitle`, `otherCaseStudy2Title` = Titel der anderen Seiten)
-- Symbole der drei Projekte neben Titel und Untertitel: `templates/partials/logo-*.html`, eingesetzt vom Build (`PROJECT_LOGOS` in `build-html.js`), weil zwei der drei Vorlagen außerhalb des Repos entstehen
+- Symbole der drei Projekte: `#p-rulekit`, `#p-drift-gate`, `#p-checked-twice` in `templates/partials/sprite.html`. Im Menü „Projekte“ stehen sie in `sign.html`; neben Titel und Untertitel setzt sie der Build ein (`PROJECT_LOGOS` in `build-html.js`), weil zwei der drei Vorlagen außerhalb des Repos entstehen
 - Die übrigen Dateien in `content/` (`projects.json`, `skills.json`, `toolkit.json`, `i18n/`, `projects/`, `site-config.json`) sind Altbestand eines früheren Layouts. Der Build liest sie nicht.
 
 **Neue Case Study:** Eintrag im Untermenü (`sign.html`), Template, `PAGES` und `templates` in `build-html.js`, `content/*.json` samt `*.example.json`, Links in den anderen Case Studies, `.gitignore`, `sitemap.xml`, `cp`-Liste im README, Live-Check in `deploy-ionos.sh`.

@@ -326,7 +326,7 @@ function readTemplate(file, page) {
     return resolveIncludes(PROJECT_LOGOS[page] ? addProjectLogo(html, file, PROJECT_LOGOS[page]) : html);
 }
 
-// Zeichen des Projekts neben Titel und Untertitel. Der Build setzt es ein, weil
+// Zeichen des Projekts (aus sprite.html) neben Titel und Untertitel. Der Build setzt es ein, weil
 // zwei der drei Vorlagen ausserhalb des Repos entstehen.
 var PROJECT_LOGOS = { toolkit: "rulekit", driftgate: "drift-gate", checkedtwice: "checked-twice" };
 
@@ -335,7 +335,8 @@ function addProjectLogo(html, file, name) {
     if (html.split(title).length !== 2) {
         throw new Error(file + ": " + title + " fehlt oder steht mehrfach da, Logo " + name + " nicht eingesetzt");
     }
-    return html.replace(title, "<!--#include logo-" + name + "-->\n      " + title);
+    var logo = '<svg class="kit-logo" viewBox="0 0 92 71" aria-hidden="true" focusable="false"><use href="#p-' + name + '"/></svg>';
+    return html.replace(title, logo + "\n      " + title);
 }
 
 // <!--#each tool-->...<!--/each--> wiederholt den Block fuer jede Anwendung
