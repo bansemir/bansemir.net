@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T00:00:00+00:00",
+  "generatedAt": "2026-12-25T08:33:25+00:00",
   "title": "Design System: bansemir.net",
   "extensions": {
     "colorMeta": {
@@ -254,6 +254,36 @@
           "#eeeeee"
         ]
       },
+      "logo-green": {
+        "role": "tertiary",
+        "displayName": "Logo Green",
+        "canonical": "#5ad590",
+        "tonalRamp": [
+          "#001103",
+          "#002e16",
+          "#00502c",
+          "#007542",
+          "#009c5b",
+          "#52be81",
+          "#99dbb1",
+          "#d8f8e2"
+        ]
+      },
+      "logo-green-flash": {
+        "role": "tertiary",
+        "displayName": "Logo Green Flash",
+        "canonical": "#a1f8c0",
+        "tonalRamp": [
+          "#001005",
+          "#002f14",
+          "#00502b",
+          "#137443",
+          "#3f9664",
+          "#6db889",
+          "#a6d7b6",
+          "#ddf6e5"
+        ]
+      },
       "night-board": {
         "role": "neutral",
         "displayName": "Board Grey (night shift)",
@@ -473,12 +503,27 @@
           "#a5d7b7",
           "#d8f8e3"
         ]
+      },
+      "night-shot-ground": {
+        "role": "neutral",
+        "displayName": "Screenshot Ground (night shift)",
+        "canonical": "#1f1f21",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424244",
+          "#616163",
+          "#828284",
+          "#a5a5a7",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
       }
     },
     "typographyMeta": {
       "name": {
         "displayName": "Name",
-        "purpose": "The person's name on the start page only."
+        "purpose": "The person's name on the start page and the profile page."
       },
       "headline": {
         "displayName": "Headline",
@@ -562,6 +607,11 @@
         "purpose": "Phone action bar slides up from translateY(110%)."
       },
       {
+        "name": "logo-signal",
+        "value": "5600ms, once per page load",
+        "purpose": "Signal through the logo and back; no motion under prefers-reduced-motion."
+      },
+      {
         "name": "reduced-motion",
         "value": ".01ms",
         "purpose": "All transitions and animations under prefers-reduced-motion; lift transform cancelled."
@@ -573,8 +623,24 @@
         "value": "70rem"
       },
       {
+        "name": "sign-single-row",
+        "value": "60rem to 68rem"
+      },
+      {
+        "name": "stack",
+        "value": "60rem"
+      },
+      {
         "name": "phone",
         "value": "48rem"
+      },
+      {
+        "name": "phone-narrow",
+        "value": "30rem"
+      },
+      {
+        "name": "phone-smallest",
+        "value": "23rem"
       }
     ],
     "themes": {
@@ -620,24 +686,24 @@
       "name": "Station Sign",
       "kind": "nav",
       "refersTo": "station-sign",
-      "description": "Sticky black header plate with rivets, logo, nav, language and theme.",
-      "html": "<div class=\"ds-sign\"><a class=\"ds-mark\" href=\"#\"><img src=\"/assets/logo-bansemir.svg\" alt=\"bansemir.net\" width=\"178\" height=\"21\"></a><nav class=\"ds-nav\"><a href=\"#\">Profil</a><a href=\"#\" aria-current=\"page\">Rulekit</a><a href=\"#\">Drift Gate</a><a href=\"#\">Checked Twice</a><a href=\"#\">Case Study</a></nav></div>",
-      "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif} .ds-sign{position:relative;display:flex;align-items:center;gap:2rem;min-height:3.75rem;padding:.5rem 1.75rem .5rem 2rem;border-radius:.1875rem;background:var(--plate);color:var(--plate-ink)} .ds-sign::before,.ds-sign::after{content:\"\";position:absolute;top:50%;width:.4375rem;height:.4375rem;margin-top:-.21875rem;border-radius:50%;background:var(--rivet)} .ds-sign::before{left:.6875rem} .ds-sign::after{right:.6875rem} .ds-mark img{display:block;width:11.125rem;height:auto} .ds-nav{display:flex;gap:1.75rem} .ds-nav a{position:relative;padding:.625rem 0;font-family:var(--font-label);font-weight:600;font-size:1.1875rem;line-height:1;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--plate-ink-2)} .ds-nav a:hover,.ds-nav a[aria-current]{color:var(--plate-ink)} .ds-nav a[aria-current]::after{content:\"\";position:absolute;left:0;right:0;bottom:.125rem;height:.1875rem;background:currentColor} .ds-sign :focus-visible{outline:.1875rem solid var(--plate-ink);outline-offset:.25rem}"
+      "description": "Sticky black header plate with rivets, logo, nav (two submenus and the profile), language and theme.",
+      "html": "<div class=\"ds-sign\"><a class=\"ds-mark\" href=\"#\"><svg width=\"878.40235\" height=\"106\" viewBox=\"0 0 878.40235 106\" role=\"img\" aria-label=\"bansemir.net\"><g transform=\"translate(5 5) scale(1.41176) translate(-2 -14)\"><path fill=\"#F2F2EC\" d=\"M2 14H28C50 14 52 37 72 40V56C52 59 50 82 28 82H2V70H28C39 70 42 61 51 54H2V42H51C42 35 39 26 28 26H2Z\"/><path fill=\"#5AD590\" d=\"M78 40H94V56H78Z\"/></g><g transform=\"translate(150.03435 -483.10688) scale(1 1.13)\" fill=\"#F2F2EC\"><path d=\"m 27.088,442.112 h -11.52 c -1.92,0 -2.592,0 -3.552,0.288 -1.824,0.672 -3.168,2.592 -3.168,4.608 0,1.632 0.768,3.072 2.112,4.032 0.96,0.768 2.016,0.96 4.608,0.96 h 1.152 v 38.112 h -1.152 c -2.4,0 -3.36,0.096 -4.224,0.672 -1.536,0.864 -2.496,2.496 -2.496,4.224 0,1.632 0.768,3.072 2.112,4.032 0.96,0.672 2.208,0.96 4.608,0.96 h 11.52 v -2.88 c 4.704,2.976 8.544,4.128 14.112,4.128 14.112,0 24,-8.928 24,-21.696 0,-6.048 -2.304,-11.424 -6.816,-15.552 -4.512,-4.128 -9.984,-6.048 -17.28,-6.048 -5.472,0 -10.272,1.44 -14.016,4.224 z m 13.728,25.728 c 4.704,0 7.68,1.056 10.368,3.552 2.304,2.208 3.648,5.184 3.648,8.16 0,2.976 -1.344,6.048 -3.648,8.256 -2.592,2.4 -5.76,3.552 -10.176,3.552 -4.512,0 -7.68,-1.152 -10.272,-3.552 -2.304,-2.208 -3.648,-5.184 -3.648,-8.064 0,-7.008 5.664,-11.904 13.728,-11.904 z\"/><path transform=\"translate(2.6 0)\" d=\"m 104.46404,500 h 11.616 c 4.512,0 6.72,-1.632 6.72,-4.992 0,-1.536 -0.768,-3.072 -2.112,-4.032 -1.056,-0.672 -1.92,-0.864 -4.608,-0.864 h -1.152 v -18.144 c 0,-8.736 -7.2,-13.92 -19.296003,-13.92 -4.896,0 -11.904,1.152 -16.608,2.688 -2.112,0.768 -3.168,2.208 -3.168,4.32 0,2.784 2.208,4.992 4.992,4.992 0.96,0 2.304,-0.192 4.032,-0.576 4.608,-1.056 7.872,-1.536 11.136,-1.536 5.856003,0 8.448003,1.248 8.448003,4.032 v 1.728 c -3.36,-0.576 -6.528003,-0.864 -9.696003,-0.864 -8.544,0 -15.168,2.4 -19.68,7.104 -2.4,2.496 -3.84,5.856 -3.84,8.832 0,7.008 7.968,12.672 17.856,12.672 5.28,0 10.848,-1.152 15.360003,-3.264 z m 0.096,-12.96 c -5.184003,2.976 -10.368003,4.512 -15.552003,4.512 -3.744,0 -6.816,-1.44 -6.816,-3.168 0,-1.344 1.152,-2.784 3.072,-4.032 2.592,-1.632 5.28,-2.304 9.12,-2.304 3.168,0 6.048003,0.288 10.176003,0.96 z\"/><path transform=\"translate(5.2 0)\" d=\"m 144.30407,459.2 h -9.408 c -2.016,0 -2.688,0.096 -3.552,0.384 -1.824,0.576 -3.264,2.592 -3.264,4.608 0,1.536 0.768,3.072 2.112,4.032 0.96,0.576 1.632,0.768 3.744,0.864 v 21.024 h -0.192 c -2.4,0 -3.36,0.096 -4.224,0.672 -1.536,0.864 -2.496,2.592 -2.496,4.224 0,1.536 0.768,3.072 2.112,4.032 0.96,0.672 2.208,0.96 4.608,0.96 h 10.752 c 4.416,0 6.72,-1.728 6.72,-4.992 0,-1.536 -0.768,-2.976 -2.112,-4.032 -1.056,-0.672 -1.92,-0.864 -4.608,-0.864 h -0.192 v -16.128 c 4.32,-4.512 7.296,-6.048 11.616,-6.048 5.76,0 8.256,1.92 8.256,6.24 v 15.936 c -3.648,0 -5.856,1.824 -5.856,4.896 0,3.36 2.304,4.992 6.816,4.992 h 8.544 c 4.416,0 6.72,-1.632 6.72,-4.992 0,-1.536 -0.768,-3.072 -2.112,-4.032 -0.96,-0.576 -1.632,-0.768 -3.744,-0.864 v -16.32 c 0,-5.472 -1.92,-9.504 -5.856,-12.288 -3.168,-2.304 -7.2,-3.456 -11.712,-3.456 -5.088,0 -8.256,1.248 -12.672,5.088 z\"/><path transform=\"translate(7.8 0)\" d=\"m 231.76011,464.48 c 0,-1.824 -0.096,-2.496 -0.384,-3.36 -0.48,-1.824 -2.4,-3.072 -4.512,-3.072 -1.536,0 -2.4,0.576 -3.264,2.208 -3.552,-1.44 -7.584,-2.208 -12.192,-2.208 -11.712,0 -20.16,5.376 -20.16,12.96 0,7.392 5.76,11.232 19.392,12.672 5.184,0.48 7.2,0.864 8.736,1.44 1.92,0.768 3.072,1.824 3.072,2.88 0,1.92 -5.088,3.552 -10.752,3.552 -5.088,0 -9.12,-1.152 -11.808,-3.36 -0.864,-2.88 -2.496,-4.224 -5.184,-4.224 -1.824,0 -3.264,0.672 -4.32,2.016 -0.768,1.056 -0.96,1.92 -0.96,4.416 v 3.072 c 0,4.416 1.728,6.432 5.28,6.432 1.248,0 2.112,-0.288 3.168,-1.056 3.744,1.728 8.64,2.592 14.208,2.592 12.576,0 21.696,-5.568 21.696,-13.248 0,-4.416 -2.592,-8.448 -6.912,-10.752 -2.88,-1.536 -6.912,-2.592 -14.016,-3.456 -6.144,-0.864 -6.72,-0.96 -7.968,-1.344 -1.44,-0.576 -2.304,-1.248 -2.304,-1.92 0,-1.344 4.608,-2.784 9.12,-2.784 3.936,0 7.104,0.864 9.6,2.592 1.728,2.976 2.88,3.744 5.28,3.744 1.632,0 3.168,-0.768 4.224,-2.016 0.768,-0.96 0.96,-1.92 0.96,-4.416 z\"/><path transform=\"translate(10.4 0)\" d=\"m 293.58415,484.256 v -3.936 c 0,-12.864 -10.656,-22.272 -25.248,-22.272 -14.304,0 -25.152,9.504 -25.152,21.888 0,12.576 10.56,21.504 25.728,21.504 6.912,0 16.8,-1.632 21.12,-3.552 2.4,-0.96 3.552,-2.4 3.552,-4.416 0,-2.784 -2.112,-4.992 -4.896,-4.992 -1.056,0 -2.112,0.192 -3.36,0.48 -8.64,2.208 -11.136,2.592 -15.552,2.592 -7.968,0 -12.768,-2.304 -15.168,-7.296 z m -38.784,-8.832 c 1.536,-4.416 7.104,-7.488 13.632,-7.488 6.528,0 12,3.072 13.632,7.488 z\"/><path transform=\"translate(13 0)\" d=\"m 311.92018,459.2 h -9.312 c -2.016,0 -2.688,0.096 -3.552,0.384 -1.824,0.576 -3.264,2.592 -3.264,4.608 0,1.536 0.768,3.072 2.112,4.032 0.864,0.576 1.536,0.768 3.648,0.864 v 21.024 c -3.552,0 -5.76,1.92 -5.76,4.896 0,3.264 2.304,4.992 6.816,4.992 h 8.448 c 4.416,0 6.72,-1.728 6.72,-4.992 0,-1.536 -0.768,-3.072 -2.112,-4.032 -0.96,-0.576 -1.632,-0.768 -3.744,-0.864 v -18.336 c 2.784,-2.976 4.416,-3.84 7.008,-3.84 2.112,0 2.88,0.864 2.88,3.168 V 500 h 9.408 c 4.416,0 6.72,-1.632 6.72,-4.992 0,-1.536 -0.768,-3.072 -2.112,-4.032 -0.96,-0.576 -1.632,-0.768 -3.648,-0.864 v -18.336 c 3.072,-3.072 4.512,-3.84 7.008,-3.84 2.208,0 2.88,0.768 2.88,3.168 V 500 h 9.408 c 4.416,0 6.72,-1.632 6.72,-4.992 0,-1.536 -0.768,-3.072 -2.112,-4.032 -0.96,-0.576 -1.632,-0.768 -3.648,-0.864 v -19.776 c 0,-7.104 -5.472,-12.288 -13.056,-12.288 -3.84,0 -7.008,1.344 -9.888,4.32 -2.688,-2.784 -6.048,-4.32 -9.792,-4.32 -2.88,0 -4.704,0.672 -7.776,2.976 z\"/><path transform=\"translate(15.6 0)\" d=\"m 389.58422,459.2 h -17.472 c -2.592,0 -3.36,0.096 -4.32,0.672 -1.536,0.96 -2.496,2.496 -2.496,4.224 0,3.36 2.304,4.992 6.816,4.992 h 7.104 v 21.024 h -11.328 c -2.496,0 -3.264,0.096 -4.224,0.672 -1.536,0.96 -2.496,2.592 -2.496,4.224 0,3.264 2.304,4.992 6.72,4.992 h 33.024 c 4.416,0 6.72,-1.728 6.72,-4.992 0,-1.536 -0.768,-2.976 -2.112,-3.936 -1.056,-0.768 -2.016,-0.96 -4.608,-0.96 h -11.328 z m -1.344,-16.992 h -12.096 v 10.368 h 12.096 z\"/><path transform=\"translate(18.2 0)\" d=\"m 440.27226,459.104 h -13.344 c -1.728,0 -3.552,0.288 -4.224,0.768 -1.536,0.864 -2.496,2.496 -2.496,4.224 0,3.264 2.304,4.992 6.72,4.992 h 2.976 v 21.024 h -5.184 c -2.496,0 -3.264,0.096 -4.224,0.672 -1.536,0.864 -2.496,2.592 -2.496,4.224 0,3.264 2.304,4.992 6.72,4.992 h 28.512 c 4.512,0 6.816,-1.632 6.816,-4.992 0,-1.536 -0.768,-2.976 -2.112,-3.936 -1.056,-0.768 -2.016,-0.96 -4.704,-0.96 h -12.96 v -12.96 c 8.736,-6.912 12.576,-9.216 15.456,-9.216 1.248,0 2.112,0.384 3.456,1.536 1.536,1.344 2.592,1.824 4.032,1.824 2.784,0 5.184,-2.304 5.184,-5.088 0,-1.728 -0.768,-2.976 -2.784,-4.608 -3.072,-2.4 -6.24,-3.552 -9.696,-3.552 -4.8,0 -8.16,1.44 -15.648,6.624 z\"/><path transform=\"translate(20.8 0)\" fill=\"#5AD590\" d=\"m 500.46429,501.344 c 3.744,0 6.72,-2.784 6.72,-6.432 0,-3.552 -2.976,-6.432 -6.72,-6.432 h -1.728 c -3.648,0 -6.72,2.88 -6.72,6.432 0,3.552 2.976,6.432 6.72,6.432 z\"/><path transform=\"translate(23.4 0)\" d=\"m 547.50433,459.2 h -9.408 c -2.016,0 -2.688,0.096 -3.552,0.384 -1.824,0.576 -3.264,2.592 -3.264,4.608 0,1.536 0.768,3.072 2.112,4.032 0.96,0.576 1.632,0.768 3.744,0.864 v 21.024 h -0.192 c -2.4,0 -3.36,0.096 -4.224,0.672 -1.536,0.864 -2.496,2.592 -2.496,4.224 0,1.536 0.768,3.072 2.112,4.032 0.96,0.672 2.208,0.96 4.608,0.96 h 10.752 c 4.416,0 6.72,-1.728 6.72,-4.992 0,-1.536 -0.768,-2.976 -2.112,-4.032 -1.056,-0.672 -1.92,-0.864 -4.608,-0.864 h -0.192 v -16.128 c 4.32,-4.512 7.296,-6.048 11.616,-6.048 5.76,0 8.256,1.92 8.256,6.24 v 15.936 c -3.648,0 -5.856,1.824 -5.856,4.896 0,3.36 2.304,4.992 6.816,4.992 h 8.544 c 4.416,0 6.72,-1.632 6.72,-4.992 0,-1.536 -0.768,-3.072 -2.112,-4.032 -0.96,-0.576 -1.632,-0.768 -3.744,-0.864 v -16.32 c 0,-5.472 -1.92,-9.504 -5.856,-12.288 -3.168,-2.304 -7.2,-3.456 -11.712,-3.456 -5.088,0 -8.256,1.248 -12.672,5.088 z\"/><path transform=\"translate(26 0)\" d=\"m 639.18437,484.256 v -3.936 c 0,-12.864 -10.656,-22.272 -25.248,-22.272 -14.304,0 -25.152,9.504 -25.152,21.888 0,12.576 10.56,21.504 25.728,21.504 6.912,0 16.8,-1.632 21.12,-3.552 2.4,-0.96 3.552,-2.4 3.552,-4.416 0,-2.784 -2.112,-4.992 -4.896,-4.992 -1.056,0 -2.112,0.192 -3.36,0.48 -8.64,2.208 -11.136,2.592 -15.552,2.592 -7.968,0 -12.768,-2.304 -15.168,-7.296 z m -38.784,-8.832 c 1.536,-4.416 7.104,-7.488 13.632,-7.488 6.528,0 12,3.072 13.632,7.488 z\"/><path transform=\"translate(28.6 0)\" d=\"m 664.5284,469.088 h 16.992 c 4.416,0 6.72,-1.632 6.72,-4.992 0,-1.536 -0.768,-3.072 -2.112,-4.032 -1.056,-0.672 -1.92,-0.864 -4.608,-0.864 h -16.992 v -7.68 c 0,-2.4 -0.096,-3.168 -0.768,-4.128 -0.96,-1.44 -2.592,-2.304 -4.416,-2.304 -1.632,0 -3.168,0.768 -4.224,2.016 -0.768,0.96 -0.96,1.92 -0.96,4.416 v 7.68 h -2.976 c -2.592,0 -3.264,0.096 -4.224,0.672 -1.536,0.864 -2.496,2.592 -2.496,4.224 0,1.632 0.768,3.072 2.112,4.032 0.96,0.672 2.208,0.96 4.608,0.96 h 2.976 v 19.392 c 0,7.968 6.912,12.96 18.144,12.96 5.184,0 12.672,-1.536 17.376,-3.648 3.84,-1.728 5.088,-2.976 5.088,-5.376 0,-2.784 -2.208,-4.992 -4.992,-4.992 -1.152,0 -1.728,0.192 -3.552,1.056 -4.224,2.016 -8.832,3.072 -13.824,3.072 -3.552,0 -6.144,-0.576 -7.2,-1.728 -0.48,-0.48 -0.672,-1.344 -0.672,-3.168 z\"/></g></svg></a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"true\"><span>Projekte</span><svg class=\"ds-chev\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></a><a href=\"#\"><span>cAIse Studies</span><svg class=\"ds-chev\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></a><a href=\"#\"><span>Profil</span></a></nav></div>",
+      "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif;--logo-accent:#5ad590} .ds-sign{position:relative;display:flex;align-items:center;gap:2rem;min-height:3.75rem;padding:.5rem 1.75rem .5rem 2rem;border-radius:.1875rem;background:var(--plate);color:var(--plate-ink)} .ds-sign::before,.ds-sign::after{content:\"\";position:absolute;top:50%;width:.4375rem;height:.4375rem;margin-top:-.21875rem;border-radius:50%;background:var(--rivet)} .ds-sign::before{left:.6875rem} .ds-sign::after{right:.6875rem} .ds-mark{flex:none;width:11.125rem;padding-block:.5rem} .ds-mark svg{display:block;width:100%;height:auto} .ds-nav{display:flex;gap:1.75rem} .ds-nav a{display:flex;align-items:center;gap:.25rem;padding:.625rem 0;font-family:var(--font-label);font-weight:600;font-size:1.1875rem;line-height:1;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--plate-ink-2)} .ds-nav a:hover,.ds-nav a[aria-current]{color:var(--plate-ink)} .ds-nav span{position:relative} .ds-nav a[aria-current] span::after{content:\"\";position:absolute;left:0;right:0;bottom:-.5rem;height:.1875rem;background:currentColor} .ds-chev{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:square} .ds-sign :focus-visible{outline:.1875rem solid var(--plate-ink);outline-offset:.25rem}"
     },
     {
       "name": "Tool on Painted Slot",
       "kind": "custom",
       "refersTo": "name-plate",
-      "description": "Screenshot on a painted silhouette with its name plate; lifts on hover or focus.",
-      "html": "<a class=\"ds-tool\" href=\"#\"><span class=\"ds-slot\"><span class=\"ds-item\"></span></span><span class=\"ds-plate\">Code Review</span></a>",
-      "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif} .ds-tool{display:flex;flex-direction:column;width:16rem;color:var(--plate-ink);text-decoration:none;padding:.5rem} .ds-slot{position:relative;display:block;isolation:isolate;height:9rem} .ds-slot::before{content:\"\";position:absolute;inset:-.375rem -.375rem 0;z-index:-1;border-radius:.25rem .25rem 0 0;background:var(--plate)} .ds-item{position:absolute;inset:0;border-radius:.125rem;background:var(--sheet);transition:transform .16s var(--lift),box-shadow .16s var(--lift)} .ds-plate{display:flex;align-items:center;justify-content:center;min-height:2.125rem;margin:0 -.375rem;padding:.4375rem .75rem .375rem;border-radius:0 0 .25rem .25rem;background:var(--plate);font-family:var(--font-label);font-weight:600;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase} .ds-tool:hover .ds-item,.ds-tool:focus-visible .ds-item{transform:translate(-.375rem,-.5rem);box-shadow:0 .875rem 1.5rem -.5rem rgba(0,0,0,.45)} .ds-tool:focus-visible{outline:.1875rem solid var(--focus);outline-offset:.75rem} .ds-tool:active .ds-item{transform:translate(-.25rem,-.375rem)} @media (prefers-reduced-motion:reduce){.ds-item{transition:none}.ds-tool:hover .ds-item{transform:none}}"
+      "description": "Use plate on a painted silhouette under its name plate: the question, then input and results; lifts on hover or focus.",
+      "html": "<a class=\"ds-tool\" href=\"#\"><span class=\"ds-plate\">ABAP Drift-Audit</span><span class=\"ds-slot\"><span class=\"ds-item\"><span class=\"ds-q\">Kann diese KI-Änderungswelle abgenommen werden?</span><span class=\"ds-flow\"><span class=\"ds-in\">Paket vorher/nachher</span><span class=\"ds-out\">PASS</span><span class=\"ds-out\">REVIEW</span><span class=\"ds-out\">FAIL</span></span></span></span></a>",
+      "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif} .ds-tool{display:flex;flex-direction:column;width:16rem;padding:.75rem;color:var(--plate-ink);text-decoration:none;font-family:var(--font-text)} .ds-plate{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:2.125rem;margin:0 -.375rem;padding:.4375rem .75rem .375rem;border-radius:.25rem .25rem 0 0;background:var(--plate);font-family:var(--font-label);font-weight:600;font-size:.9375rem;line-height:1.15;letter-spacing:.06em;text-transform:uppercase;text-align:center} .ds-slot{position:relative;display:flex;isolation:isolate;min-height:8rem} .ds-slot::before{content:\"\";position:absolute;inset:0 -.375rem -.375rem;z-index:-1;border-radius:0 0 .25rem .25rem;background:var(--plate)} .ds-item{flex:1;display:flex;flex-direction:column;gap:.5rem;padding:.625rem .8125rem .6875rem;border-radius:.125rem;background:var(--sheet);color:var(--ink);transition:transform .16s var(--lift),box-shadow .16s var(--lift)} .ds-q{font-weight:600;font-size:1rem;line-height:1.25} .ds-flow{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:auto;font-family:var(--font-label);font-weight:600;font-size:.75rem;line-height:1.2;letter-spacing:.05em;text-transform:uppercase} .ds-in,.ds-out{padding:.25rem .5rem .1875rem;border-radius:.125rem} .ds-in{box-shadow:inset 0 0 0 .09375rem var(--ink)} .ds-out{background:var(--plate);color:var(--plate-ink)} .ds-tool:hover .ds-item,.ds-tool:focus-visible .ds-item{transform:translate(-.375rem,-.5rem);box-shadow:0 .875rem 1.5rem -.5rem rgba(0,0,0,.45)} .ds-tool:active .ds-item{transform:translate(-.25rem,-.375rem)} .ds-tool:focus-visible{outline:.1875rem solid var(--focus);outline-offset:.75rem} @media (prefers-reduced-motion:reduce){.ds-item{transition:none}.ds-tool:hover .ds-item{transform:none}}"
     },
     {
       "name": "Toolkit Zone",
       "kind": "card",
       "refersTo": "zone-plate",
       "description": "Yellow-taped field with an overlapping black zone plate.",
-      "html": "<section class=\"ds-zone\"><h2 class=\"ds-zone-plate\">Rulekit for SAP <span>10 Anwendungen</span></h2><p class=\"ds-zone-meta\">Regelbasiert, ohne LLM</p></section>",
+      "html": "<section class=\"ds-zone\"><h2 class=\"ds-zone-plate\">Rulekit für SAP <span>10 Anwendungen</span></h2><p class=\"ds-zone-meta\">Regelbasiert, ohne LLM</p></section>",
       "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif} .ds-zone{position:relative;margin-top:1.75rem;padding:3.25rem 1.5rem 1.5rem;border:.75rem solid var(--tape);border-radius:.125rem;background:var(--board)} .ds-zone-plate{position:absolute;top:-1.5rem;left:1rem;margin:0;display:flex;align-items:baseline;gap:1rem;padding:.5rem 1rem .4375rem;border-radius:.1875rem;background:var(--plate);color:var(--plate-ink);font-family:var(--font-label);font-weight:700;font-size:1.625rem;line-height:1.1;letter-spacing:.05em;text-transform:uppercase} .ds-zone-plate span{font-weight:600;font-size:.68em;letter-spacing:.08em;color:var(--plate-ink-2)} .ds-zone-meta{margin:0;font-family:var(--font-label);font-weight:600;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}"
     },
     {
@@ -649,12 +715,20 @@
       "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif} .ds-tag{position:relative;display:inline-flex;align-items:baseline;gap:.875rem;margin:0;padding:.5625rem 1.125rem .5625rem 2.625rem;border-radius:0 .1875rem .1875rem 0;background:var(--go);color:var(--go-ink);font-family:var(--font-text);clip-path:polygon(1.125rem 0,100% 0,100% 100%,1.125rem 100%,0 50%)} .ds-tag strong{font-family:var(--font-label);font-weight:700;font-size:1.375rem;line-height:1.1;letter-spacing:.05em;text-transform:uppercase} .ds-tag span:not(.ds-hole){font-size:.9375rem;font-weight:600} .ds-hole{position:absolute;left:1.125rem;top:50%;width:.75rem;height:.75rem;margin-top:-.375rem;border-radius:50%;background:var(--board);box-shadow:inset 0 0 0 .125rem rgba(0,0,0,.28)}"
     },
     {
+      "name": "Project Panel",
+      "kind": "card",
+      "refersTo": "project-panel",
+      "description": "Start page: the three AI projects with symbol, name, kind and two statements; every entry is a link.",
+      "html": "<section class=\"ds-projects\"><h2>KI-Projekte</h2><ul><li class=\"ds-project\"><svg class=\"ds-symbol\" viewBox=\"2 13 92 71\" aria-hidden=\"true\"><path d=\"M2 16H18V32H2ZM26 16H94V32H26Z\"/><path d=\"M2 40H44V56H2ZM52 40H94V56H52Z\"/><path d=\"M2 64H70V80H2Z\"/><rect fill=\"var(--logo-accent)\" x=\"78\" y=\"64\" width=\"16\" height=\"16\"/></svg><h3><a href=\"#\">Rulekit für SAP</a></h3><p class=\"ds-kind\">SAP-Toolkit</p><p class=\"ds-text\">Zehn Anwendungen für die Fragen, die in jedem SAP-Projekt wiederkehren. <span>Regelbasiert, deterministisch, kein LLM zur Laufzeit.</span></p></li><li class=\"ds-project\"><svg class=\"ds-symbol\" viewBox=\"2 13 92 71\" aria-hidden=\"true\"><path d=\"M2 42H15C31 42 29 15 50 15H54V27H50C42 27 40 36 34 42H72V54H34C40 60 42 69 50 69H54V81H50C29 81 31 54 15 54H2Z\"/><path d=\"M60 13H72V35H60Z\"/><path d=\"M60 61H72V83H60Z\"/><rect fill=\"var(--logo-accent)\" x=\"78\" y=\"40\" width=\"16\" height=\"16\"/></svg><h3><a href=\"#\">Drift Gate für ABAP</a></h3><p class=\"ds-kind\">Jira-App</p><p class=\"ds-text\">Ein Abnahme-Gate in Jira für ABAP-Code, den ein KI-Werkzeug geändert hat. <span>Regelbasiert, deterministisch, und keine KI entscheidet.</span></p></li><li class=\"ds-project\"><svg class=\"ds-symbol\" viewBox=\"2 13 92 71\" aria-hidden=\"true\"><path d=\"M2 40.5C7.2 35.5 13.3 35.4 18.6 40.4L25.9 47Q28 49 30.1 47L60.3 19.5C64 16.2 67.4 14.5 71 14V23Q71 26.1 68.5 28.5L32.7 61.2Q28 65.5 23.3 61.2Z\"/><path d=\"M2 61.5C7.2 56.5 13.3 56.4 18.6 61.4L24.8 67Q28 70 31.2 67L64.3 36.8C67.9 33.5 71.4 31.9 75 31.3V40.3Q75 43.4 72.5 45.7L35.8 79.2Q28 86.4 20.2 79.2Z\"/><rect fill=\"var(--logo-accent)\" x=\"78\" y=\"14\" width=\"16\" height=\"16\"/></svg><h3><a href=\"#\">Checked Twice</a></h3><p class=\"ds-kind\">OpenClaw-Plugin</p><p class=\"ds-text\">Ein KI-Berater für SAP, dessen Befunde Sie nachprüfen können. <span>Zuerst prüfen Regeln, dann prüft ein zweites Modell, und Sie entscheiden.</span></p></li></ul><p class=\"ds-foot\">Alle drei gebaut mit Claude Code und Codex.</p></section>",
+      "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif;--logo-accent:#5ad590} .ds-projects{max-width:23rem;padding:1.75rem 2rem;border-radius:.25rem;background:var(--plate);color:var(--plate-ink);font-family:var(--font-text);font-size:1.0625rem} .ds-projects h2{margin:0;padding-bottom:.875rem;border-bottom:.125rem solid var(--plate-ink);font-family:var(--font-label);font-weight:700;font-size:1.375rem;line-height:1.1;letter-spacing:.08em;text-transform:uppercase} .ds-projects ul{margin:0;padding:0;list-style:none} .ds-project{position:relative;display:grid;grid-template-columns:3.5rem minmax(0,1fr);column-gap:1rem;padding:1.125rem 0;border-bottom:.0625rem solid var(--plate-seam)} .ds-symbol{grid-row:1/span 2;align-self:center;display:block;width:100%;height:auto;fill:currentColor} .ds-project h3{margin:0;font-family:var(--font-label);font-weight:700;font-size:1.375rem;line-height:1.15;letter-spacing:.02em} .ds-project a{color:inherit;text-decoration:none} .ds-project a::after{content:\"\";position:absolute;inset:0} .ds-project:hover a,.ds-project a:active{text-decoration:underline;text-decoration-thickness:.125rem;text-underline-offset:.25rem} .ds-project a:focus-visible{outline:.1875rem solid var(--plate-ink);outline-offset:.25rem} .ds-kind{margin:0;font-family:var(--font-label);font-weight:600;font-size:.9375rem;line-height:1.5;letter-spacing:.06em;text-transform:uppercase;color:var(--plate-ink-2)} .ds-text{grid-column:1/-1;margin:.625rem 0 0;font-weight:600;line-height:1.45} .ds-text span{display:block;margin-top:.25rem;font-weight:400;color:var(--plate-ink-2)} .ds-foot{margin:0;padding-top:1rem;font-size:.9375rem;line-height:1.45;color:var(--plate-ink-2)}"
+    },
+    {
       "name": "Nameplate",
       "kind": "card",
       "refersTo": "nameplate",
-      "description": "Black data plate (Steckbrief) with label/value rows.",
+      "description": "Black data plate with label/value rows: the Steckbrief on the profile page, toolkit specification, case study figures.",
       "html": "<section class=\"ds-np\"><h2 class=\"ds-np-title\">Steckbrief</h2><dl><div><dt>Erfahrung</dt><dd>12+ Jahre SAP</dd></div><div><dt>Einsatz</dt><dd>Remote, DACH</dd></div></dl></section>",
-      "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif} .ds-np{padding:1.75rem 2rem;border-radius:.25rem;background:var(--plate);color:var(--plate-ink);font-family:var(--font-text)} .ds-np-title{margin:0;padding-bottom:.875rem;border-bottom:.125rem solid var(--plate-ink);font-family:var(--font-label);font-weight:700;font-size:1.375rem;line-height:1.1;letter-spacing:.08em;text-transform:uppercase} .ds-np dl{margin:0} .ds-np div{display:grid;grid-template-columns:10rem 1fr;gap:1rem;padding:.75rem 0;border-bottom:.0625rem solid var(--plate-seam)} .ds-np div:last-child{border-bottom:0} .ds-np dt{font-family:var(--font-label);font-weight:600;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;color:var(--plate-ink-2)} .ds-np dd{margin:0;font-weight:600}"
+      "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif} .ds-np{font-size:1.0625rem;line-height:1.45;padding:1.75rem 2rem;border-radius:.25rem;background:var(--plate);color:var(--plate-ink);font-family:var(--font-text)} .ds-np-title{margin:0;padding-bottom:.875rem;border-bottom:.125rem solid var(--plate-ink);font-family:var(--font-label);font-weight:700;font-size:1.375rem;line-height:1.1;letter-spacing:.08em;text-transform:uppercase} .ds-np dl{margin:0} .ds-np div{display:grid;grid-template-columns:10rem 1fr;gap:1rem;padding:.75rem 0;border-bottom:.0625rem solid var(--plate-seam)} .ds-np div:last-child{border-bottom:0} .ds-np dt{font-family:var(--font-label);font-weight:600;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;color:var(--plate-ink-2)} .ds-np dd{margin:0;font-weight:600}"
     },
     {
       "name": "Evidence Plate",
@@ -662,7 +736,7 @@
       "refersTo": "evidence-plate",
       "description": "Black link plate with label, value and arrow.",
       "html": "<a class=\"ds-ev\" href=\"#\"><span>Case Study</span><strong>AI-assisted Build</strong><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\"><path d=\"M4 12h15M13 6l6 6-6 6\"/></svg></a>",
-      "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif} .ds-ev{display:grid;grid-template-columns:minmax(0,1fr) auto 1.125rem;align-items:center;gap:1rem;min-height:3.5rem;padding:.75rem 1rem .75rem 1.125rem;border-radius:.1875rem;background:var(--plate);color:var(--plate-ink);font-family:var(--font-text);text-decoration:none;transition:background-color .15s} .ds-ev:hover{background:color-mix(in srgb,var(--plate) 82%,var(--board))} .ds-ev:focus-visible{outline:.1875rem solid var(--focus);outline-offset:.25rem} .ds-ev span{font-family:var(--font-label);font-weight:600;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;color:var(--plate-ink-2)} .ds-ev strong{font-weight:600}"
+      "css": ":host{--board:#cbd0cc;--plate:#171817;--plate-ink:#f2f2ec;--plate-ink-2:#b4b7af;--plate-seam:rgba(242,242,236,.14);--rivet:#5c5f5a;--ink:#151615;--ink-2:#3f423e;--ink-3:#4a4e49;--rule:rgba(21,22,21,.18);--sheet:#f1f3f1;--sheet-edge:#aab0ab;--tape:#f2b705;--go:#17804d;--go-hover:#116a3f;--go-ink:#fff;--focus:#151615;--lift:cubic-bezier(.2,.7,.2,1);--font-label:\"Barlow Condensed\",\"Arial Narrow\",sans-serif;--font-text:\"Barlow\",system-ui,sans-serif} .ds-ev{font-size:1.0625rem;line-height:1.45;display:grid;grid-template-columns:minmax(0,1fr) auto 1.125rem;align-items:center;gap:1rem;min-height:3.5rem;padding:.75rem 1rem .75rem 1.125rem;border-radius:.1875rem;background:var(--plate);color:var(--plate-ink);font-family:var(--font-text);text-decoration:none;transition:background-color .15s} .ds-ev:hover{background:color-mix(in srgb,var(--plate) 82%,var(--board))} .ds-ev:focus-visible{outline:.1875rem solid var(--focus);outline-offset:.25rem} .ds-ev span{font-family:var(--font-label);font-weight:600;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;color:var(--plate-ink-2)} .ds-ev strong{font-weight:600}"
     },
     {
       "name": "Abgleich Input",
@@ -683,18 +757,18 @@
   ],
   "narrative": {
     "northStar": "The Werkzeugwand",
-    "overview": "**Creative North Star: \"The Werkzeugwand\"**\n\nThe site is a 5S shadow board for one consultant's workstation. A light-grey powder-coated perforated board carries everything: the person with name, role and availability, and the Rulekit for SAP with each of its applications hung on a painted near-black silhouette under its own black label plate. A visitor sees in one look who this is, what he does, which tools he brings and what to take next. Taking a tool off the wall is the signature interaction: on hover or focus a screenshot lifts off its silhouette, and on the toolkit page the chosen tool leaves a bare painted place behind while the stage beside the wall shows what it does.\n\nThe world is a workshop, not an office. Material honesty rules every surface: the board is perforated, labels are engraved black plates in condensed caps, the toolkit area is marked off with signal-yellow floor tape, availability hangs as a green tag with a punched hole, reading text sits on smooth board panels or on paper sheets clipped to the wall. It rejects the CV page (portrait hero, stat band, card rows), the SaaS toolkit landing, the corporate SAP look, agency marketing, developer costume (terminal, monospace, syntax colours) and the dark dashboard of the previous Leitstand system.\n\nScope: the static pages only (start, profile with Profil-Abgleich, toolkit, case study, legal; DE and EN from shared templates in `templates/` and the legal templates). The pages for the Jira app \"Drift Gate for ABAP\" under `/drift-gate/` (setup guide in EN and DE, sample archives, privacy statement and terms of use in EN and DE) belong to the static pages, and so do the pages for the OpenClaw plugin \"Checked Twice\" under `/checked-twice/` (guide with video, functional and technical specification, EN and DE). The templates of both are generated from the products' own documents; each product has a zone on the start page and an entry in the station sign. The SAPUI5 app under `/app/` keeps `sap_horizon` and is outside this system. All styling lives in `assets/site.css`; theme switching in `assets/theme-init.js` and `assets/landing.js`.",
+    "overview": "**Creative North Star: \"The Werkzeugwand\"**\n\nThe site is a 5S shadow board for one consultant's workstation. A light-grey powder-coated perforated board carries everything: the person with name, role and availability, his three AI projects under their own symbols, and the Rulekit for SAP with each of its applications hung on a painted near-black silhouette under its own black label plate. A visitor sees in one look who this is, what he does, which tools he brings and what to take next. On the start page each tool hangs as a use plate (the question it answers, then input → result); taking a tool off the wall is the signature interaction: on hover or focus the item lifts off its silhouette, and on the toolkit page the chosen tool leaves a bare painted place behind while the stage beside the wall shows what it does.\n\nThe world is a workshop, not an office. Material honesty rules every surface: the board is perforated, labels are engraved black plates in condensed caps, signal-yellow floor tape marks off the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page, availability hangs as a green tag with a punched hole, reading text sits on smooth board panels or on paper sheets clipped to the wall. It rejects the CV page (portrait hero, stat band, card rows), the SaaS toolkit landing, the corporate SAP look, agency marketing, developer costume (terminal, monospace, syntax colours) and the dark dashboard of the previous Leitstand system.\n\nScope: the static pages only (start, profile with Profil-Abgleich, toolkit, case study, legal; DE and EN from shared templates in `templates/` and the legal templates). The pages for the Jira app \"Drift Gate for ABAP\" under `/drift-gate/` (setup guide in EN and DE, sample archives, privacy statement and terms of use in EN and DE) belong to the static pages, and so do the pages for the OpenClaw plugin \"Checked Twice\" under `/checked-twice/` (guide with video, functional and technical specification, EN and DE). The templates of both are generated from the products' own documents; each product has a zone on the start page and an entry in the station sign. The SAPUI5 app under `/app/` keeps `sap_horizon` and is outside this system. All styling lives in `assets/site.css`; theme switching in `assets/theme-init.js` and `assets/landing.js`.",
     "keyCharacteristics": [
       "Light-grey perforated board (day shift) by default, anthracite board (night shift) on system dark or toggle, same roles in both.",
-      "One job per colour: board grey is ground, black plates label and carry secondary actions, yellow tape marks only the toolkit zone, green means only \"available\" and \"book\".",
+      "One job per colour: board grey is ground, black plates label and carry secondary actions, yellow tape marks only the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page, green means only \"available\" and \"book\". The lighter logo green belongs to the logo and the project symbols alone.",
       "One label voice: Barlow Condensed caps on every plate, nav entry, status and section title; Barlow for reading.",
-      "Items sit on painted silhouettes and lift off them; nothing else moves on its own.",
+      "Items sit on painted silhouettes and lift off them; the logo plays its signal once per page load, and nothing else moves on its own.",
       "Square corners with only slight softening (2 to 4 px); rivets only on the station sign."
     ],
     "rules": [
       {
         "name": "The One Job per Colour Rule",
-        "body": "Every colour has exactly one job. Green appears only where something is available or bookable; yellow appears only as the tape around the toolkit; black is label and secondary action; grey is ground. A green link that is not a booking or a yellow highlight outside the toolkit zone breaks the system.",
+        "body": "Every colour has exactly one job. Signal green appears only where something is available or bookable; logo green appears only inside the logo and the three project symbols, never on buttons, links, text, lines or zones (user decision 2026-12-25; on the light board the square of a symbol takes #17804d, because the lighter green would be too weak there); yellow tape marks only the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page; black is label and secondary action; grey is ground. A green link that is not a booking, logo green outside a mark, or any use of yellow beyond this tape breaks the system.",
         "section": "colors"
       },
       {
@@ -704,7 +778,7 @@
       },
       {
         "name": "The One Label Voice Rule",
-        "body": "Everything that names something (a plate, a nav entry, a status, a button, a section) speaks in Barlow Condensed; everything that explains speaks in Barlow. No third family, no monospace, no italic display.",
+        "body": "Everything that names something (a plate, a nav entry, a status, a button, a section) speaks in Barlow Condensed; everything that explains speaks in Barlow. No third family, no monospace, no italic display. The typewriter letters of the logo are drawn paths, not a font, and stay inside the logo.",
         "section": "typography"
       },
       {
@@ -724,7 +798,7 @@
       },
       {
         "name": "The Mechanical Motion Rule",
-        "body": "Motion is short and mechanical: transform-based lifts of about 160 ms on `cubic-bezier(.2,.7,.2,1)`, button press 1 px down, a 280 to 320 ms row/panel entry, the action bar sliding up in 250 ms. Nothing animates on its own; `prefers-reduced-motion` reduces every transition to near zero and cancels the lift transform.",
+        "body": "Motion is short and mechanical: transform-based lifts of about 160 ms on `cubic-bezier(.2,.7,.2,1)`, button press 1 px down, a 280 to 320 ms row/panel entry, the action bar sliding up in 250 ms. Nothing animates on its own (single exception: the logo's signal, once per page load, user decision 2026-12-25); `prefers-reduced-motion` reduces every transition to near zero and cancels the lift transform.",
         "section": "elevation"
       },
       {
@@ -734,21 +808,23 @@
       }
     ],
     "dos": [
-      "**Do** keep green (#17804d) for availability and booking only, and yellow tape (#f2b705) for the toolkit zone only.",
+      "**Do** keep signal green (#17804d) for availability and booking only, logo green (#5ad590) inside the logo and the three project symbols only, and yellow tape (#f2b705) only for the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page.",
       "**Do** name every item, nav entry, status and section in Barlow Condensed caps on a plate or as a title; keep reading text in Barlow.",
-      "**Do** hang every screenshot or portrait on a painted plate-black silhouette that extends .375rem beyond it, with a name plate where it is a tool.",
+      "**Do** hang every use plate, screenshot or portrait on a painted plate-black silhouette that extends .375rem beyond it, with a name plate where it is a tool.",
       "**Do** put body copy on a smooth board panel or a sheet, never directly on the perforation.",
       "**Do** define every colour for both shifts in `:root` and `[data-theme=\"dark\"]` and keep focus rings visible (3 px, ink on board, plate ink on plates).",
       "**Do** keep motion to transform lifts around 160 ms on `cubic-bezier(.2,.7,.2,1)` and honour `prefers-reduced-motion`.",
       "**Do** keep MII → DM first and largest on the wall.",
+      "**Do** draw the project symbols from the sprite (`#p-…`), with lines in the colour of the text beside them, and always next to the project's name.",
       "**Do** build a guide page from the work-instruction parts: a step plate (2rem, plate black) for every operation the reader carries out, an \"Expected\" row for the state the reader must see afterwards, quotation marks at weight 600 for on-screen text, the 9 % ink tint for literal names, the white field with the 2 px ink outline for a command.",
       "**Do** give every table cell on a guide page its `data-label`, so the table can become stacked records on phones."
     ],
     "donts": [
-      "**Don't** use green for links, icons, decoration or success states unrelated to availability or booking, and don't use yellow outside the toolkit tape.",
+      "**Don't** use green for links, icons, decoration or success states unrelated to availability or booking, don't take logo green (#5ad590) out of the logo and the project symbols, and don't use yellow outside the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page.",
       "**Don't** add rivets to anything but the station sign.",
+      "**Don't** let anything but the logo move on its own, and don't loop its signal.",
       "**Don't** add static drop shadows, gradients, glass or glows; the lift shadow belongs to lifted items only.",
-      "**Don't** introduce monospace, terminal styling, syntax colours, SAP Fiori styling or a third typeface on the static pages.",
+      "**Don't** introduce monospace (the drawn letters of the logo are paths, not a font), terminal styling, syntax colours, SAP Fiori styling or another typeface on the static pages.",
       "**Don't** set names, commands or code in monospace on guide pages; literal names stay in Barlow 600 on the ink tint.",
       "**Don't** colour verdicts, results or notes: PASS, REVIEW and FAIL are plain text, and there are no tinted callout boxes, badges or status colours on guide pages.",
       "**Don't** use step plates for anything but operations to carry out: no plates on lists of facts, requirements, limits or legal clauses (square bullets or plain numerals there).",
