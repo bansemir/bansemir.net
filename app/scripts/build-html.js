@@ -313,8 +313,10 @@ var templates = [
 ];
 
 // <!--#include name--> setzt templates/partials/name.html ein.
+// Das Icon steht in head.html. Die Vorlagen von Drift Gate und Checked Twice
+// entstehen ausserhalb des Repos und bringen noch eine eigene Icon-Zeile mit.
 function resolveIncludes(html) {
-    return html.replace(/<!--#include ([a-z-]+)-->/g, function (_, name) {
+    return html.replace(/<link rel="icon"[^>]*>\n/, "").replace(/<!--#include ([a-z-]+)-->/g, function (_, name) {
         return fs.readFileSync(path.join(root, "templates", "partials", name + ".html"), "utf8").replace(/\n$/, "");
     });
 }

@@ -30,7 +30,7 @@ echo "==> [3/4] Building UI5 app (ui5 build + cachebuster)"
 echo "==> [4/4] Assembling dist/deploy/"
 rm -rf "$DEPLOY"
 mkdir -p "$DEPLOY"
-cp "$ROOT/index.html" "$ROOT/robots.txt" "$ROOT/sitemap.xml" "$ROOT/.htaccess" "$DEPLOY/"
+cp "$ROOT/index.html" "$ROOT/favicon.ico" "$ROOT/robots.txt" "$ROOT/sitemap.xml" "$ROOT/.htaccess" "$DEPLOY/"
 # assets/toolkit/ is a duplicate staging copy — the app ships its own tracked
 # copy under app/webapp/assets/toolkit/ (deployed via the ui5 build below).
 # assets/logo/ holds logo drafts; the site only uses assets/logo-bansemir.svg.

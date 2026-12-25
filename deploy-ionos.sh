@@ -97,7 +97,7 @@ check() { # label, url, grep-pattern ('' = just expect 200)
         echo "  WARN $label (HTTP $code$( [[ -n "$pattern" ]] && echo ", pattern '$pattern' $( [[ "$body" == *"$pattern"* ]] && echo found || echo missing)" ))"
     fi
 }
-check "landing page /de/"                  "https://$DOMAIN/de/"                       "favicon.png"
+check "landing page /de/"                  "https://$DOMAIN/de/"                       "favicon.svg"
 check "UI5 app bootstrap (sap_horizon)"    "https://$DOMAIN/app/"                      "sap_horizon"
 check "app JSON model readable (perms)"    "https://$DOMAIN/app/model/projects.json"   ""
 check "case study: Drift Gate"             "https://$DOMAIN/case-study/drift-gate/"    ""
