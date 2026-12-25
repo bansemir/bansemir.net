@@ -354,13 +354,22 @@ h1 .role-line{color:var(--ink-2)}
 .nameplate-actions{margin-top:1.25rem}
 
 /* ---- Profil ---- */
-.profile-row{margin-top:3.25rem;row-gap:2rem;align-items:start}
+/* Links der Profil-Abgleich, rechts der Steckbrief wie auf den anderen Seiten, darunter die Projekthistorie. */
+.profile-row{margin-block:3.25rem var(--section);row-gap:2rem;align-items:start}
+@media (width > 60rem){
+  .profile-row{grid-template-rows:auto 1fr}
+  .profile-row>.nameplate{grid-row:1}
+  .profile-row>.history{grid-row:2}
+  .profile-row>.match{grid-row:1 / span 2;align-self:stretch}
+  .profile-row .nameplate-rows div{grid-template-columns:minmax(0,1fr);gap:.125rem;padding:.625rem 0}
+}
 .history p{margin-top:1rem;color:var(--ink-2)}
 .history .actions{margin-top:1.25rem}
-.match{max-width:calc(var(--max) - 2 * var(--page-x));margin:var(--section) auto var(--section);margin-inline:max(var(--page-x),calc((100% - var(--max)) / 2 + var(--page-x)))}
+.match{display:flex;flex-direction:column}
 .match-meta{display:inline-flex;align-items:center;gap:.5rem;font-size:var(--fs-sm);color:var(--ink-3)}
 .match .lead{max-width:60ch;margin-top:1rem}
-.match-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem var(--gap);margin-top:2rem;align-items:start}
+.match-grid{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:2rem;margin-top:2rem}
+.match-res{display:flex;flex-direction:column}
 .match-form{display:grid;gap:.625rem}
 .match-form label{font-family:var(--font-label);font-weight:600;font-size:var(--fs-plate);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .match-input{width:100%;min-height:10rem;padding:.875rem 1rem;border:0;border-radius:.125rem;background:var(--field);color:var(--ink);box-shadow:inset 0 0 0 .125rem var(--ink);font-size:var(--fs-body);line-height:1.55;resize:vertical}
@@ -372,7 +381,7 @@ h1 .role-line{color:var(--ink-2)}
 .link-btn:hover{color:var(--ink-2)}
 .match-status{display:grid;gap:.625rem;margin-top:1.5rem;padding-top:1rem;border-top:.0625rem solid var(--rule)}
 .match-hint{font-size:var(--fs-sm);color:var(--ink-3)}
-.match-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin-top:1.75rem;font-size:var(--fs-sm);color:var(--ink-3)}
+.match-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;font-size:var(--fs-sm);color:var(--ink-3)}
 .match-legend>span{display:inline-flex;align-items:center;gap:.5rem}
 .match-sample{flex-basis:100%}
 .match-sample:empty{display:none}
@@ -380,11 +389,11 @@ h1 .role-line{color:var(--ink-2)}
 .meter::before{content:"";display:block;height:100%;width:var(--level,0%);background:var(--ink-2)}
 .meter--basics{--level:25%}.meter--intermediate{--level:50%}.meter--advanced{--level:75%}.meter--expert{--level:100%}
 .match-out{margin-top:1rem;border-top:.125rem solid var(--ink)}
-.match-out:empty{border:.125rem dashed var(--sheet-edge)}
-.match-out:empty::before{content:attr(data-empty);display:flex;align-items:center;justify-content:center;min-height:13rem;padding:1.5rem;text-align:center;font-size:var(--fs-sm);color:var(--ink-3)}
+.match-out:empty{flex:1;display:flex;border:.125rem dashed var(--sheet-edge)}
+.match-out:empty::before{content:attr(data-empty);flex:1;display:flex;align-items:center;justify-content:center;min-height:13rem;padding:1.5rem;text-align:center;font-size:var(--fs-sm);color:var(--ink-3)}
 .match-summary{display:flex;align-items:center;gap:.75rem;padding:1rem 0;border-bottom:.0625rem solid var(--rule)}
 .match-summary strong{font-family:var(--font-label);font-weight:700;font-size:1.375rem;letter-spacing:.03em;text-transform:uppercase}
-.match-row{display:grid;grid-template-columns:minmax(0,15rem) 1.25rem minmax(0,1fr);gap:.375rem 1rem;align-items:start;padding:.875rem .75rem;border-bottom:.0625rem solid var(--rule)}
+.match-row{display:grid;grid-template-columns:minmax(0,11.5rem) 1.25rem minmax(0,1fr);gap:.375rem 1rem;align-items:start;padding:.875rem .75rem;border-bottom:.0625rem solid var(--rule)}
 .match-row.is-hit{background:color-mix(in srgb,var(--go) 9%,transparent)}
 .match-req{font-weight:600;overflow-wrap:anywhere}
 .match-row .lamp,.match-row .lamp-off{margin-top:.5rem}
@@ -757,7 +766,6 @@ h1 .role-line{color:var(--ink-2)}
   .status .actions-stack,.kit-side .actions-stack{flex-direction:row;flex-wrap:wrap}
   .status .actions-stack .btn,.kit-side .actions-stack .btn{width:auto}
   .trial{align-items:start}
-  .match-grid{grid-template-columns:minmax(0,1fr)}
   .read-single .read-sheet{grid-column:auto}
 }
 

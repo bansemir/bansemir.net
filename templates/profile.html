@@ -47,7 +47,7 @@
   </div>
 
   <div class="profile-row frame">
-    <section class="nameplate main" aria-labelledby="np-title">
+    <section class="nameplate rail" aria-labelledby="np-title">
       <h2 class="nameplate-title" id="np-title">{{L.statsLabel}}</h2>
       <dl class="nameplate-rows">
         <div><dt>{{L.stat0Label}}</dt><dd>{{L.stat0Value}}</dd></div>
@@ -67,14 +67,13 @@
         <a class="btn btn-line" href="{{URL.casestudy}}">{{L.proofCaseStudy}}</a>
       </div>
     </section>
-  </div>
 
-  <section class="match sheet frame-wide" id="abgleich" aria-labelledby="abgleich-title">
-    <h2 class="sheet-title" id="abgleich-title">{{L.abgleichTitle}}</h2>
-    <p class="lead">{{L.abgleichLead}}</p>
-    <div class="match-grid">
-    <div class="match-in">
-    <form class="match-form" id="matchForm" data-lang="{{LANG}}"
+    <section class="match sheet main" id="abgleich" aria-labelledby="abgleich-title">
+      <h2 class="sheet-title" id="abgleich-title">{{L.abgleichTitle}}</h2>
+      <p class="lead">{{L.abgleichLead}}</p>
+      <div class="match-grid">
+      <div class="match-in">
+      <form class="match-form" id="matchForm" data-lang="{{LANG}}"
           data-example="{{L.abgleichExample}}"
           data-t-summary="{{L.abgleichSummary}}"
           data-t-hit="{{L.abgleichHit}}"
@@ -97,25 +96,26 @@
           data-t-fact-remote="{{L.factRemote}}"
           data-t-fact-onsite="{{L.factOnsite}}"
           data-t-fact-region="{{L.factRegion}}">
-      <label for="matchInput">{{L.abgleichLabel}}</label>
-      <textarea id="matchInput" class="match-input" rows="7" placeholder="{{L.abgleichPlaceholder}}" spellcheck="false" autocomplete="off"></textarea>
-      <div class="match-tools">
-        <p class="match-hint">{{L.abgleichHint}} <button type="button" class="link-btn" id="matchExample">{{L.abgleichExampleBtn}}</button></p>
-        <button type="submit" class="btn btn-plate">{{L.abgleichSubmit}}</button>
+        <label for="matchInput">{{L.abgleichLabel}}</label>
+        <textarea id="matchInput" class="match-input" rows="7" placeholder="{{L.abgleichPlaceholder}}" spellcheck="false" autocomplete="off"></textarea>
+        <div class="match-tools">
+          <p class="match-hint">{{L.abgleichHint}} <button type="button" class="link-btn" id="matchExample">{{L.abgleichExampleBtn}}</button></p>
+          <button type="submit" class="btn btn-plate">{{L.abgleichSubmit}}</button>
+        </div>
+      </form>
+      <div class="match-status">
+        <p class="match-meta" id="matchMeta"><span class="lamp-off" aria-hidden="true"></span><span>{{L.abgleichMeta}}</span></p>
+        <p class="match-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>{{L.abgleichNote}}</p>
       </div>
-    </form>
-    <div class="match-status">
-      <p class="match-meta" id="matchMeta"><span class="lamp-off" aria-hidden="true"></span><span>{{L.abgleichMeta}}</span></p>
-      <p class="match-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>{{L.abgleichNote}}</p>
-    </div>
-    </div>
-    <div class="match-res">
-    <p class="match-legend"><span><span class="lamp" aria-hidden="true"></span>{{L.abgleichHit}}</span><span><span class="lamp lamp-ring" aria-hidden="true"></span>{{L.abgleichBasic}}</span><span><span class="lamp-off" aria-hidden="true"></span>{{L.abgleichNone}}</span><span class="match-sample" id="matchSample"></span></p>
-    <noscript><p class="match-hint">{{L.abgleichNoJs}}</p></noscript>
-    <div class="match-out" id="matchOut" aria-live="polite" data-empty="{{L.abgleichEmpty}}"></div>
-    </div>
-    </div>
-  </section>
+      </div>
+      <div class="match-res">
+      <p class="match-legend"><span><span class="lamp" aria-hidden="true"></span>{{L.abgleichHit}}</span><span><span class="lamp lamp-ring" aria-hidden="true"></span>{{L.abgleichBasic}}</span><span><span class="lamp-off" aria-hidden="true"></span>{{L.abgleichNone}}</span><span class="match-sample" id="matchSample"></span></p>
+      <noscript><p class="match-hint">{{L.abgleichNoJs}}</p></noscript>
+      <div class="match-out" id="matchOut" aria-live="polite" data-empty="{{L.abgleichEmpty}}"></div>
+      </div>
+      </div>
+    </section>
+  </div>
 
 </main>
 

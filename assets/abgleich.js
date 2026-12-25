@@ -308,14 +308,28 @@
         var text = input.value;
         if (!text.trim()) {
             out.textContent = "";
-            return;
+            return Promise.resolve();
         }
-        loadData().then(function (data) {
+        return loadData().then(function (data) {
             render(match(text, data), data);
         }, function () {
             out.textContent = "";
             out.appendChild(el("p", "match-summary", t("error")));
         });
+    }
+
+    // Das Ergebnis steht unter dem Formular. Liegt es ausserhalb des
+    // Bildschirms, rueckt es nach dem Abgleichen in die Mitte.
+    function reveal() {
+        var summary = out.querySelector(".match-summary");
+        if (!summary) {
+            return;
+        }
+        var box = summary.getBoundingClientRect();
+        if (box.top < 0 || box.bottom > window.innerHeight - 160) {
+            var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            summary.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+        }
     }
 
     // In Ruhe zeigt das Instrument, dass Regeln und Daten geladen sind, und
@@ -366,7 +380,8 @@
     }, { once: true });
     form.addEventListener("submit", function (event) {
         event.preventDefault();
-        run();
+        window.clearTimeout(timer);
+        run().then(reveal);
     });
     var exampleButton = document.getElementById("matchExample");
     if (exampleButton) {
