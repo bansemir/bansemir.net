@@ -237,7 +237,7 @@ Night shift swaps values, never roles: board #2c3033 with holes #1a1d1f, plate #
 
 **Label Font:** Barlow Condensed (600, 700), fallback "Arial Narrow", sans-serif. The engraved voice of the wall: plates, nav, name, status, buttons, section titles.
 
-**Logo:** `assets/logo-bansemir.svg` (user decision 2026-12-25), three lines merging into a square, followed by "bansemir.net" as drawn typewriter letters. It replaces the ">_" prompt and the Courier New wordmark. Letters and lines are plate ink (#f2f2ec), the square and the dot of ".net" are logo green (#5ad590, 9.6:1 on the plate). Same file in both shifts, because the plate is black in both. Width 11.125rem, 9.5rem on phones, 8.375rem below 23rem. The letters are paths, so no monospace font is loaded or needed. The browser tab shows the symbol alone (user decision 2026-12-25): `assets/favicon.svg` follows the browser theme, `favicon.ico` in the root is the fallback on a black tile.
+**Logo:** `assets/logo-bansemir.svg` (user decision 2026-12-25), three lines merging into a square, followed by "bansemir.net" as drawn typewriter letters. It replaces the ">_" prompt and the Courier New wordmark. Letters and lines are plate ink (#f2f2ec), the square and the dot of ".net" are logo green (#5ad590, 9.6:1 on the plate). Same file in both shifts, because the plate is black in both. Width 11.125rem, 9.5rem on phones, 8.375rem below 23rem. The letters are paths, so no monospace font is loaded or needed. On every page load the logo plays its signal once (user decision 2026-12-25): the full logo stands from the first frame, a green pulse runs through the three lines into the square and on through the letters, and after 3.35 s it rests as the still logo. The square and the dot flash in #a1f8c0. The animated version is inlined from `templates/partials/logo.html`, because Safari does not replay an animated SVG it has cached as an image; under `prefers-reduced-motion` nothing moves. The browser tab shows the symbol alone (user decision 2026-12-25): `assets/favicon.svg` follows the browser theme, `favicon.ico` in the root is the fallback on a black tile.
 **Text Font:** Barlow (400, 600, 700), fallback system-ui, sans-serif. Reading text, role line, leads, facts values.
 
 Both are self-hosted from `assets/fonts/` (latin and latin-ext subsets, OFL). Body text uses tabular numerals throughout (`font-variant-numeric: tabular-nums`); headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
@@ -286,7 +286,7 @@ The wall is flat. Depth comes from the object metaphor (painted silhouettes behi
 ### Named Rules
 **The Lift Is the Only Shadow Rule.** Shadows describe one event, an item lifted off the wall. Static elements get no drop shadow; plates and sheets sit flush.
 
-**The Mechanical Motion Rule.** Motion is short and mechanical: transform-based lifts of about 160 ms on `cubic-bezier(.2,.7,.2,1)`, button press 1 px down, a 280 to 320 ms row/panel entry, the action bar sliding up in 250 ms. Nothing animates on its own; `prefers-reduced-motion` reduces every transition to near zero and cancels the lift transform.
+**The Mechanical Motion Rule.** Motion is short and mechanical: transform-based lifts of about 160 ms on `cubic-bezier(.2,.7,.2,1)`, button press 1 px down, a 280 to 320 ms row/panel entry, the action bar sliding up in 250 ms. Nothing animates on its own (single exception: the logo's signal, once per page load, user decision 2026-12-25); `prefers-reduced-motion` reduces every transition to near zero and cancels the lift transform.
 
 ## Shapes
 

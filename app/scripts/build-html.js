@@ -312,13 +312,17 @@ var templates = [
     { tpl: "checked-twice/de/technische-spezifikation/index.template.html", page: "cttechnical", lang: "de", out: "checked-twice/de/technische-spezifikation/index.html" }
 ];
 
-// <!--#include name--> setzt templates/partials/name.html ein.
+// <!--#include name--> setzt templates/partials/name.html ein, auch verschachtelt.
+function resolveIncludes(html) {
+    return html.replace(/<!--#include ([a-z-]+)-->/g, function (_, name) {
+        return resolveIncludes(fs.readFileSync(path.join(root, "templates", "partials", name + ".html"), "utf8").replace(/\n$/, ""));
+    });
+}
+
 // Das Icon steht in head.html. Die Vorlagen von Drift Gate und Checked Twice
 // entstehen ausserhalb des Repos und bringen noch eine eigene Icon-Zeile mit.
-function resolveIncludes(html) {
-    return html.replace(/<link rel="icon"[^>]*>\n/, "").replace(/<!--#include ([a-z-]+)-->/g, function (_, name) {
-        return fs.readFileSync(path.join(root, "templates", "partials", name + ".html"), "utf8").replace(/\n$/, "");
-    });
+function readTemplate(file) {
+    return resolveIncludes(fs.readFileSync(file, "utf8").replace(/<link rel="icon"[^>]*>\n/, ""));
 }
 
 // <!--#each tool-->...<!--/each--> wiederholt den Block fuer jede Anwendung
@@ -365,7 +369,7 @@ function readJson(rel) {
 templates.forEach(function (entry) {
     var src = path.join(root, entry.tpl);
     var dest = path.join(root, entry.out);
-    var content = resolveIncludes(fs.readFileSync(src, "utf8"));
+    var content = readTemplate(src);
     content = expandToolBlocks(content);
 
     // Markiert den Navigationspunkt der aktuellen Seite und das Untermenue, in dem er steht.
