@@ -724,7 +724,7 @@ h1 .role-line{color:var(--ink-2)}
 
 /* ---- Tablet ---- */
 @media (max-width:70rem){
-  .brief-row{grid-template-columns:minmax(0,1fr);grid-template-areas:"projects" "sheet";row-gap:2.5rem}
+  .brief-row{grid-template-columns:minmax(0,1fr);grid-template-areas:"sheet" "projects";row-gap:2.5rem}
   .wall-start{grid-template-columns:repeat(3,minmax(0,1fr))}
   .wall-start li:nth-child(n){grid-column:auto}
   .wall-start li:nth-child(1){grid-column:1/-1;grid-row:auto}
