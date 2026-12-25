@@ -130,10 +130,8 @@ p,dd{text-wrap:pretty}
 .sign::before,.sign::after{content:"";position:absolute;top:50%;width:.4375rem;height:.4375rem;margin-top:-.21875rem;border-radius:50%;background:var(--rivet)}
 .sign::before{left:.6875rem}
 .sign::after{right:.6875rem}
-.sign-mark{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:1.25rem;line-height:1;letter-spacing:-.01em;color:var(--plate-ink);text-decoration:none;white-space:nowrap}
-.sign-mark::before{content:">_";content:">_" / "";margin-right:.5em;color:var(--rivet)}
-.sign-mark span{color:var(--plate-ink-2);transition:color .16s var(--lift)}
-.sign-mark:hover span,.sign-mark:focus-visible span{color:var(--plate-ink)}
+.sign-mark{flex:none;width:11.125rem;padding-block:.5rem}
+.sign-mark img{display:block;width:100%;height:auto}
 .sign-nav{display:flex;gap:clamp(1rem,2.4vw,2.25rem)}
 /* Alle Eintraege, auch die im Untermenue, teilen sich Schrift, Farbe und Balken. */
 .sign-nav :is(a,summary){display:flex;align-items:center;gap:.25rem;padding:.625rem 0;font-family:var(--font-label);font-weight:600;font-size:1.1875rem;line-height:1;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;color:var(--plate-ink-2);cursor:pointer}
@@ -770,7 +768,7 @@ h1 .role-line{color:var(--ink-2)}
   .sign-nav :is(a,summary){font-size:1rem;padding:.75rem 0}
   .nav-sub{top:calc(100% + .75rem)}
   .sign-cta,.bar-visible [data-cta="page"] .sign-cta{display:none}
-  .sign-mark{font-size:1.0625rem}
+  .sign-mark{width:9.5rem}
   .hero{padding-top:1.75rem}
   .brief-row .nameplate-rows{grid-template-columns:minmax(0,1fr)}
   .brief-row .nameplate-rows div:nth-last-child(2){border-bottom:.0625rem solid var(--plate-seam)}
@@ -821,7 +819,7 @@ h1 .role-line{color:var(--ink-2)}
 
 /* Unter 23rem braucht die eine Zeile engere Schrift. */
 @media (width < 23rem){
-  .sign-mark{font-size:.9375rem}
+  .sign-mark{width:8.375rem}
   .sign-nav :is(a,summary){font-size:.9375rem;letter-spacing:.02em}
   .sign-nav summary{gap:.125rem}
   .sign-nav summary .icon{width:.875rem;height:.875rem}

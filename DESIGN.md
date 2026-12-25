@@ -89,12 +89,6 @@ typography:
     fontWeight: 700
     lineHeight: 1
     letterSpacing: "0.04em"
-  wordmark:
-    fontFamily: "Courier New, Courier, monospace"
-    fontSize: "1.25rem"
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "-0.01em"
 rounded:
   item: "0.125rem"
   plate: "0.1875rem"
@@ -235,7 +229,7 @@ A workshop palette: a matte grey board, near-black engraved plates, and exactly 
 Night shift swaps values, never roles: board #2c3033 with holes #1a1d1f, plate #111213, plate ink #ecece6 / #a8aba4, ink #ecece6 / #cfd2cb / #a9ada6, sheet #383d40 with edge #4c5255, field #26292c, rivet #45494c, go-hover #1b9159. Signal green stays #17804d.
 
 ### Named Rules
-**The One Job per Colour Rule.** Every colour has exactly one job. Green appears only where something is available or bookable; yellow tape marks only the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page; black is label and secondary action; grey is ground. A green link that is not a booking or any use of yellow beyond this tape breaks the system.
+**The One Job per Colour Rule.** Every colour has exactly one job. Green appears only where something is available or bookable (single exception: the logo's square and dot in their own lighter green #5ad590, user decision 2026-12-25); yellow tape marks only the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page; black is label and secondary action; grey is ground. A green link that is not a booking or any use of yellow beyond this tape breaks the system.
 
 **The Same Roles at Night Rule.** The night shift is the same wall in anthracite. Add a token to both `:root` and `[data-theme="dark"]` or to neither; never give the night shift a component or colour role the day shift lacks.
 
@@ -243,7 +237,7 @@ Night shift swaps values, never roles: board #2c3033 with holes #1a1d1f, plate #
 
 **Label Font:** Barlow Condensed (600, 700), fallback "Arial Narrow", sans-serif. The engraved voice of the wall: plates, nav, name, status, buttons, section titles.
 
-**Wordmark Font:** "Courier New" bold, fallback Courier, monospace (user decision 2026-12-12: the wordmark "bansemir.net" in the sign is set like code; 1.25rem, 1.0625rem on phones. User decision 2026-12-21: the wordmark takes the colours of the plate it is engraved in, in both shifts: "bansemir" in plate ink, ".net" in muted plate ink, which comes up to plate ink on hover and keyboard focus; its ">_" prompt is painted in rivet grey like the rivet before it and stays that way. The earlier terminal green at 50 % alpha is gone: it reached only 2.4:1 on the plate and put a second green beside the booking action). System font, not self-hosted; the only monospace on the static pages.
+**Logo:** `assets/logo-bansemir.svg` (user decision 2026-12-25), three lines merging into a square, followed by "bansemir.net" as drawn typewriter letters. It replaces the ">_" prompt and the Courier New wordmark. Letters and lines are plate ink (#f2f2ec), the square and the dot of ".net" are logo green (#5ad590, 9.6:1 on the plate). Same file in both shifts, because the plate is black in both. Width 11.125rem, 9.5rem on phones, 8.375rem below 23rem. The letters are paths, so no monospace font is loaded or needed.
 **Text Font:** Barlow (400, 600, 700), fallback system-ui, sans-serif. Reading text, role line, leads, facts values.
 
 Both are self-hosted from `assets/fonts/` (latin and latin-ext subsets, OFL). Body text uses tabular numerals throughout (`font-variant-numeric: tabular-nums`); headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
@@ -311,7 +305,7 @@ Engraved plates you press. Barlow Condensed 700 uppercase, 1.25rem, 0.04em track
 - **Quiet** (`btn-quiet`) and **arrow link** (`link-arrow`): underlined or arrowed label text, the arrow nudges .25rem on hover.
 
 ### Station Sign (signature)
-The sticky header: a black plate (min-height 3.75rem) with one rivet at each end, a ">_" terminal prompt in front of the wordmark, wordmark "bansemir.net" (".net" dimmed), nav in condensed caps (Projekte, cAIse Studies, Profil; every entry, submenu entries included, shares one type rule, and the current page carries a 3 px bar under its word), DE/EN switch, a square theme toggle with a seam outline, and a smaller green booking CTA. On pages with their own booking action (`data-cta="page"`) the sign CTA stays hidden until that action scrolls out of view. On phones the sign scrolls away with the page and the nav wraps below it; the sign keeps `position: relative`, because the page head's board halo would otherwise cover its lower edge. Projekte and cAIse Studies are `details` with a chevron (the essays' turn, 160 ms); open, a second plate hangs .375rem below the sign, its entries at least 2.75rem high and divided by seam hairlines, with a .375rem board-coloured spread instead of a shadow to separate it from the content. One submenu is open at a time.
+The sticky header: a black plate (min-height 3.75rem) with one rivet at each end, the logo (three lines into a green square, "bansemir.net"), nav in condensed caps (Projekte, cAIse Studies, Profil; every entry, submenu entries included, shares one type rule, and the current page carries a 3 px bar under its word), DE/EN switch, a square theme toggle with a seam outline, and a smaller green booking CTA. On pages with their own booking action (`data-cta="page"`) the sign CTA stays hidden until that action scrolls out of view. On phones the sign scrolls away with the page and the nav wraps below it; the sign keeps `position: relative`, because the page head's board halo would otherwise cover its lower edge. Projekte and cAIse Studies are `details` with a chevron (the essays' turn, 160 ms); open, a second plate hangs .375rem below the sign, its entries at least 2.75rem high and divided by seam hairlines, with a .375rem board-coloured spread instead of a shadow to separate it from the content. One submenu is open at a time.
 
 ### Painted Slot and Lifting Item (signature)
 Every item hangs on a painted silhouette: a plate-black shape extending .375rem around it. Tool slots carry their black name plate on top (condensed caps, centred, balanced), the silhouette continues below it around the item; the plate sits above the item, so a lifted item slides under it. On the start page the item is a **use plate** on sheet colour: the question the tool answers (Barlow 600; 1.375rem bold in the large first slot, .9375rem elsewhere, 1rem on phones), then the flow in condensed caps (.75rem): the **input** as a hollow field (1.5 px ink outline on sheet colour), an arrow, the **results** as solid plate-black chips, one per result. Shape carries the meaning, no "Input/Output" labels (screen readers get hidden "Eingabe:" / "Ergebnis:"). The plate is a size container: below 17rem the arrow points down beside the input and the result chips wrap underneath, from 17rem input, arrow (right) and results sit in one row. In the large first slot the results branch off a 2 px ink line, each tick ending in an arrowhead at its chip. Texts come from `toolkit.<id>.question|input|output` in the i18n bundles. The toolkit page wall uses the same use plates (shared partial `templates/partials/tool-use.html`); its first slot spans two columns (and two rows at tablet width) and the demo screenshots appear only on the stage. Hover or focus lifts the item up-left with the lift shadow. On the toolkit page a selected tool (`aria-selected="true"`) leaves its place entirely: the item disappears and a dashed seam outline, labelled "Ausgewählt" / "Selected" in condensed caps, marks the empty silhouette below its plate. The portrait uses the same slot.
@@ -377,10 +371,10 @@ Every focusable element shows a 3 px solid focus ring offset 4 px: ink on board 
 - **Do** give every table cell on a guide page its `data-label`, so the table can become stacked records on phones.
 
 ### Don't:
-- **Don't** use green for links, icons, decoration or success states unrelated to availability or booking, and don't use yellow outside the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page.
+- **Don't** use green for links, icons, decoration or success states unrelated to availability or booking (the logo's own #5ad590 stays inside the logo), and don't use yellow outside the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page.
 - **Don't** add rivets to anything but the station sign.
 - **Don't** add static drop shadows, gradients, glass or glows; the lift shadow belongs to lifted items only.
-- **Don't** introduce monospace (the Courier New wordmark is the single exception), terminal styling, syntax colours, SAP Fiori styling or another typeface on the static pages.
+- **Don't** introduce monospace (the drawn letters of the logo are the single exception), terminal styling, syntax colours, SAP Fiori styling or another typeface on the static pages.
 - **Don't** set names, commands or code in monospace on guide pages; literal names stay in Barlow 600 on the ink tint.
 - **Don't** colour verdicts, results or notes: PASS, REVIEW and FAIL are plain text, and there are no tinted callout boxes, badges or status colours on guide pages.
 - **Don't** use step plates for anything but operations to carry out: no plates on lists of facts, requirements, limits or legal clauses (square bullets or plain numerals there).

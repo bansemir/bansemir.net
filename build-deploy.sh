@@ -32,8 +32,9 @@ rm -rf "$DEPLOY"
 mkdir -p "$DEPLOY"
 cp "$ROOT/index.html" "$ROOT/robots.txt" "$ROOT/sitemap.xml" "$ROOT/.htaccess" "$DEPLOY/"
 # assets/toolkit/ is a duplicate staging copy — the app ships its own tracked
-# copy under app/webapp/assets/toolkit/ (deployed via the ui5 build below)
-rsync -a --exclude '*.template.html' --exclude '/assets/toolkit/' \
+# copy under app/webapp/assets/toolkit/ (deployed via the ui5 build below).
+# assets/logo/ holds logo drafts; the site only uses assets/logo-bansemir.svg.
+rsync -a --exclude '*.template.html' --exclude '/assets/toolkit/' --exclude '/assets/logo/' \
     "$ROOT/de" "$ROOT/en" "$ROOT/case-study" "$ROOT/assets" "$ROOT/legal" "$ROOT/drift-gate" "$ROOT/checked-twice" \
     "$DEPLOY/"
 rsync -a "$ROOT/dist/app/" "$DEPLOY/app/"
