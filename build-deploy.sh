@@ -38,6 +38,11 @@ rsync -a --exclude '*.template.html' --exclude '/assets/toolkit/' --exclude '/as
     "$ROOT/de" "$ROOT/en" "$ROOT/case-study" "$ROOT/assets" "$ROOT/legal" "$ROOT/drift-gate" "$ROOT/checked-twice" \
     "$DEPLOY/"
 rsync -a "$ROOT/dist/app/" "$DEPLOY/app/"
+# The demo applications behind /de/demo/ are built outside this repo (demo/ is gitignored). They ship when they
+# are there; their build leaves a marker file .ht-*-demo in each folder, which stays local.
+if [[ -d "$ROOT/demo" ]]; then
+    rsync -a --exclude '.ht-*-demo' "$ROOT/demo" "$DEPLOY/"
+fi
 
 FILE_COUNT=$(find "$DEPLOY" -type f | wc -l | tr -d ' ')
 echo ""

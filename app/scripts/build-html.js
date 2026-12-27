@@ -19,7 +19,9 @@ var requiredFiles = [
     path.join("content", "casestudy-driftgate-de.json"),
     path.join("content", "casestudy-driftgate-en.json"),
     path.join("content", "casestudy-checkedtwice-de.json"),
-    path.join("content", "casestudy-checkedtwice-en.json")
+    path.join("content", "casestudy-checkedtwice-en.json"),
+    path.join("content", "demo-de.json"),
+    path.join("content", "demo-en.json")
 ];
 var missing = requiredFiles.filter(function (rel) {
     return !fs.existsSync(path.join(root, rel));
@@ -41,7 +43,9 @@ if (missing.length > 0) {
     console.error("  cp content/casestudy-driftgate-de.example.json content/casestudy-driftgate-de.json");
     console.error("  cp content/casestudy-driftgate-en.example.json content/casestudy-driftgate-en.json");
     console.error("  cp content/casestudy-checkedtwice-de.example.json content/casestudy-checkedtwice-de.json");
-    console.error("  cp content/casestudy-checkedtwice-en.example.json content/casestudy-checkedtwice-en.json\n");
+    console.error("  cp content/casestudy-checkedtwice-en.example.json content/casestudy-checkedtwice-en.json");
+    console.error("  cp content/demo-de.example.json content/demo-de.json");
+    console.error("  cp content/demo-en.example.json content/demo-en.json\n");
     process.exit(1);
 }
 
@@ -259,6 +263,9 @@ var PAGES = {
     start: { de: "/de/", en: "/en/" },
     profile: { de: "/de/profil/", en: "/en/profile/" },
     toolkit: { de: "/de/toolkit/", en: "/en/toolkit/" },
+    // Demos: die Startseite fuer Anwendungen in Arbeit. Die Demos selbst liegen als fertige Dateien unter /demo/<name>/
+    // und entstehen ausserhalb des Repos; ihre Adressen stehen in content/demo-*.json.
+    demo: { de: "/de/demo/", en: "/en/demo/" },
     // /case-study/ und /case-study/en/ haben keine eigene Seite: .htaccess leitet
     // sie auf die erste Case Study im Menue weiter (sign.html).
     casestudy: { de: "/case-study/sapui5-profil/", en: "/case-study/en/sapui5-profile/" },
@@ -288,6 +295,8 @@ var templates = [
     { tpl: "templates/profile.html", page: "profile", lang: "en", out: "en/profile/index.html" },
     { tpl: "templates/toolkit.html", page: "toolkit", lang: "de", out: "de/toolkit/index.html" },
     { tpl: "templates/toolkit.html", page: "toolkit", lang: "en", out: "en/toolkit/index.html" },
+    { tpl: "templates/demo.html", page: "demo", lang: "de", out: "de/demo/index.html", content: "content/demo-de.json" },
+    { tpl: "templates/demo.html", page: "demo", lang: "en", out: "en/demo/index.html", content: "content/demo-en.json" },
     { tpl: "templates/case-study.html", page: "casestudy", lang: "de", out: "case-study/sapui5-profil/index.html", content: "content/casestudy-de.json" },
     { tpl: "templates/case-study.html", page: "casestudy", lang: "en", out: "case-study/en/sapui5-profile/index.html", content: "content/casestudy-en.json" },
     { tpl: "templates/case-study-drift-gate.html", page: "casestudydriftgate", lang: "de", out: "case-study/drift-gate/index.html", content: "content/casestudy-driftgate-de.json" },

@@ -108,6 +108,12 @@ if curl -sI --max-time 15 "https://$DOMAIN/case-study/" | grep -qi "^location:.*
 else
     echo "  WARN /case-study/ does not redirect to /case-study/drift-gate/"
 fi
+check "demo page /de/demo/"               "https://$DOMAIN/de/demo/"                  "demo-zone"
+if [[ -d "$DEPLOY/demo" ]]; then
+    check "demo: Checked Twice"                "https://$DOMAIN/demo/checked-twice/"       "demo.js"
+    check "demo: Buero"                        "https://$DOMAIN/demo/buero/"               "demo.js"
+    check "demo: Clawgic"                      "https://$DOMAIN/demo/clawgic/"             "Clawgic"
+fi
 if curl -sI --max-time 15 "https://$DOMAIN/de/" | grep -qi "content-security-policy"; then
     echo "  OK   security headers (.htaccess active)"
 else

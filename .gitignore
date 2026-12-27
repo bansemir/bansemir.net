@@ -17,6 +17,8 @@ de/profil/index.html
 de/toolkit/index.html
 en/profile/index.html
 en/toolkit/index.html
+de/demo/index.html
+en/demo/index.html
 legal/impressum.html
 legal/datenschutz.html
 # Generated case-study pages (build-html.js outputs, same as de/en/legal above)
@@ -30,6 +32,9 @@ case-study/en/checked-twice/index.html
 drift-gate/**/index.html
 # Generated Checked Twice pages (build-html.js outputs of checked-twice/**/index.template.html)
 checked-twice/**/index.html
+# Demo applications behind the demo page (/demo/<name>/): static bundles with invented data that are built
+# outside this repo and copied in for the deploy. build-deploy.sh takes them along when they are there.
+/demo/
 # Review captures of built pages (they show the name and contact details the build fills in)
 .impeccable/review/
 # Local working dirs and duplicate staging assets (app uses its own tracked copy

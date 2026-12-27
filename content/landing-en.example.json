@@ -36,6 +36,7 @@
   "projectsRulekitLead": "Ten applications for the questions that come back in every SAP project.",
   "projectsRulekitNote": "Rule-based, deterministic, no LLM at runtime.",
   "projectsBuiltNote": "All three built with Claude Code and Codex.",
+  "projectsDemoLink": "Demos: Checked Twice and two tools in progress",
   "profileHeading": "Profile",
   "profileCards": [
     {
@@ -183,6 +184,7 @@
   "checkedTwiceVideoLabel": "Video: Checked Twice in 3 minutes and 8 seconds",
   "checkedTwicePlay": "Play video",
   "checkedTwiceGuide": "Guide and installation",
+  "checkedTwiceDemo": "Demo in the browser",
   "checkedTwiceFunctional": "Functional specification",
   "checkedTwiceTechnical": "Technical specification",
   "checkedTwiceCaseStudy": "Read the case study",

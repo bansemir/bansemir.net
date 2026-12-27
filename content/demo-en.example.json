@@ -1,0 +1,85 @@
+{
+  "demoMetaDescription": "Three applications in progress to click through: Checked Twice, the agent office and Clawgic. With invented data, no agent and no server behind them.",
+  "demoHeading": "Demos",
+  "demoLead": "Three applications in progress stand on the test bench. Start one, click through it, then read the project page.",
+  "demoZone": "Test bench",
+  "demoZoneUnit": "applications",
+  "demoStart": "Start the demo",
+  "demoProject": "Project page",
+  "demoViews": "In the demo",
+  "demoCtName": "Checked Twice",
+  "demoCtKind": "OpenClaw plugin · German and English",
+  "demoCtText": "An AI consultant for SAP whose findings can be checked: the data flow of a request and a conversation with receipts.",
+  "demoCtView0": "Monitor",
+  "demoCtView1": "Chat",
+  "demoCtView2": "Dashboard",
+  "demoCtView3": "Data protection",
+  "demoBueroName": "Büro",
+  "demoBueroKind": "Internal tool · German only",
+  "demoBueroText": "Seven AI agents as the departments of an office: who is in, who gave which order to whom and what awaits approval.",
+  "demoBueroView0": "<span lang=\"de\">Heute</span>",
+  "demoBueroView1": "Board",
+  "demoBueroView2": "<span lang=\"de\">Verlauf</span>",
+  "demoBueroView3": "<span lang=\"de\">Gespräch</span>",
+  "demoClawgicName": "Clawgic",
+  "demoClawgicKind": "Music studio, in progress · English only",
+  "demoClawgicText": "A music studio in the browser. Short commands such as “make the bass quieter” change the piece: listen first, then apply.",
+  "demoClawgicView0": "Studio with four tracks, best in Chrome",
+  "demoFacts": [
+    {
+      "text": "All data is invented."
+    },
+    {
+      "text": "No agent and no server run behind it."
+    },
+    {
+      "text": "What an agent would do is replayed."
+    },
+    {
+      "text": "Best on a desktop screen."
+    }
+  ],
+  "demoRoutesHeading": "Three minutes per demo",
+  "demoCtSteps": [
+    {
+      "text": "Watch the sample run in the monitor: what stays on the computer and what leaves through which door."
+    },
+    {
+      "text": "In the chat, click a receipt, then ask a question of your own, once with a file attached."
+    },
+    {
+      "text": "Use “Play it in the monitor” to see your own request as a data flow."
+    }
+  ],
+  "demoBueroSteps": [
+    {
+      "text": "At controlling, read the approval request and decide."
+    },
+    {
+      "text": "Write to a department or start one that is away."
+    },
+    {
+      "text": "Tick off a task at your own place, then look at Board and <span lang=\"de\">Verlauf</span>."
+    }
+  ],
+  "demoClawgicSteps": [
+    {
+      "text": "Press Play: the piece Copper Step has four tracks."
+    },
+    {
+      "text": "Write “make the bass quieter” to the studio agent, listen, apply."
+    },
+    {
+      "text": "Under Sources, load another piece from the library or export the mix as WAV."
+    }
+  ],
+  "demoCtUrl": "/demo/checked-twice/",
+  "demoCtChatUrl": "/demo/checked-twice/chat.html",
+  "demoCtDashboardUrl": "/demo/checked-twice/dashboard.html",
+  "demoCtPrivacyUrl": "/demo/checked-twice/privacy.html",
+  "demoBueroUrl": "/demo/buero/",
+  "demoBueroBoardUrl": "/demo/buero/#board",
+  "demoBueroVerlaufUrl": "/demo/buero/#verlauf",
+  "demoBueroTalkUrl": "/demo/buero/#controlling",
+  "demoClawgicUrl": "/demo/clawgic/"
+}

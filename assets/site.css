@@ -308,6 +308,8 @@ h1 .role-line{color:var(--ink-2)}
 .project-text{grid-column:1/-1;margin-top:.625rem;font-weight:600;line-height:1.45}
 .project-text span{display:block;margin-top:.25rem;font-weight:400;color:var(--plate-ink-2)}
 .project-foot{padding-top:1rem;font-size:var(--fs-sm);line-height:1.45;color:var(--plate-ink-2)}
+.project-foot+.project-foot{padding-top:.375rem}
+.project-foot a:hover{color:var(--plate-ink)}
 .sheet-foot{margin-top:2rem;padding-top:1.25rem;border-top:.0625rem solid var(--rule)}
 .rail-title{font-family:var(--font-label);font-weight:700;font-size:1.75rem;line-height:1;letter-spacing:.005em}
 .sheet{background:var(--sheet);color:var(--ink);box-shadow:0 0 0 .0625rem var(--sheet-edge);padding:clamp(1.5rem,3.2vw,3rem)}
@@ -872,4 +874,62 @@ h1 .role-line{color:var(--ink-2)}
   .kit-intro .prose{max-width:none;columns:2;column-gap:clamp(1.5rem,3vw,3rem)}
   .kit-result{max-width:none}
   .bar-visible .page-casestudy .sign-cta{display:none}
+}
+
+/* ---- Demo-Seite: Prüfstand mit drei Ständen ---- */
+.demo-head{display:flex;align-items:center;gap:clamp(1.5rem,3.5vw,3.5rem);max-width:var(--max);margin-inline:auto;padding:1.25rem var(--page-x) 0}
+.demo-head>*{background-color:var(--board);box-shadow:0 0 0 .75rem var(--board)}
+.demo-title{flex:none;font-family:var(--font-label);font-weight:700;font-size:var(--fs-h1);line-height:.95;letter-spacing:-.005em}
+.demo-head .lead{max-width:46ch;font-weight:600;color:var(--ink)}
+.demo-zone{margin-top:2.375rem;padding-top:1.75rem;background:var(--board)}
+.bays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(1.5rem,2.8vw,2.75rem);margin:0;padding:.375rem .375rem 0;list-style:none}
+.bay{display:flex;flex-direction:column;min-width:0}
+.bay-shot{display:block;margin:.375rem .375rem 0}
+.bay-shot .slot-item{width:100%;height:auto;border-radius:.125rem;background:var(--sheet)}
+.bay-shot:hover .slot-item,.bay:has(.bay-go:is(:hover,:focus-visible)) .slot-item{transform:translate(-.375rem,-.5rem);box-shadow:0 .875rem 1.5rem -.5rem rgba(0,0,0,.45)}
+.bay-name{display:flex;align-items:center;gap:.75rem;margin-top:1rem;font-family:var(--font-label);font-weight:700;font-size:2.125rem;line-height:1;letter-spacing:-.005em}
+.bay-logo{flex:none;width:auto;height:1.875rem;fill:currentColor}
+.bay-kind{margin-top:.5rem;font-family:var(--font-label);font-weight:600;font-size:var(--fs-plate);line-height:1.35;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.bay-text{max-width:46ch;margin-top:.75rem;line-height:1.5}
+.bay-views{margin-top:.75rem;font-size:var(--fs-sm);line-height:1.6;color:var(--ink-2)}
+.bay-views strong{margin-right:.375rem;font-family:var(--font-label);font-weight:700;font-size:var(--fs-plate);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.bay-views a{color:var(--ink)}
+.bay-views a:hover{text-decoration-thickness:.125rem}
+.bay .actions{margin-top:auto;padding-top:1.125rem}
+.bay .btn{min-height:3rem;padding:0 1.25rem;font-size:1.125rem}
+.bench-facts{display:flex;flex-wrap:wrap;gap:.25rem 2.25rem;margin:.75rem .375rem 0;padding:1rem 0 0;border-top:.0625rem solid var(--rule);list-style:none;font-size:var(--fs-sm);line-height:1.5;color:var(--ink-2)}
+.routes{margin-top:var(--section);padding-block:.5rem 3rem;row-gap:1.75rem;align-items:start}
+.routes-title{grid-column:1/-1;font-family:var(--font-label);font-weight:700;font-size:var(--fs-h2);line-height:1;letter-spacing:-.005em}
+.route h3{font-family:var(--font-label);font-weight:700;font-size:1.5rem;line-height:1.1;letter-spacing:.01em}
+.route ol{display:grid;gap:.5rem;max-width:46ch;margin-top:.75rem;padding-left:1.375rem;line-height:1.5}
+.route li::marker{font-family:var(--font-label);font-weight:700}
+.route li,.bench-facts li{text-wrap:pretty}
+/* Drei Spalten auf schmalen Schreibtischen: Beide Knöpfe eines Stands bleiben in einer Zeile. */
+@media (70rem < width <= 84rem){
+  .bay .actions{gap:.5rem}
+  .bay .btn{padding:0 .75rem;font-size:1rem}
+}
+@media (max-width:70rem){
+  .bays{grid-template-columns:minmax(0,1fr);row-gap:2.75rem}
+  .bay{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto auto auto 1fr;column-gap:clamp(1.5rem,4vw,2.5rem);align-items:start}
+  .bay-shot{grid-row:1/-1}
+  .bay>:not(.bay-shot){grid-column:2}
+  .bay-name{margin-top:.25rem}
+  .bay .actions{margin-top:0}
+}
+@media (max-width:48rem){
+  .demo-head{flex-direction:column;align-items:flex-start;gap:1rem;padding-top:1.25rem}
+  .demo-zone{margin-top:2.375rem;padding-top:2.5rem}
+  .bays{padding:0;row-gap:2.5rem}
+  .bay{display:flex;align-items:stretch}
+  .bay-shot .slot-item{aspect-ratio:16/9;object-fit:cover;object-position:left top}
+  .bay-name{margin-top:1.125rem;font-size:1.875rem}
+  .bay-kind{margin-top:.375rem}
+  .bay-text,.bay-views{margin-top:.5rem}
+  .bay .actions{padding-top:1rem}
+  .bay .btn{flex:1 1 auto}
+  .bench-facts{flex-direction:column;margin-inline:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .bay-shot:hover .slot-item,.bay:has(.bay-go:is(:hover,:focus-visible)) .slot-item{transform:none}
 }

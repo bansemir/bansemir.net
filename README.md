@@ -61,6 +61,8 @@ bansemir.net/
 ├── case-study/             ← Case studies: this site, Drift Gate, Checked Twice (DE + EN, static HTML)
 ├── drift-gate/             ← Pages of the Jira app Drift Gate for ABAP (EN + DE, static HTML): guide with video, specifications, legal pages, samples
 ├── checked-twice/          ← Pages of the OpenClaw plugin Checked Twice (EN + DE, static HTML): guide with video, specifications
+├── de/demo/, en/demo/      ← Demo page: starts three applications in progress with invented data
+├── demo/                   ← The demo applications themselves (static bundles, no server). Built outside this repo and gitignored; deployed when present
 ├── app/webapp/             ← SAPUI5 Application
 │   ├── Component.js        ← Root Component
 │   ├── manifest.json       ← App Descriptor, Models, Routing
@@ -136,7 +138,12 @@ cp content/casestudy-driftgate-de.example.json   content/casestudy-driftgate-de.
 cp content/casestudy-driftgate-en.example.json   content/casestudy-driftgate-en.json
 cp content/casestudy-checkedtwice-de.example.json   content/casestudy-checkedtwice-de.json
 cp content/casestudy-checkedtwice-en.example.json   content/casestudy-checkedtwice-en.json
+cp content/demo-de.example.json        content/demo-de.json
+cp content/demo-en.example.json        content/demo-en.json
 ```
+
+The demo page (`/de/demo/`) starts applications that live under `/demo/<name>/`. Those are static
+bundles built outside this repository; without them the page builds, but its start buttons lead nowhere.
 
 The SAPUI5 app reads `app/webapp/model/config.json` directly. The static landing
 and case-study pages are generated from `content/*.json` via:

@@ -1,0 +1,85 @@
+{
+  "demoMetaDescription": "Drei Anwendungen in Arbeit zum Durchklicken: Checked Twice, das Agenten-Büro und Clawgic. Mit erfundenen Daten, ohne Agent und ohne Server dahinter.",
+  "demoHeading": "Demos",
+  "demoLead": "Drei Anwendungen in Arbeit stehen auf dem Prüfstand. Starten, durchklicken, danach die Projektseite lesen.",
+  "demoZone": "Prüfstand",
+  "demoZoneUnit": "Anwendungen",
+  "demoStart": "Demo starten",
+  "demoProject": "Projektseite",
+  "demoViews": "In der Demo",
+  "demoCtName": "Checked Twice",
+  "demoCtKind": "OpenClaw-Plugin · Deutsch und Englisch",
+  "demoCtText": "Ein KI-Berater für SAP, dessen Befunde sich nachprüfen lassen: der Datenfluss einer Anfrage und ein Gespräch mit Belegen.",
+  "demoCtView0": "Monitor",
+  "demoCtView1": "Chat",
+  "demoCtView2": "Dashboard",
+  "demoCtView3": "Datenschutz",
+  "demoBueroName": "Büro",
+  "demoBueroKind": "Internes Werkzeug · nur Deutsch",
+  "demoBueroText": "Sieben KI-Agenten als Abteilungen eines Büros: wer da ist, wer wem welchen Auftrag gab und was auf eine Freigabe wartet.",
+  "demoBueroView0": "Heute",
+  "demoBueroView1": "Board",
+  "demoBueroView2": "Verlauf",
+  "demoBueroView3": "Gespräch",
+  "demoClawgicName": "Clawgic",
+  "demoClawgicKind": "Musikstudio, in Arbeit · nur Englisch",
+  "demoClawgicText": "Ein Musikstudio im Browser. Kurzbefehle wie „<span lang=\"en\">make the bass quieter</span>“ ändern das Stück: erst anhören, dann übernehmen.",
+  "demoClawgicView0": "Studio mit vier Spuren, am besten in Chrome",
+  "demoFacts": [
+    {
+      "text": "Alle Daten sind erfunden."
+    },
+    {
+      "text": "Dahinter läuft kein Agent und kein Server."
+    },
+    {
+      "text": "Was ein Agent täte, wird nachgespielt."
+    },
+    {
+      "text": "Am besten an einem Desktop-Bildschirm."
+    }
+  ],
+  "demoRoutesHeading": "Drei Minuten je Demo",
+  "demoCtSteps": [
+    {
+      "text": "Im Monitor dem Beispielablauf zusehen: was auf dem Rechner bleibt und was durch welche Tür hinausgeht."
+    },
+    {
+      "text": "Im Chat einen Beleg anklicken, dann selbst fragen, einmal mit einer Datei."
+    },
+    {
+      "text": "Mit „Im Monitor abspielen“ die eigene Anfrage als Datenfluss ansehen."
+    }
+  ],
+  "demoBueroSteps": [
+    {
+      "text": "Bei controlling die Freigabe lesen und entscheiden."
+    },
+    {
+      "text": "Einer Abteilung schreiben oder eine abwesende starten."
+    },
+    {
+      "text": "Am eigenen Platz eine Aufgabe abhaken, danach Board und Verlauf ansehen."
+    }
+  ],
+  "demoClawgicSteps": [
+    {
+      "text": "<span lang=\"en\">Play</span> drücken: Das Stück Copper Step hat vier Spuren."
+    },
+    {
+      "text": "Dem Agenten des Studios „<span lang=\"en\">make the bass quieter</span>“ schreiben, anhören, übernehmen."
+    },
+    {
+      "text": "Unter <span lang=\"en\">Sources</span> ein weiteres Stück aus der Bibliothek laden oder den Mix als WAV exportieren."
+    }
+  ],
+  "demoCtUrl": "/demo/checked-twice/",
+  "demoCtChatUrl": "/demo/checked-twice/chat.html",
+  "demoCtDashboardUrl": "/demo/checked-twice/dashboard.html",
+  "demoCtPrivacyUrl": "/demo/checked-twice/privacy.html",
+  "demoBueroUrl": "/demo/buero/",
+  "demoBueroBoardUrl": "/demo/buero/#board",
+  "demoBueroVerlaufUrl": "/demo/buero/#verlauf",
+  "demoBueroTalkUrl": "/demo/buero/#controlling",
+  "demoClawgicUrl": "/demo/clawgic/"
+}
