@@ -20,8 +20,6 @@ colors:
   go: "#17804d"
   go-hover: "#116a3f"
   go-ink: "#ffffff"
-  logo-green: "#5ad590"
-  logo-green-flash: "#a1f8c0"
   night-board: "#2c3033"
   night-board-hole: "#1a1d1f"
   night-plate: "#111213"
@@ -135,7 +133,7 @@ components:
     height: "3.75rem"
   logo:
     textColor: "{colors.plate-ink}"
-    width: "11.125rem"
+    width: "10.25rem"
   project-panel:
     backgroundColor: "{colors.plate}"
     textColor: "{colors.plate-ink}"
@@ -212,9 +210,9 @@ Scope: the static pages only (start, profile with Profil-Abgleich, toolkit, case
 
 **Key Characteristics:**
 - Light-grey perforated board (day shift) by default, anthracite board (night shift) on system dark or toggle, same roles in both.
-- One job per colour: board grey is ground, black plates label and carry secondary actions, yellow tape marks only the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page, green means only "available" and "book". The lighter logo green belongs to the logo and the project symbols alone.
+- One job per colour: board grey is ground, black plates label and carry secondary actions, yellow is the floor tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page and the one accent inside the logo and the project symbols, green means only "available" and "book".
 - One label voice: Barlow Condensed caps on every plate, nav entry, status and section title; Barlow for reading.
-- Items sit on painted silhouettes and lift off them; the logo plays its signal once per page load, and nothing else moves on its own.
+- Items sit on painted silhouettes and lift off them; nothing moves on its own.
 - Square corners with only slight softening (2 to 4 px); rivets only on the station sign.
 
 ## Colors
@@ -227,11 +225,9 @@ A workshop palette: a matte grey board, near-black engraved plates, and exactly 
 
 ### Secondary
 - **Signal Green** (#17804d, hover #116a3f, ink #ffffff): only for availability and booking. The hang tag, the "Verfügbarkeit prüfen" button, the sign CTA, the action bar's lamp and button, hit lamps and the 9 % tint behind matched rows in the Profil-Abgleich.
-- **Signal Yellow Tape** (#f2b705, night #e2a904): only as the 12 px (8 px on phones) border around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page.
+- **Signal Yellow Tape** (#f2b705, night #e2a904): the 12 px (8 px on phones) border around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page, and the squares inside the logo and the three project symbols (user decision 2026-12-27). Both draw `--tape`, so the marks change with the shift like the tape.
 
 ### Tertiary
-- **Logo Green** (#5ad590, 9.6:1 on the plate): the square and the dot of ".net" in the logo, and the square of the three project symbols. In CSS it is `--logo-accent`, which holds #17804d by day for the symbol on the light board and #5ad590 at night; on plates it is always #5ad590.
-- **Logo Green Flash** (#a1f8c0): the brightest point of the logo's signal, seen only while it runs.
 
 ### Neutral
 - **Ink** (#151615): headings and body text on board and sheet; also the focus ring and the outline of `btn-line`.
@@ -247,7 +243,7 @@ A workshop palette: a matte grey board, near-black engraved plates, and exactly 
 Night shift swaps values, never roles: board #2c3033 with holes #1a1d1f, plate #111213, plate ink #ecece6 / #a8aba4, ink #ecece6 / #cfd2cb / #a9ada6, sheet #383d40 with edge #4c5255, field #26292c, rivet #45494c, go-hover #1b9159. Signal green stays #17804d.
 
 ### Named Rules
-**The One Job per Colour Rule.** Every colour has exactly one job. Signal green appears only where something is available or bookable; logo green appears only inside the logo and the three project symbols, never on buttons, links, text, lines or zones (user decision 2026-12-25; on the light board the square of a symbol takes #17804d, because the lighter green would be too weak there); yellow tape marks only the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page; black is label and secondary action; grey is ground. A green link that is not a booking, logo green outside a mark, or any use of yellow beyond this tape breaks the system.
+**The One Job per Colour Rule.** Every colour has exactly one job. Signal green appears only where something is available or bookable; yellow is the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page and the squares inside the logo and the three project symbols (user decision 2026-12-27; it replaced the logo green of 2026-12-25), never on buttons, links, text or lines; black is label and secondary action; grey is ground. A green link that is not a booking, or yellow outside the tape and the marks, breaks the system.
 
 **The Same Roles at Night Rule.** The night shift is the same wall in anthracite. Add a token to both `:root` and `[data-theme="dark"]` or to neither; never give the night shift a component or colour role the day shift lacks.
 
@@ -269,7 +265,7 @@ Both are self-hosted from `assets/fonts/` (latin and latin-ext subsets, OFL). Bo
 - **Plate Label** (Barlow Condensed 600, .9375rem / .875rem on phones, uppercase, 0.06em): name plates, fact labels, form labels, footer. Buttons and the zone plate use 700 at 1.25rem and clamp(1.25rem, 1rem + .7vw, 1.625rem).
 
 ### Named Rules
-**The One Label Voice Rule.** Everything that names something (a plate, a nav entry, a status, a button, a section) speaks in Barlow Condensed; everything that explains speaks in Barlow. No third family, no monospace, no italic display. The typewriter letters of the logo are drawn paths, not a font, and stay inside the logo.
+**The One Label Voice Rule.** Everything that names something (a plate, a nav entry, a status, a button, a section) speaks in Barlow Condensed; everything that explains speaks in Barlow. No third family, no monospace, no italic display. The letters of the logo are drawn paths, not a font, and stay inside the logo.
 
 ## Layout
 
@@ -303,7 +299,7 @@ The wall is flat. Depth comes from the object metaphor (painted silhouettes behi
 ### Named Rules
 **The Lift Is the Only Shadow Rule.** Shadows describe one event, an item lifted off the wall. Static elements get no drop shadow; plates and sheets sit flush.
 
-**The Mechanical Motion Rule.** Motion is short and mechanical: transform-based lifts of about 160 ms on `cubic-bezier(.2,.7,.2,1)`, button press 1 px down, a 280 to 320 ms row/panel entry, the action bar sliding up in 250 ms. Nothing animates on its own (single exception: the logo's signal, once per page load, user decision 2026-12-25); `prefers-reduced-motion` reduces every transition to near zero and cancels the lift transform.
+**The Mechanical Motion Rule.** Motion is short and mechanical: transform-based lifts of about 160 ms on `cubic-bezier(.2,.7,.2,1)`, button press 1 px down, a 280 to 320 ms row/panel entry, the action bar sliding up in 250 ms. Nothing animates on its own; `prefers-reduced-motion` reduces every transition to near zero and cancels the lift transform.
 
 ## Shapes
 
@@ -325,16 +321,14 @@ Engraved plates you press. Barlow Condensed 700 uppercase, 1.25rem, 0.04em track
 The sticky header: a black plate (min-height 3.75rem) with one rivet at each end, the logo, nav in condensed caps (Projekte, cAIse Studies, Profil; every entry, submenu entries included, shares one type rule, and the current page carries a 3 px bar under its word), DE/EN switch, a square theme toggle with a seam outline, and a smaller green booking CTA. On pages with their own booking action (`data-cta="page"`) the sign CTA stays hidden until that action scrolls out of view. On phones the sign scrolls away with the page and the nav wraps below it; the sign keeps `position: relative`, because the page head's board halo would otherwise cover its lower edge. Projekte and cAIse Studies are `details` with a chevron (the essays' turn, 160 ms); open, a second plate hangs .375rem below the sign, its entries at least 2.75rem high and divided by seam hairlines (in Projekte each with its project symbol before the name), with a .375rem board-coloured spread instead of a shadow to separate it from the content. One submenu is open at a time.
 
 ### Logo (signature)
-Three lines merging into a square, followed by "bansemir.net" as drawn typewriter letters (`assets/logo-bansemir.svg`, user decision 2026-12-25). It replaced the ">_" prompt and the Courier New wordmark. Letters and lines are plate ink (#f2f2ec), the square and the dot of ".net" are logo green (#5ad590, 9.6:1 on the plate). Same file in both shifts, because the plate is black in both. Width 11.125rem, 9.5rem on phones, 8.375rem below 23rem. The letters are paths, so no monospace font is loaded or needed.
+A block-shaped "b" with a square window, then "ansemir" in heavy condensed letters whose i carries a square dot, then ".net" in muted plate ink (user decision 2026-12-27, from `wortmarke-auf-dunkel-gelb.svg` of the logo set). It replaced the three lines with the typewriter wordmark and their signal. Letters take plate ink, ".net" muted plate ink, the window of the b and the dot of the i tape yellow, all three through the tokens (`currentColor`, `--plate-ink-2`, `--tape`): by day the logo shows exactly the colours of the file (#f2f2ec, #b4b7af, #f2b705), at night it dims with the plate. It is inlined from `templates/partials/logo.html`, 10.25rem wide (26 px high), 9.5rem on phones, 8.375rem below 23rem. The letters are paths, so no further font is loaded. The logo does not move.
 
-On every page load the logo plays its signal once (user decision 2026-12-25): the full logo stands from the first frame, a green pulse runs through the three lines into the square and on through the letters, then an answer runs back from the dot under the letters, through the square and out through the lines. After 5.6 s it rests as the still logo. The square and the dot flash in #a1f8c0. The animated version is inlined from `templates/partials/logo.html`, because Safari does not replay an animated SVG it has cached as an image; under `prefers-reduced-motion` nothing moves.
-
-The browser tab shows the symbol alone (user decision 2026-12-25): `assets/favicon.svg` follows the browser theme, `favicon.ico` in the root is the fallback on a black tile.
+The browser tab shows the mark alone (user decision 2026-12-27): for the site the b on a yellow tile (`assets/favicon.svg`, with `favicon.ico` and `apple-touch-icon.png` in the root as fallbacks), for the pages of a project its symbol on a black tile (`assets/project-icons/<project>/`). The build writes the addresses with a fingerprint into the head (`PROJECT_PAGES` in `build-html.js`).
 
 ### Project Symbols (signature)
-Rulekit, Drift Gate and Checked Twice each have their own symbol without lettering: a course of bricks, a switch with a gate, a double tick. It stands to the right of title and lead on their page (user decision 2026-12-25). It ends flush with the text below, clamp(6rem, 14vw, 11rem) wide; below 30rem it stands 4.5rem wide above the title. Lines take `--ink`, the square takes `--logo-accent`: #17804d by day, #5ad590 at night, where the darker green would reach only 2.7:1 on the board.
+Rulekit, Drift Gate and Checked Twice each have their own symbol without lettering: an angle with one window, two overlapping plates with a window where they meet, a bracket with two windows (user decision 2026-12-27; they replaced the line symbols of 2026-12-25). Each is one block with tape-yellow squares showing through its windows. It stands to the right of title and lead on their page. It ends flush with the text below, clamp(4.25rem, 9.5vw, 7.5rem) wide; below 30rem it stands 3.25rem wide above the title. The block takes `--ink`, the squares take `--tape`: by day that is `zeichen-auf-hell-gelb.svg` of the logo set, at night `zeichen-auf-dunkel-gelb.svg` in night ink.
 
-In the Projekte submenu the same symbols stand before the names, 1.5rem wide, in the colour of the entry and always with #5ad590, because the plate is black in both shifts. In the KI-Projekte panel they stand 3.5rem wide beside the name. All three places draw from one source, `#p-rulekit`, `#p-drift-gate` and `#p-checked-twice` in `templates/partials/sprite.html`. The symbols are decorative (`aria-hidden`), the name beside them names the project.
+In the Projekte submenu the same symbols stand before the names, 1.125rem wide, always in plate ink with their yellow squares, also while the entry is muted. In the KI-Projekte panel they stand 2.625rem wide beside the name, as high as name and kind together. All three places draw from one source, `#p-rulekit`, `#p-drift-gate` and `#p-checked-twice` in `templates/partials/sprite.html` (view box 80 × 90). The symbols are decorative (`aria-hidden`), the name beside them names the project.
 
 ### Painted Slot and Lifting Item (signature)
 Every item hangs on a painted silhouette: a plate-black shape extending .375rem around it. Tool slots carry their black name plate on top (condensed caps, centred, balanced), the silhouette continues below it around the item; the plate sits above the item, so a lifted item slides under it. On the start page the item is a **use plate** on sheet colour: the question the tool answers (Barlow 600; 1.375rem bold in the large first slot, otherwise 1rem on the start wall and on phones, .9375rem on the toolkit wall), then the flow in condensed caps (.75rem): the **input** as a hollow field (1.5 px ink outline on sheet colour), an arrow, the **results** as solid plate-black chips, one per result. Shape carries the meaning, no "Input/Output" labels (screen readers get hidden "Eingabe:" / "Ergebnis:"). The plate is a size container: below 24rem the arrow points down beside the input and the result chips wrap underneath, from 24rem input, arrow (right) and results sit in one row. In the large first slot the results branch off a 2 px ink line, each tick ending in an arrowhead at its chip. Texts come from `toolkit.<id>.question|input|output` in the i18n bundles. The toolkit page wall uses the same use plates (shared partial `templates/partials/tool-use.html`); its first slot spans two columns (and two rows at tablet width) and the demo screenshots appear only on the stage. Hover or focus lifts the item up-left with the lift shadow. On the toolkit page a selected tool (`aria-selected="true"`) leaves its place entirely: the item disappears and a dashed seam outline, labelled "Ausgewählt" / "Selected" in condensed caps, marks the empty silhouette below its plate. The portrait uses the same slot.
@@ -352,7 +346,7 @@ Beside the toolkit wall: the selected tool's black title plate, a lead, the demo
 A black data plate (padding 1.75rem 2rem, 4 px corners): condensed uppercase title underlined 2 px in plate ink, then label/value rows divided by seam hairlines. Used for the profile facts (the Steckbrief, now only on the profile page), the toolkit specification and the case study figures.
 
 ### Project Panel (KI-Projekte)
-The nameplate form with links instead of facts, in the rail of the start page (user decision 2026-12-25; it replaced the Steckbrief there). Under the title three entries divided by seam hairlines, each with the project symbol (3.5rem), the name (Barlow Condensed 700, 1.375rem, 0.02em, mixed case), the kind in plate-label caps, one statement in Barlow 600 and one in muted plate ink. The whole entry is the link to the project page; hover underlines the name (2 px, offset 4 px). A small muted line closes the panel and says that all three were built with AI, because Rulekit itself runs without a model. The panel stretches to the lower edge of the Kurzprofil. At tablet width the entries stand side by side with the symbol above the name, on phones below each other.
+The nameplate form with links instead of facts, in the rail of the start page (user decision 2026-12-25; it replaced the Steckbrief there). Under the title three entries divided by seam hairlines, each with the project symbol (2.625rem), the name (Barlow Condensed 700, 1.375rem, 0.02em, mixed case), the kind in plate-label caps, one statement in Barlow 600 and one in muted plate ink. The whole entry is the link to the project page; hover underlines the name (2 px, offset 4 px). A small muted line closes the panel and says that all three were built with AI, because Rulekit itself runs without a model. The panel stretches to the lower edge of the Kurzprofil. At tablet width the entries stand side by side with the symbol above the name, on phones below each other.
 
 ### Hang Tag (status)
 A green tag with a pointed left end and a punched hole showing the board: "Verfügbar ab sofort" in condensed caps plus "Stand <Monat Jahr>" in Barlow 600. Appears in the contact section of the start page and on the profile status card (removed from the start hero on 2026-12-12: the contact section carries it).
@@ -392,23 +386,23 @@ Every focusable element shows a 3 px solid focus ring offset 4 px: ink on board 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep signal green (#17804d) for availability and booking only, logo green (#5ad590) inside the logo and the three project symbols only, and yellow tape (#f2b705) only for the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page.
+- **Do** keep signal green (#17804d) for availability and booking only, and yellow (#f2b705) for the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page and the squares inside the logo and the three project symbols only.
 - **Do** name every item, nav entry, status and section in Barlow Condensed caps on a plate or as a title; keep reading text in Barlow.
 - **Do** hang every use plate, screenshot or portrait on a painted plate-black silhouette that extends .375rem beyond it, with a name plate where it is a tool.
 - **Do** put body copy on a smooth board panel or a sheet, never directly on the perforation.
 - **Do** define every colour for both shifts in `:root` and `[data-theme="dark"]` and keep focus rings visible (3 px, ink on board, plate ink on plates).
 - **Do** keep motion to transform lifts around 160 ms on `cubic-bezier(.2,.7,.2,1)` and honour `prefers-reduced-motion`.
 - **Do** keep MII → DM first and largest on the wall.
-- **Do** draw the project symbols from the sprite (`#p-…`), with lines in the colour of the text beside them, and always next to the project's name.
+- **Do** draw the project symbols from the sprite (`#p-…`), with the block in the colour of the text beside them and the squares in `--tape`, and always next to the project's name.
 - **Do** build a guide page from the work-instruction parts: a step plate (2rem, plate black) for every operation the reader carries out, an "Expected" row for the state the reader must see afterwards, quotation marks at weight 600 for on-screen text, the 9 % ink tint for literal names, the white field with the 2 px ink outline for a command.
 - **Do** give every table cell on a guide page its `data-label`, so the table can become stacked records on phones.
 
 ### Don't:
-- **Don't** use green for links, icons, decoration or success states unrelated to availability or booking, don't take logo green (#5ad590) out of the logo and the project symbols, and don't use yellow outside the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page.
+- **Don't** use green for links, icons, decoration or success states unrelated to availability or booking, and don't use yellow outside the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page and the squares of the logo and the project symbols.
 - **Don't** add rivets to anything but the station sign.
-- **Don't** let anything but the logo move on its own, and don't loop its signal.
+- **Don't** let anything move on its own.
 - **Don't** add static drop shadows, gradients, glass or glows; the lift shadow belongs to lifted items only.
-- **Don't** introduce monospace (the drawn letters of the logo are paths, not a font), terminal styling, syntax colours, SAP Fiori styling or another typeface on the static pages.
+- **Don't** introduce monospace (the letters of the logo are paths, not a font), terminal styling, syntax colours, SAP Fiori styling or another typeface on the static pages.
 - **Don't** set names, commands or code in monospace on guide pages; literal names stay in Barlow 600 on the ink tint.
 - **Don't** colour verdicts, results or notes: PASS, REVIEW and FAIL are plain text, and there are no tinted callout boxes, badges or status colours on guide pages.
 - **Don't** use step plates for anything but operations to carry out: no plates on lists of facts, requirements, limits or legal clauses (square bullets or plain numerals there).

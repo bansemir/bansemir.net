@@ -109,10 +109,14 @@ function addImageSizes(html) {
 // Stylesheet und Skripte tragen einen Fingerabdruck ihres Inhalts in der Adresse.
 // Der Browser haelt sie im Zwischenspeicher (.htaccess), die Seiten nicht: Ohne ihn
 // traefe nach einem Deploy das neue HTML auf das alte Stylesheet.
+function versioned(rel) {
+    var hash = crypto.createHash("sha256").update(fs.readFileSync(path.join(root, rel))).digest("hex");
+    return "/" + rel + "?v=" + hash.slice(0, 8);
+}
+
 function addAssetVersions(html) {
     return html.replace(/(href|src)="\/(assets\/[a-z-]+\.(?:css|js))"/g, function (_, attribute, rel) {
-        var hash = crypto.createHash("sha256").update(fs.readFileSync(path.join(root, rel))).digest("hex");
-        return attribute + '="/' + rel + "?v=" + hash.slice(0, 8) + '"';
+        return attribute + '="' + versioned(rel) + '"';
     });
 }
 
@@ -330,12 +334,30 @@ function readTemplate(file, page) {
 // zwei der drei Vorlagen ausserhalb des Repos entstehen.
 var PROJECT_LOGOS = { toolkit: "rulekit", driftgate: "drift-gate", checkedtwice: "checked-twice" };
 
+// Die Seiten eines Projekts tragen dessen Icon im Browser-Tab (assets/project-icons/<projekt>/),
+// alle anderen das der Website. Der Fingerabdruck holt ein neues Icon am Zwischenspeicher vorbei.
+var PROJECT_PAGES = {
+    toolkit: "rulekit",
+    driftgate: "drift-gate", dgprivacy: "drift-gate", dgterms: "drift-gate", dgsamples: "drift-gate",
+    dgpipeline: "drift-gate", dgfunctional: "drift-gate", dgtechnical: "drift-gate",
+    checkedtwice: "checked-twice", ctfunctional: "checked-twice", cttechnical: "checked-twice"
+};
+
+function iconReplacements(page) {
+    var dir = PROJECT_PAGES[page] ? "assets/project-icons/" + PROJECT_PAGES[page] + "/" : null;
+    return {
+        "{{ICON.ico}}": versioned(dir ? dir + "favicon.ico" : "favicon.ico"),
+        "{{ICON.svg}}": versioned((dir || "assets/") + "favicon.svg"),
+        "{{ICON.touch}}": versioned((dir || "") + "apple-touch-icon.png")
+    };
+}
+
 function addProjectLogo(html, file, name) {
     var title = '<h1 class="kit-title">';
     if (html.split(title).length !== 2) {
         throw new Error(file + ": " + title + " fehlt oder steht mehrfach da, Logo " + name + " nicht eingesetzt");
     }
-    var logo = '<svg class="kit-logo" viewBox="0 0 92 71" aria-hidden="true" focusable="false"><use href="#p-' + name + '"/></svg>';
+    var logo = '<svg class="kit-logo" viewBox="0 0 80 90" aria-hidden="true" focusable="false"><use href="#p-' + name + '"/></svg>';
     return html.replace(title, logo + "\n      " + title);
 }
 
@@ -395,6 +417,7 @@ templates.forEach(function (entry) {
     });
 
     content = applyAll(content, pageReplacements(entry));
+    content = applyAll(content, iconReplacements(entry.page));
     content = applyAll(content, baseReplacements);
 
     // Texte: die Landing-Inhalte der Sprache als Grundlage (Navigation, Status,

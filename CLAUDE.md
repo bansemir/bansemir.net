@@ -34,7 +34,7 @@ bansemir.net/
 │                                 Die *.template.html, img/ und video/ erzeugt ein Skript außerhalb dieses Repos aus den Markdown-Dokumenten des Plugins: nicht von Hand ändern.
 │                                 Bereich „Checked Twice“ auf der Startseite (img/start-*.png dort und in der Case Study); Eintrag im Menü unter „Projekte“
 ├── content/                    ← Landing-/Case-Study-Texte (gitignored, nur *.example.json getrackt)
-├── assets/                     ← site.css, landing.js, abgleich.js, theme-init.js, Fonts, Bilder, Demo-Clips
+├── assets/                     ← site.css, landing.js, abgleich.js, theme-init.js, Fonts, Bilder, Demo-Clips, favicon.svg, project-icons/ (Icons der Projektseiten)
 ├── app/                        ← SAPUI5-Anwendung (/app/ auf der Live-Site)
 │   ├── scripts/build-html.js   ← Templates + content/ + config.json → statische HTML
 │   ├── scripts/generate-cachebuster-info.js
@@ -86,7 +86,8 @@ cd app && npm start                # UI5-Dev-Server, nur die App
 **Landing Pages / Case Study** (`content/`, gitignored):
 - `content/landing-{de,en}.json` — Texte für Start, Profil, Toolkit-Seite und die gemeinsame Navigation (auch Basis für Case Study und Rechtliches); neue Schlüssel immer auch in `*.example.json`
 - `content/casestudy-{de,en}.json` — Case Study zum Bau der Website; `content/casestudy-driftgate-{de,en}.json` — Case Study zu Drift Gate; `content/casestudy-checkedtwice-{de,en}.json` — Case Study zu Checked Twice. Jede verweist in der Randspalte auf die beiden anderen (`otherCaseStudyTitle`, `otherCaseStudy2Title` = Titel der anderen Seiten)
-- Symbole der drei Projekte: `#p-rulekit`, `#p-drift-gate`, `#p-checked-twice` in `templates/partials/sprite.html`. Im Menü „Projekte“ stehen sie in `sign.html`; neben Titel und Untertitel setzt sie der Build ein (`PROJECT_LOGOS` in `build-html.js`), weil zwei der drei Vorlagen außerhalb des Repos entstehen
+- Logos (Stand 27.12.2026): Die Wortmarke im Kopf steht als Inline-SVG in `templates/partials/logo.html`, die Zeichen der drei Projekte als `#p-rulekit`, `#p-drift-gate`, `#p-checked-twice` in `templates/partials/sprite.html` (Ansichtsfenster 80 × 90). Ihr Gelb ist `var(--tape)` und folgt so dem Theme, die Flächen nehmen die Schriftfarbe ihrer Umgebung (`currentColor`). Im Menü „Projekte“ stehen die Zeichen in `sign.html`, in der Tafel „KI-Projekte“ in `start.html`; neben Titel und Untertitel setzt sie der Build ein (`PROJECT_LOGOS` in `build-html.js`), weil zwei der drei Vorlagen außerhalb des Repos entstehen
+- Icons im Browser-Tab: für die Website `favicon.ico` und `apple-touch-icon.png` im Root und `assets/favicon.svg` (dieselbe Datei liegt als `app/webapp/assets/favicon.svg` in der App); die Seiten eines Projekts (`PROJECT_PAGES` in `build-html.js`) tragen dessen Icon aus `assets/project-icons/<projekt>/`. `head.html` nennt nur Platzhalter (`{{ICON.*}}`), der Build setzt Adresse und Fingerabdruck ein. Neue Logo-Dateien unter denselben Namen ablegen; heißt ein Projekt anders, zusätzlich Ordner, `PROJECT_LOGOS`, `PROJECT_PAGES` und die Kennung im Sprite anpassen
 - Die übrigen Dateien in `content/` (`projects.json`, `skills.json`, `toolkit.json`, `i18n/`, `projects/`, `site-config.json`) sind Altbestand eines früheren Layouts. Der Build liest sie nicht.
 
 **Neue Case Study:** Eintrag im Untermenü (`sign.html`), Template, `PAGES` und `templates` in `build-html.js`, `content/*.json` samt `*.example.json`, Links in den anderen Case Studies, `.gitignore`, `sitemap.xml`, `cp`-Liste im README, Live-Check in `deploy-ionos.sh`.
