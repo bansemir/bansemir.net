@@ -130,8 +130,8 @@ p,dd{text-wrap:pretty}
 .sign::before,.sign::after{content:"";position:absolute;top:50%;width:.4375rem;height:.4375rem;margin-top:-.21875rem;border-radius:50%;background:var(--rivet)}
 .sign::before{left:.6875rem}
 .sign::after{right:.6875rem}
-/* Wortmarke, 26 px hoch; ihr Gelb ist das des Bands, ihre Buchstaben haben die Farbe der Platte */
-.sign-mark{flex:none;width:10.25rem;padding-block:.5rem;color:var(--plate-ink)}
+/* Wortmarke, 26 px hoch; ihr b und der Punkt des i haben das Gelb des Bands, die Buchstaben die Farbe der Platte */
+.sign-mark{flex:none;width:10.125rem;padding-block:.5rem;color:var(--plate-ink)}
 .sign-mark svg{display:block;width:100%;height:auto}
 .sign-nav{display:flex;gap:clamp(1rem,2.4vw,2.25rem)}
 /* Alle Eintraege, auch die im Untermenue, teilen sich Schrift, Farbe und Balken. */

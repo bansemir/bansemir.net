@@ -133,7 +133,7 @@ components:
     height: "3.75rem"
   logo:
     textColor: "{colors.plate-ink}"
-    width: "10.25rem"
+    width: "10.125rem"
   project-panel:
     backgroundColor: "{colors.plate}"
     textColor: "{colors.plate-ink}"
@@ -225,7 +225,7 @@ A workshop palette: a matte grey board, near-black engraved plates, and exactly 
 
 ### Secondary
 - **Signal Green** (#17804d, hover #116a3f, ink #ffffff): only for availability and booking. The hang tag, the "Verfügbarkeit prüfen" button, the sign CTA, the action bar's lamp and button, hit lamps and the 9 % tint behind matched rows in the Profil-Abgleich.
-- **Signal Yellow Tape** (#f2b705, night #e2a904): the 12 px (8 px on phones) border around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page, and the squares inside the logo and the three project symbols (user decision 2026-12-27). Both draw `--tape`, so the marks change with the shift like the tape.
+- **Signal Yellow Tape** (#f2b705, night #e2a904): the 12 px (8 px on phones) border around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page, and the b and the dot of the i in the logo and the squares inside the three project symbols (user decision 2026-12-27). Both draw `--tape`, so the marks change with the shift like the tape.
 
 ### Tertiary
 
@@ -243,7 +243,7 @@ A workshop palette: a matte grey board, near-black engraved plates, and exactly 
 Night shift swaps values, never roles: board #2c3033 with holes #1a1d1f, plate #111213, plate ink #ecece6 / #a8aba4, ink #ecece6 / #cfd2cb / #a9ada6, sheet #383d40 with edge #4c5255, field #26292c, rivet #45494c, go-hover #1b9159. Signal green stays #17804d.
 
 ### Named Rules
-**The One Job per Colour Rule.** Every colour has exactly one job. Signal green appears only where something is available or bookable; yellow is the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page and the squares inside the logo and the three project symbols (user decision 2026-12-27; it replaced the logo green of 2026-12-25), never on buttons, links, text or lines; black is label and secondary action; grey is ground. A green link that is not a booking, or yellow outside the tape and the marks, breaks the system.
+**The One Job per Colour Rule.** Every colour has exactly one job. Signal green appears only where something is available or bookable; yellow is the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page and the b and the dot of the i in the logo and the squares inside the three project symbols (user decision 2026-12-27; it replaced the logo green of 2026-12-25), never on buttons, links, text or lines; black is label and secondary action; grey is ground. A green link that is not a booking, or yellow outside the tape and the marks, breaks the system.
 
 **The Same Roles at Night Rule.** The night shift is the same wall in anthracite. Add a token to both `:root` and `[data-theme="dark"]` or to neither; never give the night shift a component or colour role the day shift lacks.
 
@@ -321,7 +321,7 @@ Engraved plates you press. Barlow Condensed 700 uppercase, 1.25rem, 0.04em track
 The sticky header: a black plate (min-height 3.75rem) with one rivet at each end, the logo, nav in condensed caps (Projekte, cAIse Studies, Profil; every entry, submenu entries included, shares one type rule, and the current page carries a 3 px bar under its word), DE/EN switch, a square theme toggle with a seam outline, and a smaller green booking CTA. On pages with their own booking action (`data-cta="page"`) the sign CTA stays hidden until that action scrolls out of view. On phones the sign scrolls away with the page and the nav wraps below it; the sign keeps `position: relative`, because the page head's board halo would otherwise cover its lower edge. Projekte and cAIse Studies are `details` with a chevron (the essays' turn, 160 ms); open, a second plate hangs .375rem below the sign, its entries at least 2.75rem high and divided by seam hairlines (in Projekte each with its project symbol before the name), with a .375rem board-coloured spread instead of a shadow to separate it from the content. One submenu is open at a time.
 
 ### Logo (signature)
-A block-shaped "b" with a square window, then "ansemir" in heavy condensed letters whose i carries a square dot, then ".net" in muted plate ink and a lighter weight (user decision 2026-12-27, from `wortmarke-auf-dunkel-gelb.svg` of the logo set). The dot of ".net" belongs to "net": muted, round and as large as the period of that weight (14.8 of 90 units high, 10.4 before the n). The set draws it as a white square like the dot of the i; it was changed on the user's word the same day. It replaced the three lines with the typewriter wordmark and their signal. Letters take plate ink, ".net" muted plate ink, the window of the b and the dot of the i tape yellow, all three through the tokens (`currentColor`, `--plate-ink-2`, `--tape`): by day the logo shows exactly the colours of the file (#f2f2ec, #b4b7af, #f2b705), at night it dims with the plate. It is inlined from `templates/partials/logo.html`, 10.25rem wide (26 px high), 9.5rem on phones, 8.375rem below 23rem. The letters are paths, so no further font is loaded. The logo does not move.
+A block-shaped "b" in tape yellow with a square window through which the plate shows, then "ansemir" in heavy condensed letters whose i carries a yellow square dot, then ".net" in muted plate ink and a lighter weight, its dot a small rounded square of the same grey (user decision 2026-12-27, from `wortmarke-auf-dunkel-gelbes-b.svg` of the logo set; earlier that day the b was plate ink with a yellow window). It replaced the three lines with the typewriter wordmark and their signal. The b and the dot of the i take `--tape`, the letters plate ink (`currentColor`), ".net" `--plate-ink-2`: by day the logo shows exactly the colours of the file (#f2b705, #f2f2ec, #b4b7af), at night it dims with the plate. It is inlined from `templates/partials/logo.html`, 10.125rem wide (26 px high), 9.5rem on phones, 8.375rem below 23rem. The letters are paths, so no further font is loaded. The logo does not move.
 
 The browser tab shows the mark alone (user decision 2026-12-27): for the site the b on a yellow tile (`assets/favicon.svg`, with `favicon.ico` and `apple-touch-icon.png` in the root as fallbacks), for the pages of a project its symbol on a black tile (`assets/project-icons/<project>/`). The build writes the addresses with a fingerprint into the head (`PROJECT_PAGES` in `build-html.js`).
 
@@ -386,7 +386,7 @@ Every focusable element shows a 3 px solid focus ring offset 4 px: ink on board 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep signal green (#17804d) for availability and booking only, and yellow (#f2b705) for the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page and the squares inside the logo and the three project symbols only.
+- **Do** keep signal green (#17804d) for availability and booking only, and yellow (#f2b705) for the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page and the b and the dot of the i in the logo and the squares inside the three project symbols only.
 - **Do** name every item, nav entry, status and section in Barlow Condensed caps on a plate or as a title; keep reading text in Barlow.
 - **Do** hang every use plate, screenshot or portrait on a painted plate-black silhouette that extends .375rem beyond it, with a name plate where it is a tool.
 - **Do** put body copy on a smooth board panel or a sheet, never directly on the perforation.
@@ -398,7 +398,7 @@ Every focusable element shows a 3 px solid focus ring offset 4 px: ink on board 
 - **Do** give every table cell on a guide page its `data-label`, so the table can become stacked records on phones.
 
 ### Don't:
-- **Don't** use green for links, icons, decoration or success states unrelated to availability or booking, and don't use yellow outside the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page and the squares of the logo and the project symbols.
+- **Don't** use green for links, icons, decoration or success states unrelated to availability or booking, and don't use yellow outside the tape around the toolkit, Drift Gate and Checked Twice zones on the start page and the bench on the toolkit page and the yellow parts of the logo and the project symbols.
 - **Don't** add rivets to anything but the station sign.
 - **Don't** let anything move on its own.
 - **Don't** add static drop shadows, gradients, glass or glows; the lift shadow belongs to lifted items only.
