@@ -16,7 +16,7 @@
   "demoCtView3": "Datenschutz",
   "demoBueroName": "Büro",
   "demoBueroKind": "Internes Werkzeug · nur Deutsch",
-  "demoBueroText": "Sieben KI-Agenten als Abteilungen eines Büros: wer da ist, wer wem welchen Auftrag gab und was auf eine Freigabe wartet.",
+  "demoBueroText": "Sechs Abteilungen und ein SAP-Berater als KI-Agenten eines Büros: wer da ist, wer wem welchen Auftrag gab und was auf eine Freigabe wartet.",
   "demoBueroView0": "Heute",
   "demoBueroView1": "Board",
   "demoBueroView2": "Verlauf",
@@ -53,7 +53,7 @@
   ],
   "demoBueroSteps": [
     {
-      "text": "Bei controlling die Freigabe lesen und entscheiden."
+      "text": "Bei Finanzen &amp; Controlling die Freigabe lesen und entscheiden."
     },
     {
       "text": "Einer Abteilung schreiben oder eine abwesende starten."
@@ -80,6 +80,6 @@
   "demoBueroUrl": "/demo/buero/",
   "demoBueroBoardUrl": "/demo/buero/#board",
   "demoBueroVerlaufUrl": "/demo/buero/#verlauf",
-  "demoBueroTalkUrl": "/demo/buero/#controlling",
+  "demoBueroTalkUrl": "/demo/buero/#finance",
   "demoClawgicUrl": "/demo/clawgic/"
 }

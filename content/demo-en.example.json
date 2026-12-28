@@ -16,7 +16,7 @@
   "demoCtView3": "Data protection",
   "demoBueroName": "Büro",
   "demoBueroKind": "Internal tool · German only",
-  "demoBueroText": "Seven AI agents as the departments of an office: who is in, who gave which order to whom and what awaits approval.",
+  "demoBueroText": "Six departments and an SAP adviser as the AI agents of an office: who is in, who gave which order to whom and what awaits approval.",
   "demoBueroView0": "<span lang=\"de\">Heute</span>",
   "demoBueroView1": "Board",
   "demoBueroView2": "<span lang=\"de\">Verlauf</span>",
@@ -53,7 +53,7 @@
   ],
   "demoBueroSteps": [
     {
-      "text": "At controlling, read the approval request and decide."
+      "text": "At <span lang=\"de\">Finanzen &amp; Controlling</span>, read the approval request and decide."
     },
     {
       "text": "Write to a department or start one that is away."
@@ -80,6 +80,6 @@
   "demoBueroUrl": "/demo/buero/",
   "demoBueroBoardUrl": "/demo/buero/#board",
   "demoBueroVerlaufUrl": "/demo/buero/#verlauf",
-  "demoBueroTalkUrl": "/demo/buero/#controlling",
+  "demoBueroTalkUrl": "/demo/buero/#finance",
   "demoClawgicUrl": "/demo/clawgic/"
 }
