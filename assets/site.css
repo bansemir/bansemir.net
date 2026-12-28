@@ -150,6 +150,10 @@ p,dd{text-wrap:pretty}
 .sign-nav .nav-sub a{min-height:2.75rem;padding:0}
 /* Zeichen des Projekts vor dem Namen; es behaelt seine Farben, auch wenn der Eintrag gedaempft ist */
 .nav-logo{flex:none;width:1.125rem;height:auto;margin-right:.375rem;color:var(--plate-ink);fill:currentColor}
+/* Zeichen im dunklen Design: wie das b der Wortmarke die Form gelb, der Punkt durchsichtig (man sieht den Grund).
+   Die Zeichen im Sprite und auf der Demo-Seite nehmen dafuer --mark-dot; am Tag bleibt der Punkt gelb und die Form in der Farbe ihrer Umgebung. */
+[data-theme="dark"]{--mark-dot:transparent}
+[data-theme="dark"] :is(.nav-logo,.project-logo,.kit-logo,.bay-logo){fill:var(--tape)}
 .sign :focus-visible{outline-color:var(--plate-ink)}
 .sign-tools{display:flex;align-items:center;gap:1rem;margin-left:auto}
 .lang-switch{display:flex;align-items:center;gap:.75rem;font-family:var(--font-label);font-weight:600;font-size:1.0625rem;letter-spacing:.06em}
