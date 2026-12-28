@@ -341,7 +341,7 @@ function readTemplate(file, page) {
 
 // Zeichen des Projekts (aus sprite.html) neben Titel und Untertitel. Der Build setzt es ein, weil
 // zwei der drei Vorlagen ausserhalb des Repos entstehen.
-var PROJECT_LOGOS = { toolkit: "rulekit", driftgate: "drift-gate", checkedtwice: "checked-twice" };
+var PROJECT_LOGOS = { toolkit: "rulekit", driftgate: "drift-gate", checkedtwice: "jack-t-vice" };
 
 // Die Seiten eines Projekts tragen dessen Icon im Browser-Tab (assets/project-icons/<projekt>/),
 // alle anderen das der Website. Der Fingerabdruck holt ein neues Icon am Zwischenspeicher vorbei.
@@ -349,7 +349,7 @@ var PROJECT_PAGES = {
     toolkit: "rulekit",
     driftgate: "drift-gate", dgprivacy: "drift-gate", dgterms: "drift-gate", dgsamples: "drift-gate",
     dgpipeline: "drift-gate", dgfunctional: "drift-gate", dgtechnical: "drift-gate",
-    checkedtwice: "checked-twice", ctfunctional: "checked-twice", cttechnical: "checked-twice"
+    checkedtwice: "jack-t-vice", ctfunctional: "jack-t-vice", cttechnical: "jack-t-vice"
 };
 
 function iconReplacements(page) {

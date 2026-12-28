@@ -1,10 +1,10 @@
 {
   "title": "An AI Consultant That Has to Show Its Receipts",
-  "subtitle": "Checked Twice: rules check, a language model checks again, a person decides",
+  "subtitle": "Jack T. Vice: rules check, a language model checks again, a person decides",
   "sheetTitle": "No Receipt, No Finding",
-  "metaDescription": "Case study on Checked Twice: how an AI consultant for SAP backs up its findings, what the demo showed, what went wrong in the build, where the limits are.",
+  "metaDescription": "Case study on Jack T. Vice and its plugin Checked Twice: how an AI consultant for SAP backs up its findings, what the demo showed, what went wrong in the build, where the limits are.",
   "ogDescription": "Two checks for AI statements about SAP: the demo case, the process, a mistake in the build and the limits.",
-  "appTeaser": "Checked Twice is a plugin for OpenClaw, a program that runs AI agents on your own computer. It turns an agent into an SAP consultant that gives a receipt for every finding, which you can look up. Today it is a demo with invented data.",
+  "appTeaser": "Jack T. Vice is an AI consultant for SAP that gives a receipt for every finding, which you can look up. Behind it is Checked Twice, a plugin for OpenClaw, a program that runs AI agents on your own computer. Today it is a demo with invented data.",
   "ctaGuide": "Guide and demo",
   "appShotAlt": "Section Findings of the answer with five points. The first says that the change failed the audit, among other things because an authorization check was removed. Every point ends with receipts such as [r:drift-1.1].",
   "appShotCaption": "The answer in the demo case: every finding names the stored check result it belongs to.",

@@ -149,11 +149,22 @@ p,dd{text-wrap:pretty}
 .nav-sub li+li{border-top:.0625rem solid var(--plate-seam)}
 .sign-nav .nav-sub a{min-height:2.75rem;padding:0}
 /* Zeichen des Projekts vor dem Namen; es behaelt seine Farben, auch wenn der Eintrag gedaempft ist */
-.nav-logo{flex:none;width:1.125rem;height:auto;margin-right:.375rem;color:var(--plate-ink);fill:currentColor}
-/* Zeichen im dunklen Design: wie das b der Wortmarke die Form gelb, der Punkt durchsichtig (man sieht den Grund).
-   Die Zeichen im Sprite und auf der Demo-Seite nehmen dafuer --mark-dot; am Tag bleibt der Punkt gelb und die Form in der Farbe ihrer Umgebung. */
+.nav-logo{flex:none;width:1.125rem;height:auto;margin-right:.375rem;fill:var(--tape);--mark-dot:transparent}
+/* Projektzeichen wie das b im Wortzeichen: gelbe Form, der Punkt bleibt offen. Im Menue und im Panel „KI-Projekte“ gilt das in beiden
+   Designs, weil beide auf schwarzen Schildern stehen. Auf hellem Grund (Projektseite, Demo-Seite) bleibt am Tag die Form in der Farbe
+   der Schrift und der Punkt gelb; bei Nacht sind auch diese gelb mit offenem Punkt. Die Zeichen im Sprite und auf der Demo-Seite
+   nehmen fuer den Punkt --mark-dot. */
 [data-theme="dark"]{--mark-dot:transparent}
-[data-theme="dark"] :is(.nav-logo,.project-logo,.kit-logo,.bay-logo){fill:var(--tape)}
+[data-theme="dark"] :is(.kit-logo,.bay-logo){fill:var(--tape)}
+/* Lautschrift hinter einem Namen, wie im Woerterbuch. Barlow hat ʃ, ɛ und ɪ nicht; damit nicht drei Buchstaben aus einer anderen
+   Schrift kommen, steht der ganze Vermerk in der Schrift des Systems. Grossschreibung eines Schilds gilt fuer ihn nie: Aus ʃ, ɛ und ɪ
+   wuerden andere Zeichen. */
+.say{font-family:system-ui,"Segoe UI","Lucida Grande","Noto Sans",sans-serif;font-weight:400;font-size:.5em;letter-spacing:0;text-transform:none;white-space:nowrap;color:var(--ink-3)}
+.zone-plate .say,.project-name .say{color:var(--plate-ink-2)}
+.zone-plate .say{font-size:.62em;font-weight:400;letter-spacing:0}
+.project-name .say{font-size:.7em}
+.kit-title .say{font-size:.36em;letter-spacing:0}
+.bay-name .say{font-size:.48em}
 .sign :focus-visible{outline-color:var(--plate-ink)}
 .sign-tools{display:flex;align-items:center;gap:1rem;margin-left:auto}
 .lang-switch{display:flex;align-items:center;gap:.75rem;font-family:var(--font-label);font-weight:600;font-size:1.0625rem;letter-spacing:.06em}
@@ -303,7 +314,7 @@ h1 .role-line{color:var(--ink-2)}
 .projects{grid-area:projects;align-self:stretch;display:flex;flex-direction:column}
 .project-list{flex:1;display:grid;margin:0;padding:0;list-style:none}
 .project{position:relative;display:grid;grid-template-columns:2.625rem minmax(0,1fr);column-gap:1rem;align-content:center;padding:1.125rem 0;border-bottom:.0625rem solid var(--plate-seam)}
-.project-logo{grid-row:1/span 2;align-self:center;width:100%;height:auto;fill:currentColor}
+.project-logo{grid-row:1/span 2;align-self:center;width:100%;height:auto;fill:var(--tape);--mark-dot:transparent}
 .project-name{font-family:var(--font-label);font-weight:700;font-size:1.375rem;line-height:1.15;letter-spacing:.02em}
 .project-name a{color:inherit;text-decoration:none}
 .project-name a::after{content:"";position:absolute;inset:0}

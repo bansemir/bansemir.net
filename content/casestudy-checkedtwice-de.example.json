@@ -1,10 +1,10 @@
 {
   "title": "Ein KI-Berater, der seine Befunde belegen muss",
-  "subtitle": "Checked Twice: Regeln prüfen, ein Sprachmodell prüft nach, ein Mensch entscheidet",
+  "subtitle": "Jack T. Vice: Regeln prüfen, ein Sprachmodell prüft nach, ein Mensch entscheidet",
   "sheetTitle": "Kein Befund ohne Beleg",
-  "metaDescription": "Case Study zu Checked Twice: wie ein KI-Berater für SAP seine Befunde belegt, was die Demo ergab, was beim Bau schiefging und wo die Grenzen liegen.",
+  "metaDescription": "Case Study zu Jack T. Vice und seinem Plugin Checked Twice: wie ein KI-Berater für SAP seine Befunde belegt, was die Demo ergab, was beim Bau schiefging und wo die Grenzen liegen.",
   "ogDescription": "Zwei Prüfungen für KI-Aussagen zu SAP: der Demofall, der Ablauf, ein Fehler beim Bau und die Grenzen.",
-  "appTeaser": "Checked Twice ist ein Plugin für OpenClaw, ein Programm, das KI-Agenten auf dem eigenen Rechner ausführt. Es macht aus einem Agenten einen SAP-Berater, der zu jedem Befund einen Beleg nennt, den Sie nachschlagen können. Der heutige Stand ist eine Demo mit erfundenen Daten.",
+  "appTeaser": "Jack T. Vice ist ein KI-Berater für SAP, der zu jedem Befund einen Beleg nennt, den Sie nachschlagen können. Dahinter steht Checked Twice, ein Plugin für OpenClaw, ein Programm, das KI-Agenten auf dem eigenen Rechner ausführt. Der heutige Stand ist eine Demo mit erfundenen Daten.",
   "ctaGuide": "Anleitung und Demo",
   "appShotAlt": "Abschnitt Findings der Antwort mit fünf Punkten. Der erste meldet, dass die Änderung bei der Prüfung durchgefallen ist, unter anderem wegen einer entfernten Berechtigungsprüfung. Jeder Punkt endet mit Belegen wie [r:drift-1.1].",
   "appShotCaption": "Die Antwort im Demofall, auf Englisch: Hinter jedem Befund steht, welches gespeicherte Prüfergebnis dazugehört.",

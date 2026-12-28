@@ -1,5 +1,5 @@
 {
-  "demoMetaDescription": "Drei Anwendungen in Arbeit zum Durchklicken: Checked Twice, das Agenten-Büro und Clawgic. Mit erfundenen Daten, ohne Agent und ohne Server dahinter.",
+  "demoMetaDescription": "Drei Anwendungen in Arbeit zum Durchklicken: Jack T. Vice, das Agenten-Büro und Clawgic. Mit erfundenen Daten, ohne Agent und ohne Server dahinter.",
   "demoHeading": "Demos",
   "demoLead": "Drei Anwendungen in Arbeit stehen auf dem Prüfstand. Starten, durchklicken, danach die Projektseite lesen.",
   "demoZone": "Prüfstand",
@@ -7,7 +7,7 @@
   "demoStart": "Demo starten",
   "demoProject": "Projektseite",
   "demoViews": "In der Demo",
-  "demoCtName": "Checked Twice",
+  "demoCtName": "Jack T. Vice",
   "demoCtKind": "OpenClaw-Plugin · Deutsch und Englisch",
   "demoCtText": "Ein KI-Berater für SAP, dessen Befunde sich nachprüfen lassen: der Datenfluss einer Anfrage und ein Gespräch mit Belegen.",
   "demoCtView0": "Monitor",

@@ -1,5 +1,5 @@
 {
-  "demoMetaDescription": "Three applications in progress to click through: Checked Twice, the agent office and Clawgic. With invented data, no agent and no server behind them.",
+  "demoMetaDescription": "Three applications in progress to click through: Jack T. Vice, the agent office and Clawgic. With invented data, no agent and no server behind them.",
   "demoHeading": "Demos",
   "demoLead": "Three applications in progress stand on the test bench. Start one, click through it, then read the project page.",
   "demoZone": "Test bench",
@@ -7,7 +7,7 @@
   "demoStart": "Start the demo",
   "demoProject": "Project page",
   "demoViews": "In the demo",
-  "demoCtName": "Checked Twice",
+  "demoCtName": "Jack T. Vice",
   "demoCtKind": "OpenClaw plugin · German and English",
   "demoCtText": "An AI consultant for SAP whose findings can be checked: the data flow of a request and a conversation with receipts.",
   "demoCtView0": "Monitor",

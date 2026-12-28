@@ -37,7 +37,7 @@ Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen
 
 - **Einstieg:** Statische Landing Pages `/de/` und `/en/` (Root leitet auf `/de/`). Sie tragen SEO und den 30-Sekunden-Überblick.
 - **Vertiefung:** SAPUI5-Profil-App unter `/app/` mit Projekthistorie, Projektdetails, Skill-Matrix, Toolkit-Tabs und Case Study. Die Case Study gibt es zusätzlich als statische Seiten `/case-study/sapui5-profil/` und `/case-study/en/sapui5-profile/`; dazu kommen Case Studies zu Drift Gate (`/case-study/drift-gate/`) und Checked Twice (`/case-study/checked-twice/`), je DE und EN. `/case-study/` leitet auf Drift Gate weiter.
-- **Eigene Produkte:** Drift Gate for ABAP (Jira-App, `/drift-gate/`) und Checked Twice (OpenClaw-Plugin, `/checked-twice/`) haben je einen Bereich auf der Startseite, einen Eintrag im Menü unter „Projekte“ und eigene Seiten mit Anleitung, Film und Spezifikationen (EN und DE). Der Quelltext beider ist öffentlich.
+- **Eigene Produkte:** Drift Gate for ABAP (Jira-App, `/drift-gate/`) und Jack T. Vice (KI-Berater für SAP; das OpenClaw-Plugin dahinter heißt Checked Twice, die Adresse bleibt `/checked-twice/`) haben je einen Bereich auf der Startseite, einen Eintrag im Menü unter „Projekte“ und eigene Seiten mit Anleitung, Film und Spezifikationen (EN und DE). Der Quelltext beider ist öffentlich.
 - **Kontakt:** Calendly-Terminbuchung, dazu Kontakt- und Social-Links.
 - **Toolkit live:** Gehostete Toolkit-Apps im Portal app.bansemir.net, Zugang per Passkey oder Trial-Code.
 - **Inhaltspflege:** Projekthistorie, Skills und Toolkit-Kennzahlen werden außerhalb dieses Repos im CV-Master gepflegt und als Patch übernommen. Die Website ist Ausgabe, nicht Quelle dieser Inhalte.
@@ -53,7 +53,7 @@ Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen
 - **Angebot:** Dienstleistung (Freelance-Projekte). Stundensatz 85–105 €/h, je nach Laufzeit und Auslastung: seit 06.08.2026 öffentlich, steht in der SAPUI5-App, die Landing führt ihn derzeit nicht. CV und Beraterprofil auf Anfrage.
 - **Zeitabhängige Aussagen:** „Verfügbar ab sofort · Stand <Monat Jahr>“ (ohne Prozentangabe) gilt nur, solange es stimmt; das Datum muss gepflegt werden.
 - **Toolkit-Umfang:** Die Seite zeigt aktuell zehn Toolkit-Apps, zuletzt ergänzt der AI Test Acceptance Check für SAP (`app/webapp/model/toolkit.json`; der CV-Master nennt noch sechs). Drift Gate und Checked Twice sind keine Toolkit-Apps und zählen dort nicht mit. Kennzahlen kommen aus dieser Datei und den i18n-Bundles, nicht aus Freitext.
-- **Begriffe:** „Rulekit für SAP“ (deutsche Seiten) bzw. „Rulekit for SAP“ (englische), „Drift Gate for ABAP“, „Checked Twice“, „Interaktives SAPUI5-Profil“, „Case Study“, „Verfügbarkeit prüfen“, „AI-assisted Development“.
+- **Begriffe:** „Rulekit für SAP“ (deutsche Seiten) bzw. „Rulekit for SAP“ (englische), „Drift Gate for ABAP“, „Jack T. Vice“ (das Projekt, seit 28.12.2026; mit der Lautschrift `[tʃɛkt twaɪs]` an Überschriften) und „Checked Twice“ (nur noch das Plugin dahinter), „Interaktives SAPUI5-Profil“, „Case Study“, „Verfügbarkeit prüfen“, „AI-assisted Development“.
 - **Bewusst ausgeklammert:** Blog/Newsletter und ein Clean-Core-Check sind spätere Phasen, nicht Teil des heutigen Produkts.
 
 ## Brand Commitments
