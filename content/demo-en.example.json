@@ -17,9 +17,9 @@
   "demoBueroName": "Büro",
   "demoBueroKind": "Internal tool · German only",
   "demoBueroText": "Six departments and an SAP adviser as the AI agents of an office: who is in, who gave which order to whom and what awaits approval.",
-  "demoBueroView0": "<span lang=\"de\">Heute</span>",
-  "demoBueroView1": "Board",
-  "demoBueroView2": "<span lang=\"de\">Verlauf</span>",
+  "demoBueroView0": "<span lang=\"de\">Büro</span>",
+  "demoBueroView1": "<span lang=\"de\">Aufgaben</span>",
+  "demoBueroView2": "<span lang=\"de\">Archiv</span>",
   "demoBueroView3": "<span lang=\"de\">Gespräch</span>",
   "demoClawgicName": "Clawgic",
   "demoClawgicKind": "Music studio, in progress · English only",
@@ -59,7 +59,7 @@
       "text": "Write to a department or start one that is away."
     },
     {
-      "text": "Tick off a task at your own place, then look at Board and <span lang=\"de\">Verlauf</span>."
+      "text": "Tick off a task in your inbox or review a document, then look at <span lang=\"de\">Aufgaben</span> and <span lang=\"de\">Archiv</span>."
     }
   ],
   "demoClawgicSteps": [
