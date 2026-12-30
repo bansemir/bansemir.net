@@ -17,8 +17,8 @@
   "demoBueroName": "Büro",
   "demoBueroKind": "Internes Werkzeug · nur Deutsch",
   "demoBueroText": "Sechs Abteilungen und ein SAP-Berater als KI-Agenten eines Büros: wer da ist, wer wem welchen Auftrag gab und was auf eine Freigabe wartet.",
-  "demoBueroView0": "Büro",
-  "demoBueroView1": "Aufgaben",
+  "demoBueroView0": "Agentur",
+  "demoBueroView1": "Inbox",
   "demoBueroView2": "Archiv",
   "demoBueroView3": "Gespräch",
   "demoClawgicName": "Clawgic",
@@ -59,7 +59,7 @@
       "text": "Einer Abteilung schreiben oder eine abwesende starten."
     },
     {
-      "text": "In deiner Inbox eine Aufgabe abhaken oder ein Dokument durchsehen, danach Aufgaben und Archiv ansehen."
+      "text": "Unter „Deine Inbox“ eine Aufgabe abhaken oder ein Dokument durchsehen, danach im Menü Inbox und Archiv ansehen."
     }
   ],
   "demoClawgicSteps": [
