@@ -173,6 +173,7 @@
   "checkedTwiceHeading": "Jack T. Vice",
   "checkedTwiceSay": "[tʃɛkt twaɪs]",
   "checkedTwiceSayHint": "pronounced like “Checked Twice”",
+  "checkedTwiceProjectName": "(project name: Checked Twice)",
   "checkedTwiceLabel": "OpenClaw plugin",
   "checkedTwiceLead": "An AI consultant for SAP whose findings you can check.",
   "checkedTwiceNote": "Rules check first, then a second model checks again, and you decide.",

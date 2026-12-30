@@ -165,6 +165,7 @@ p,dd{text-wrap:pretty}
 .project-name .say{font-size:.7em}
 .kit-title .say{font-size:.36em;letter-spacing:0}
 .bay-name .say{font-size:.48em}
+.project-aka{font-weight:400;color:var(--ink-2)}
 .sign :focus-visible{outline-color:var(--plate-ink)}
 .sign-tools{display:flex;align-items:center;gap:1rem;margin-left:auto}
 .lang-switch{display:flex;align-items:center;gap:.75rem;font-family:var(--font-label);font-weight:600;font-size:1.0625rem;letter-spacing:.06em}
