@@ -25,11 +25,11 @@ Erfolg heißt:
 
 Kein einzelnes Merkmal trägt die Positionierung, sondern die Kombination, und zwar belegt statt behauptet:
 
-- **SAP-Tiefe:** 12+ Jahre SAP Fiori, ABAP, BTP und MII/MES. Fachlicher Schwerpunkt Produktion (PP, PM), Logistik (WM, eWM, YL) und Service (CS). Kunden u. a. Schwarz IT/Lidl, Zeppelin, ARYZTA, HUK-Coburg.
+- **ABAP, Schnittstellen, S/4HANA (vorn seit 01.01.2027):** ABAP-Eigenentwicklungen und Schnittstellen (IDoc, RFC, OData) rund um S/4HANA prüfen, anpassen und testen. 12+ Jahre SAP, davon 10 Jahre ABAP, dazu Fiori, BTP und MII/MES. Fachlicher Schwerpunkt Produktion (PP, PM), Logistik (WM, eWM, YL) und Service (CS). Kunden u. a. Schwarz IT/Lidl, Zeppelin, ARYZTA, HUK-Coburg.
 - **Architektur-Breite:** Seit 2002 in der IT, 20+ Jahre Softwarearchitektur in vier Branchen (Versicherung, Logistik, Lebensmittelproduktion, Bauindustrie), davon 12 Jahre außerhalb der SAP-Welt (Java EE, WebSphere). Diplom-Informatiker mit Schwerpunkt KI (FAU Erlangen-Nürnberg).
 - **Eigene AI-Werkzeuge, nachprüfbar:** Das Rulekit für SAP ist regelbasiert und deterministisch, ohne LLM zur Laufzeit. Weder Code noch Fachdaten verlassen die Kundenumgebung. Die KI steckt im Bauen, nicht im Betrieb. Checked Twice ist die Ausnahme: Dort arbeitet ein Sprachmodell, dessen Befunde Belege aus dem Rulekit brauchen; der Stand ist eine Demo mit erfundenen Daten. Und die Website selbst ist eine SAPUI5-App, deren AI-gestützter Build offen dokumentiert ist (öffentliches Repo, Case Study).
 
-- **Schwerpunkte 2026 laut CV-Master:** Migration SAP MII/ME → SAP Digital Manufacturing (Wartungsende 2030; Anker ist die MII/ME/PCo-Praxis, keine DM-Projektreferenz behaupten) und AI-Enablement für SAP-Entwicklungsteams. Die Website führt Digital Manufacturing derzeit nicht als eigenen Schwerpunkt.
+- **Schwerpunkt der Website seit 01.01.2027:** ABAP-Eigenentwicklungen und Schnittstellen rund um S/4HANA, dazu AI-Enablement und MII/MES. Angeboten wird die Arbeit, eine abgeschlossene Codeumstellung auf S/4HANA wird nirgends behauptet. Der CV-Master nennt noch die Schwerpunkte von 2026: Migration SAP MII/ME → SAP Digital Manufacturing (Wartungsende 2030; Anker ist die MII/ME/PCo-Praxis, keine DM-Projektreferenz behaupten) und AI-Enablement für SAP-Entwicklungsteams. Die Website führt Digital Manufacturing derzeit nicht als eigenen Schwerpunkt.
 
 Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen lässt sich prüfen. Die App ist inspizierbar, das Repo ist öffentlich, das Toolkit ist testbar.
 
@@ -52,13 +52,15 @@ Was ein anderer SAP-Freelancer nicht ehrlich kopieren kann: Jede dieser Aussagen
 - **Öffentliches Repo.** Getrackte Dateien enthalten keine Zugangsdaten, keine privaten Kontaktdaten und keine lokalen Pfade. Echte Inhalte (`content/*.json`, `config.json`) sind gitignored.
 - **Angebot:** Dienstleistung (Freelance-Projekte). Stundensatz 85–105 €/h, je nach Laufzeit und Auslastung: seit 06.08.2026 öffentlich, steht in der SAPUI5-App, die Landing führt ihn derzeit nicht. CV und Beraterprofil auf Anfrage.
 - **Zeitabhängige Aussagen:** „Verfügbar ab sofort · Stand <Monat Jahr>“ (ohne Prozentangabe) gilt nur, solange es stimmt; das Datum muss gepflegt werden.
+- **Nicht als Erfahrung belegt:** ABAP Test Cockpit (ATC), ABAP Unit, ABAP Cloud (kein Kundenprojekt), CAP, DRC, Integration Suite, PI/PO und eine abgeschlossene Umstellung auf S/4HANA. Der Profil-Abgleich sagt das von sich aus (`GAPS` in `assets/abgleich.js`).
+- **Reihenfolge der Toolkit-Apps (seit 01.01.2027):** nach Nachfrage am Markt: ABAP Drift-Audit, Code Review, KI-Testfall-Abnahme, Field-Change-Analyse, Ticket-Bewertung, RAP/Fiori-Generator, Agenten-Zugriffscheck, Joule & BTP-AI Enablement, Joule für RISE, MII → DM. Dieselbe Folge steht in `toolkit.json` (statische Seiten) und in `ToolkitTab.fragment.xml` (App). Die eigenen Werkzeuge stehen überall als Drift Gate, Rulekit, Jack T. Vice.
 - **Toolkit-Umfang:** Die Seite zeigt aktuell zehn Toolkit-Apps, zuletzt ergänzt der AI Test Acceptance Check für SAP (`app/webapp/model/toolkit.json`; der CV-Master nennt noch sechs). Drift Gate und Checked Twice sind keine Toolkit-Apps und zählen dort nicht mit. Kennzahlen kommen aus dieser Datei und den i18n-Bundles, nicht aus Freitext.
 - **Begriffe:** „Rulekit für SAP“ (deutsche Seiten) bzw. „Rulekit for SAP“ (englische), „Drift Gate for ABAP“, „Jack T. Vice“ (das Projekt, seit 28.12.2026; mit der Lautschrift `[tʃɛkt twaɪs]` an Überschriften) und „Checked Twice“ (nur noch das Plugin dahinter), „Interaktives SAPUI5-Profil“, „Case Study“, „Verfügbarkeit prüfen“, „AI-assisted Development“.
 - **Bewusst ausgeklammert:** Blog/Newsletter und ein Clean-Core-Check sind spätere Phasen, nicht Teil des heutigen Produkts.
 
 ## Brand Commitments
 
-- Name und Domain: Carsten Bansemir, bansemir.net. Rolle: Software Architect. Leitzeile: „SAP & AI-assisted Development“.
+- Name und Domain: Carsten Bansemir, bansemir.net. Rolle: Software Architect. Leitzeile: „SAP & AI Consulting“ (seit 01.01.2027).
 - Tonalität: sachlich und belegt, „Messbare Ergebnisse statt Buzzwords“. Zahlen statt Adjektive, keine Superlative ohne Beleg.
 - Portraitfoto vorhanden (`assets/portrait.jpg`, auf der Seite als `assets/portrait-320.webp`).
 - Die Profil-App wirkt bewusst wie eine SAP-Anwendung, weil die Zielgruppe aus der SAP-Welt kommt (PRD-Entscheidung).

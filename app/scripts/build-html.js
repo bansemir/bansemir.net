@@ -66,7 +66,7 @@ function readProperties(relPath) {
         if (sep < 0) return;
         var value = line.slice(sep + 1).replace(/\\u([0-9a-fA-F]{4})/g, function (_, hex) {
             return String.fromCharCode(parseInt(hex, 16));
-        });
+        }).replace(/\\n/g, "\n");
         entries[line.slice(0, sep).trim()] = value;
     });
     return entries;
@@ -186,6 +186,8 @@ function toolkitReplacements(lang) {
         put("app" + i + "Title", "toolkit." + key + ".title");
         put("app" + i + "Description", "toolkit." + key + ".description");
         put("app" + i + "Function", "toolkit." + key + ".function");
+        // Ein Absatz (\n\n) wird ein eigenes dd unter derselben Bezeichnung.
+        out["{{T.app" + i + "Function}}"] = out["{{T.app" + i + "Function}}"].split("\n\n").join("</dd><dd>");
         put("app" + i + "Benefit", "toolkit." + key + ".benefit");
         put("app" + i + "Question", "toolkit." + key + ".question");
         put("app" + i + "Input", "toolkit." + key + ".input");

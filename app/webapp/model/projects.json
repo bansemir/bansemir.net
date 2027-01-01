@@ -52,8 +52,8 @@
         "en": "since Jun 2026"
       },
       "role": {
-        "de": "Freiberuflicher Software Architect – SAP Fiori, ABAP, BTP | MII/MES → SAP Digital Manufacturing | AI-Enablement",
-        "en": "Freelance Software Architect – SAP Fiori, ABAP, BTP | MII/MES → SAP Digital Manufacturing | AI enablement"
+        "de": "Freiberuflicher Software Architect – ABAP, Schnittstellen, S/4HANA, Fiori, BTP",
+        "en": "Freelance Software Architect – ABAP, interfaces, S/4HANA, Fiori, BTP"
       },
       "company": "Carsten Bansemir (freiberuflich)",
       "client": {
@@ -89,8 +89,8 @@
       ],
       "highlight": true,
       "description": {
-        "de": "Gründung der freiberuflichen Selbstständigkeit als Software Architect für SAP-Projekte im DACH-Raum. Zwei Schwerpunkte: MES/MII → SAP Digital Manufacturing (Migrations-Assessment, Zielarchitektur, Schnittstellen-Redesign) und AI-Enablement für SAP-Entwicklungsteams (SAP Joule, ABAP AI, Claude Code – Rollout, Guardrails, Governance, Schulung). Ausbau von Rulekit auf zehn Anwendungen (150.000+ Zeilen Code, 17.000+ Tests): zwei Joule-Accelerator, ABAP Drift Auditor für KI-Änderungswellen, MII→DM Migration Accelerator für das Migrations-Assessment, Agent Access Check für den Zugriff von KI-Agenten auf SAP-Systeme und AI Test Acceptance Check für die Abnahme KI-erzeugter Testfälle. Eigene KI-Infrastruktur: Wissensbasis Alexandria, Job-Scout, Freelance Cockpit.",
-        "en": "Founded my freelance practice as a software architect for SAP projects across the DACH region. Two focus areas: MES/MII → SAP Digital Manufacturing (migration assessment, target architecture, interface redesign) and AI enablement for SAP development teams (SAP Joule, ABAP AI, Claude Code – rollout, guardrails, governance, training). Extended Rulekit to ten applications (150,000+ lines of code, 17,000+ tests): two Joule accelerators, the ABAP drift auditor for AI change waves, the MII→DM migration accelerator for migration assessments, the agent access check for AI agents reaching SAP systems and the AI test acceptance check for accepting AI-generated test cases. Own AI infrastructure: knowledge base Alexandria, job scout, freelance cockpit."
+        "de": "Gründung der freiberuflichen Selbstständigkeit als Software Architect für SAP-Projekte im DACH-Raum. Schwerpunkt: ABAP-Eigenentwicklungen und Schnittstellen rund um S/4HANA, dazu AI-Enablement für SAP-Entwicklungsteams und MII/MES. Ausbau von Rulekit auf zehn Anwendungen (150.000+ Zeilen Code, 17.000+ Tests): zwei Joule-Accelerator, ABAP Drift Auditor für KI-Änderungswellen, MII→DM Migration Accelerator für das Migrations-Assessment, Agent Access Check für den Zugriff von KI-Agenten auf SAP-Systeme und AI Test Acceptance Check für die Abnahme KI-erzeugter Testfälle. Eigene KI-Infrastruktur: Wissensbasis Alexandria, Job-Scout, Freelance Cockpit.",
+        "en": "Started freelancing as a software architect for SAP projects in the DACH region. Focus: custom ABAP and interfaces around S/4HANA, plus AI enablement for SAP development teams and MII/MES. Extended Rulekit to ten applications (150,000+ lines of code, 17,000+ tests): two Joule accelerators, the ABAP drift auditor for AI change waves, the MII→DM migration accelerator for migration assessments, the agent access check for AI agents reaching SAP systems and the AI test acceptance check for accepting AI-generated test cases. Own AI infrastructure: knowledge base Alexandria, job scout, freelance cockpit."
       }
     },
     {
@@ -443,6 +443,7 @@
         "Swing",
         "IBM WebSphere Application Server",
         "Web Services",
+        "XML",
         "Hibernate",
         "JPA",
         "Maven",

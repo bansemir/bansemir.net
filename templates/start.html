@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{NAME}} — SAP Software Architect</title>
+<title>{{NAME}} — SAP ABAP &amp; S/4HANA Software Architect</title>
 <meta name="description" content="{{L.metaDescription}}">
 <meta name="author" content="{{NAME}}">
 <meta name="robots" content="index, follow">
@@ -11,7 +11,7 @@
 <link rel="alternate" hreflang="de" href="https://{{DOMAIN}}{{URL.de}}">
 <link rel="alternate" hreflang="en" href="https://{{DOMAIN}}{{URL.en}}">
 <link rel="alternate" hreflang="x-default" href="https://{{DOMAIN}}{{URL.de}}">
-<meta property="og:title" content="{{NAME}} — SAP Software Architect">
+<meta property="og:title" content="{{NAME}} — SAP ABAP &amp; S/4HANA Software Architect">
 <meta property="og:description" content="{{L.ogDescription}}">
 <meta property="og:image" content="https://{{DOMAIN}}/assets/portrait.jpg">
 <meta property="og:url" content="https://{{DOMAIN}}{{URL.self}}">
@@ -20,7 +20,7 @@
 <meta property="og:locale:alternate" content="{{OG_LOCALE_ALT}}">
 <meta property="og:site_name" content="{{NAME}} — SAP Software Architect">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{{NAME}} — SAP Software Architect">
+<meta name="twitter:title" content="{{NAME}} — SAP ABAP &amp; S/4HANA Software Architect">
 <meta name="twitter:description" content="{{L.twitterDescription}}">
 <meta name="twitter:image" content="https://{{DOMAIN}}/assets/portrait.jpg">
 <script type="application/ld+json">
@@ -42,7 +42,7 @@
         "{{LINKEDIN_URL}}",
         "{{GITHUB_URL}}"
     ],
-    "knowsAbout": ["SAP Fiori", "SAPUI5", "ABAP", "SAP BTP", "S/4HANA", "SAP MII", "AI-assisted Development"]
+    "knowsAbout": ["ABAP", "ABAP OO", "Custom Code", "S/4HANA", "IDoc", "RFC", "OData", "Clean Core", "SAP Fiori", "SAPUI5", "SAP BTP", "SAP MII", "AI-assisted Development"]
 }
 </script>
 <script type="application/ld+json">
@@ -87,16 +87,16 @@
       <h2 class="nameplate-title" id="projects-title">{{L.projectsTitle}}</h2>
       <ul class="project-list">
         <li class="project">
-          <svg class="project-logo" viewBox="0 0 80 90" aria-hidden="true" focusable="false"><use href="#p-rulekit"/></svg>
-          <h3 class="project-name"><a href="{{URL.toolkit}}">{{T.heading}}</a></h3>
-          <p class="project-kind">{{L.projectsRulekitKind}}</p>
-          <p class="project-text">{{L.projectsRulekitLead}} <span>{{L.projectsRulekitNote}}</span></p>
-        </li>
-        <li class="project">
           <svg class="project-logo" viewBox="0 0 80 90" aria-hidden="true" focusable="false"><use href="#p-drift-gate"/></svg>
           <h3 class="project-name"><a href="{{URL.driftgate}}">{{L.driftGateHeading}}</a></h3>
           <p class="project-kind">{{L.driftGateLabel}}</p>
           <p class="project-text">{{L.driftGateLead}} <span>{{L.driftGateNote}}</span></p>
+        </li>
+        <li class="project">
+          <svg class="project-logo" viewBox="0 0 80 90" aria-hidden="true" focusable="false"><use href="#p-rulekit"/></svg>
+          <h3 class="project-name"><a href="{{URL.toolkit}}">{{T.heading}}</a></h3>
+          <p class="project-kind">{{L.projectsRulekitKind}}</p>
+          <p class="project-text">{{L.projectsRulekitLead}} <span>{{L.projectsRulekitNote}}</span></p>
         </li>
         <li class="project">
           <svg class="project-logo" viewBox="0 0 80 90" aria-hidden="true" focusable="false"><use href="#p-jack-t-vice"/></svg>
@@ -109,22 +109,6 @@
       <p class="project-foot"><a href="{{URL.demo}}">{{L.projectsDemoLink}}</a></p>
     </section>
   </div>
-
-  <section class="zone zone-start" id="toolkit" aria-labelledby="zone-title">
-    <h2 class="zone-plate" id="zone-title"><a href="{{URL.toolkit}}">{{T.heading}}</a> <span>{{T.appCount}} {{L.toolkitMetaUnit}}</span></h2>
-    <p class="zone-intro"><strong>{{L.toolkitIntroLead}}</strong> <span>{{L.toolkitIntroNote}}</span></p>
-    <ul class="wall wall-start" aria-label="{{L.kitListLabel}}">
-<!--#each tool-->
-      <li><a class="tool" href="{{URL.toolkit}}#{{T.app#Id}}" aria-labelledby="tool-{{T.app#Id}}" aria-describedby="use-{{T.app#Id}}"><!--#include tool-use--></a></li>
-<!--/each-->
-    </ul>
-    <div class="zone-foot">
-      <a class="btn btn-plate" href="{{URL.toolkit}}">{{L.ctaDemos}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
-      <a class="btn btn-line" href="mailto:{{EMAIL}}?subject={{L.trialSubjectEnc}}">{{L.ctaTrial}}</a>
-      <p class="zone-meta"><span>{{L.toolkitRuntimeValue}}</span> <span class="zm-line"><span>{{T.stat2Value}} {{T.stat2Label}}</span> <span>{{T.stat1Value}} {{T.stat1Label}}</span></span></p>
-    </div>
-  </section>
-
 
   <section class="zone zone-start app-zone" id="drift-gate" aria-labelledby="drift-gate-title">
     <h2 class="zone-plate" id="drift-gate-title"><a href="{{URL.driftgate}}">{{L.driftGateHeading}}</a> <span>{{L.driftGateLabel}}</span></h2>
@@ -157,6 +141,21 @@
       <a class="btn btn-line" href="{{URL.dgtechnical}}">{{L.driftGateTechnical}}</a>
       <a class="btn btn-line" href="{{URL.casestudydriftgate}}">{{L.driftGateCaseStudy}}</a>
       <p class="zone-meta">{{L.driftGateMeta}}</p>
+    </div>
+  </section>
+
+  <section class="zone zone-start" id="toolkit" aria-labelledby="zone-title">
+    <h2 class="zone-plate" id="zone-title"><a href="{{URL.toolkit}}">{{T.heading}}</a> <span>{{T.appCount}} {{L.toolkitMetaUnit}}</span></h2>
+    <p class="zone-intro"><strong>{{L.toolkitIntroLead}}</strong> <span>{{L.toolkitIntroNote}}</span></p>
+    <ul class="wall wall-start" aria-label="{{L.kitListLabel}}">
+<!--#each tool-->
+      <li><a class="tool" href="{{URL.toolkit}}#{{T.app#Id}}" aria-labelledby="tool-{{T.app#Id}}" aria-describedby="use-{{T.app#Id}}"><!--#include tool-use--></a></li>
+<!--/each-->
+    </ul>
+    <div class="zone-foot">
+      <a class="btn btn-plate" href="{{URL.toolkit}}">{{L.ctaDemos}}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-line" href="mailto:{{EMAIL}}?subject={{L.trialSubjectEnc}}">{{L.ctaTrial}}</a>
+      <p class="zone-meta"><span>{{L.toolkitRuntimeValue}}</span> <span class="zm-line"><span>{{T.stat2Value}} {{T.stat2Label}}</span> <span>{{T.stat1Value}} {{T.stat1Label}}</span></span></p>
     </div>
   </section>
 

@@ -42,11 +42,11 @@
         <uxap:sections>
             <uxap:ObjectPageSection title="{i18n>positioning.heading}" id="positioningSection">
                 <uxap:subSections>
-                    <uxap:ObjectPageSubSection title="{i18n>positioning.delivery.title}">
-                        <FormattedText htmlText="{i18n>positioning.delivery.text}" />
-                    </uxap:ObjectPageSubSection>
                     <uxap:ObjectPageSubSection title="{i18n>positioning.sapDepth.title}">
                         <FormattedText htmlText="{i18n>positioning.sapDepth.text}" />
+                    </uxap:ObjectPageSubSection>
+                    <uxap:ObjectPageSubSection title="{i18n>positioning.delivery.title}">
+                        <FormattedText htmlText="{i18n>positioning.delivery.text}" />
                     </uxap:ObjectPageSubSection>
                     <uxap:ObjectPageSubSection title="{i18n>positioning.archBreadth.title}">
                         <FormattedText htmlText="{i18n>positioning.archBreadth.text}" />

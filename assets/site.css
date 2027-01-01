@@ -410,7 +410,7 @@ h1 .role-line{color:var(--ink-2)}
 .match-summary strong{font-family:var(--font-label);font-weight:700;font-size:1.375rem;letter-spacing:.03em;text-transform:uppercase}
 .match-row{display:grid;grid-template-columns:minmax(0,11.5rem) 1.25rem minmax(0,1fr);gap:.375rem 1rem;align-items:start;padding:.875rem .75rem;border-bottom:.0625rem solid var(--rule)}
 .match-row.is-hit{background:color-mix(in srgb,var(--go) 9%,transparent)}
-.match-req{font-weight:600;overflow-wrap:anywhere}
+.match-req{font-weight:600;overflow-wrap:break-word;hyphens:auto}
 .match-row .lamp,.match-row .lamp-off{margin-top:.5rem}
 .match-evidence{font-size:var(--fs-sm);color:var(--ink-2)}
 .match-evidence b{color:var(--ink);font-weight:600}

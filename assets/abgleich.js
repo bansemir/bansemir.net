@@ -18,8 +18,11 @@
     }
 
     // Regel-Schicht. "terms" werden ohne Gross-/Kleinschreibung als ganze Woerter
-    // gesucht, "caps" nur exakt in Grossbuchstaben: so zaehlt "PM" in
-    // "Erfahrung als PM" nicht als SAP PM und "Rest" nicht als REST.
+    // gesucht (ein Leerzeichen darin steht auch fuer einen Bindestrich), "caps" nur
+    // exakt in Grossbuchstaben: so zaehlt "PM" in "Erfahrung als PM" nicht als
+    // SAP PM und "Rest" nicht als REST.
+    // "skill" verweist auf die Skill-Matrix. Eine Regel mit "label" und "products"
+    // belegt allein aus der Projekthistorie, ohne Jahre und Stufe.
     var RULES = [
         { id: "S4", skill: "S/4HANA", products: ["S/4HANA"], terms: ["s/4hana", "s4hana", "s/4 hana", "s4/hana", "s/4"], caps: ["S4"] },
         { id: "FIO", skill: "SAP Fiori", products: ["SAP Fiori"], terms: ["fiori"] },
@@ -62,7 +65,36 @@
         { id: "JIRA", skill: "Jira (rollout & configuration)", terms: ["jira"] },
         { id: "CONF", skill: "Confluence (rollout & configuration)", terms: ["confluence"] },
         { id: "AGILE", skill: "Scrum / Kanban", terms: ["scrum", "kanban", "agil", "agile", "agiles", "agilen"] },
-        { id: "REQ", skill: "Requirements analysis & client workshops", terms: ["anforderungsanalyse", "requirements engineering", "requirements analysis", "workshop", "workshops", "fachkonzept", "fachkonzepte"] }
+        { id: "REQ", skill: "Requirements analysis & client workshops", terms: ["anforderungsanalyse", "requirements engineering", "requirements analysis", "workshop", "workshops", "fachkonzept", "fachkonzepte"] },
+        { id: "IDOC", label: "IDoc", products: ["IDoc"], terms: ["idoc", "idocs"] },
+        { id: "RFC", label: "RFC", products: ["RFC"], terms: ["rfc", "rfcs", "remote function call", "remote function calls"] },
+        { id: "INTF", label: { de: "Schnittstellenentwicklung", en: "Interface development" }, products: ["IDoc", "RFC", "SAP JCo"], terms: ["schnittstelle", "schnittstellen", "schnittstellenentwicklung", "schnittstellenprogrammierung", "schnittstellenentwickler", "interfaces", "interface development", "interface programming"] },
+        { id: "XML", label: "XML", products: ["XML"], terms: ["xml"] }
+    ];
+
+    // Was das Profil ausdruecklich nicht belegt. Diese Regeln stehen neben den
+    // Treffern, damit etwa "ABAP Unit" nicht ueber die ABAP-Regel als belegt gilt.
+    // "gap" waehlt den Hinweis; "all" greift, wenn jedes Muster in der Zeile steht.
+    var GAPS = [
+        { id: "ATC", label: "ABAP Test Cockpit (ATC)", gap: "none", terms: ["abap test cockpit", "abap testcockpit", "test cockpit", "atc"] },
+        { id: "AUNIT", label: "ABAP Unit", gap: "none", terms: ["abap unit", "abapunit", "aunit", "abap unit test", "abap unit tests", "abap unittest", "abap unittests", "abap oo unit tests", "unit test in abap", "unit tests in abap", "unit tests für abap", "unit tests for abap", "unittests in abap", "modultests in abap"] },
+        { id: "ACLOUD", label: "ABAP Cloud", gap: "gap-client", terms: ["abap cloud", "abap for cloud development", "abap in der cloud", "abap in the cloud", "abap environment", "btp abap environment", "btp abap umgebung", "steampunk", "embedded steampunk"] },
+        { id: "CAP", label: "SAP CAP", gap: "none", terms: ["sap cap", "cloud application programming", "cloud application programming model"], caps: ["CAP"] },
+        { id: "DRC", label: "SAP Document and Reporting Compliance (DRC)", gap: "none", terms: ["drc", "document and reporting compliance", "document & reporting compliance"] },
+        { id: "IS", label: "SAP Integration Suite", gap: "none", terms: ["integration suite", "btp integration suite", "cloud integration", "cloud platform integration", "sap cpi"], caps: ["CPI"] },
+        { id: "PIPO", label: "SAP PI/PO", gap: "none", terms: ["pi/po", "sap pi", "sap po", "process integration", "process orchestration"] },
+        {
+            id: "S4CONV",
+            label: { de: "Umstellung auf S/4HANA", en: "Move to S/4HANA" },
+            gap: "gap-conversion",
+            terms: ["code remediation", "custom code remediation", "custom code migration", "custom code conversion", "custom code adaptation", "custom code anpassung", "codeumstellung", "code umstellung"],
+            all: [/(^|[^\p{L}\p{N}])s\/?4(?!\p{N})/iu, /migr|umstell|umstieg|conversion|konvertier|transformation|brownfield/i]
+        }
+    ];
+
+    // Woerter, die wie ein Regelwort aussehen und keines sind.
+    var IGNORED = [
+        { id: "-", ignored: true, terms: ["user interface", "user interfaces"] }
     ];
 
     // Angaben aus dem Steckbrief, die nicht in der Skill-Matrix stehen.
@@ -76,7 +108,7 @@
 
     var BOUNDARY = "[^\\p{L}\\p{N}]";
     function escapeRegExp(text) {
-        return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]+");
     }
     function compile(rule) {
         var patterns = [];
@@ -91,7 +123,9 @@
     }
     RULES.forEach(compile);
     FACTS.forEach(compile);
-    var ALL_RULES = RULES.concat(FACTS);
+    GAPS.forEach(compile);
+    IGNORED.forEach(compile);
+    var ALL_RULES = RULES.concat(FACTS, GAPS);
 
     // ---- Engine ----
     function splitRequirements(text) {
@@ -107,7 +141,7 @@
 
     function findHits(line) {
         var hits = [];
-        ALL_RULES.forEach(function (rule) {
+        ALL_RULES.concat(IGNORED).forEach(function (rule) {
             rule.patterns.forEach(function (pattern) {
                 pattern.lastIndex = 0;
                 var m;
@@ -136,8 +170,11 @@
         return accepted
             .sort(function (a, b) { return a.start - b.start; })
             .map(function (hit) { return hit.rule; })
+            .concat(GAPS.filter(function (rule) {
+                return rule.all && rule.all.every(function (pattern) { return pattern.test(line); });
+            }))
             .filter(function (rule) {
-                if (seen[rule.id]) {
+                if (rule.ignored || seen[rule.id]) {
                     return false;
                 }
                 seen[rule.id] = true;
@@ -152,6 +189,12 @@
                 if (rule.fact) {
                     return { rule: rule, fact: t(rule.fact), strong: true };
                 }
+                if (rule.gap) {
+                    return { rule: rule, gap: t(rule.gap) };
+                }
+                if (rule.label) {
+                    return projectsOf(rule, [], data).length ? { rule: rule, strong: true } : null;
+                }
                 var skill = data.skills[rule.skill];
                 if (!skill) {
                     return null;
@@ -160,12 +203,26 @@
             }).filter(Boolean);
             var state = "none";
             if (evidence.some(function (e) { return e.strong; })) {
-                state = "hit";
-            } else if (evidence.length) {
+                state = evidence.some(function (e) { return e.gap; }) ? "part" : "hit";
+            } else if (evidence.some(function (e) { return !e.gap; })) {
                 state = "basic";
             }
             return { line: line, state: state, evidence: evidence };
         });
+    }
+
+    // Nachweise: Projekte aus der Skill-Matrix plus Projekte, in denen das
+    // Produkt laut Projekthistorie eingesetzt wurde.
+    function projectsOf(rule, known, data) {
+        var ids = known.filter(function (id) { return data.projects[id]; });
+        (rule.products || []).forEach(function (product) {
+            Object.keys(data.projects).forEach(function (id) {
+                if (ids.indexOf(id) < 0 && (data.projects[id].products || []).indexOf(product) >= 0) {
+                    ids.push(id);
+                }
+            });
+        });
+        return ids.sort(function (a, b) { return data.projects[a].sortOrder - data.projects[b].sortOrder; });
     }
 
     // ---- Daten ----
@@ -204,7 +261,7 @@
         if (state === "hit") {
             return el("span", "lamp");
         }
-        if (state === "basic") {
+        if (state === "basic" || state === "part") {
             return el("span", "lamp lamp-ring");
         }
         return el("span", "lamp-off");
@@ -232,17 +289,10 @@
         if (skill.level === "basics") {
             return;
         }
-        // Nachweise: Projekte aus der Skill-Matrix plus Projekte, in denen das
-        // Produkt laut Projekthistorie eingesetzt wurde.
-        var ids = (skill.projects || []).filter(function (id) { return data.projects[id]; });
-        (entry.rule.products || []).forEach(function (product) {
-            Object.keys(data.projects).forEach(function (id) {
-                if (ids.indexOf(id) < 0 && (data.projects[id].products || []).indexOf(product) >= 0) {
-                    ids.push(id);
-                }
-            });
-        });
-        ids.sort(function (a, b) { return data.projects[a].sortOrder - data.projects[b].sortOrder; });
+        describeProjects(projectsOf(entry.rule, skill.projects || [], data), data, container);
+    }
+
+    function describeProjects(ids, data, container) {
         if (ids.length) {
             container.appendChild(document.createTextNode(" · " + t("projects") + ": "));
             ids.slice(0, 3).forEach(function (id, index) {
@@ -266,10 +316,12 @@
             return;
         }
         var hits = results.filter(function (r) { return r.state === "hit"; }).length;
-        var summaryState = hits === results.length ? "hit" : (hits > 0 ? "basic" : "none");
+        var parts = results.filter(function (r) { return r.state === "part"; }).length;
+        var summaryState = hits === results.length ? "hit" : (hits + parts > 0 ? "basic" : "none");
         var summary = el("p", "match-summary");
         summary.appendChild(lamp(summaryState));
-        summary.appendChild(el("strong", "", t("summary").replace("{hit}", hits).replace("{total}", results.length)));
+        summary.appendChild(el("strong", "", t("summary").replace("{hit}", hits).replace("{total}", results.length)
+            + (parts ? ", " + t("summary-part").replace("{n}", parts) : "")));
         out.appendChild(summary);
 
         results.forEach(function (result, index) {
@@ -280,8 +332,7 @@
             indicator.setAttribute("aria-hidden", "true");
             row.appendChild(indicator);
             var detail = el("div", "match-evidence");
-            var stateLabel = result.state === "hit" ? t("hit") : (result.state === "basic" ? t("basic") : t("none"));
-            detail.appendChild(el("span", "sr-only", stateLabel + ": "));
+            detail.appendChild(el("span", "sr-only", t(result.state) + ": "));
             if (!result.evidence.length) {
                 detail.appendChild(document.createTextNode(t("none")));
             }
@@ -292,6 +343,13 @@
                 }
                 if (entry.fact) {
                     item.appendChild(el("b", "", entry.fact));
+                } else if (!entry.skill) {
+                    item.appendChild(el("b", "", localized(entry.rule.label)));
+                    if (entry.gap) {
+                        item.appendChild(document.createTextNode(": " + entry.gap));
+                    } else {
+                        describeProjects(projectsOf(entry.rule, [], data), data, item);
+                    }
                 } else {
                     describeSkill(entry, data, item);
                 }

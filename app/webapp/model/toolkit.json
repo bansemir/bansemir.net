@@ -13,44 +13,6 @@
   },
   "tools": [
     {
-      "id": "mii-dm",
-      "port": 9007,
-      "title": {
-        "de": "MII → DM Migrations-Assessment",
-        "en": "MII → DM migration assessment"
-      },
-      "description": {
-        "de": "Bewertet SAP-MII-Projektexporte für den Umstieg auf SAP Digital Manufacturing: Inventar, Abhängigkeiten, Fit/Gap, Red Flags und eine Wellen-Roadmap.",
-        "en": "Assesses SAP MII project exports for the move to SAP Digital Manufacturing: inventory, dependencies, fit/gap, red flags and a wave roadmap."
-      },
-      "stats": {
-        "redFlagRules": 19,
-        "mappingRules": 18,
-        "targetConcepts": 15,
-        "tests": 1044,
-        "lines": 11300
-      }
-    },
-    {
-      "id": "agent-access-check",
-      "port": 9009,
-      "title": {
-        "de": "Agenten-Zugriffscheck für SAP",
-        "en": "Agent access check for SAP"
-      },
-      "description": {
-        "de": "Liest Code und Konfiguration von KI-Agenten aus einem Upload und zeigt, wo sie SAP-Systeme erreichen, auf welchem Weg und was SAP selbst zu diesem Weg veröffentlicht hat.",
-        "en": "Reads the code and configuration of AI agents from an upload and shows where they reach SAP systems, by which route, and what SAP itself has published about that route."
-      },
-      "stats": {
-        "rules": 23,
-        "sources": 69,
-        "functionModules": 5371,
-        "tests": 6885,
-        "lines": 33600
-      }
-    },
-    {
       "id": "drift-auditor",
       "port": 9008,
       "title": {
@@ -58,14 +20,33 @@
         "en": "ABAP drift audit"
       },
       "description": {
-        "de": "Vergleicht zwei abapGit-Exporte vor und nach einer KI-Änderungswelle und liefert ein Abnahme-Urteil je Objekt: bestanden, prüfen oder fehlgeschlagen.",
-        "en": "Compares two abapGit exports from before and after an AI change wave and returns an acceptance verdict per object: pass, review or fail."
+        "de": "Vergleicht den ABAP-Code vor und nach einer Änderung und liefert ein Urteil je Objekt: bestanden, prüfen oder fehlgeschlagen.",
+        "en": "Compares ABAP code before and after a change and returns a verdict per object: pass, review or fail."
       },
       "stats": {
         "rules": 14,
         "tests": 964,
         "catalogRules": 27,
         "lines": 13300
+      }
+    },
+    {
+      "id": "code-review",
+      "port": 9002,
+      "title": {
+        "de": "Code Review",
+        "en": "Code review"
+      },
+      "description": {
+        "de": "Prüft ABAP, CDS, RAP und UI5 auf veraltete Konstrukte, Clean-Core-Verstöße und fehlende Berechtigungsprüfungen.",
+        "en": "Checks ABAP, CDS, RAP and UI5 for deprecated constructs, clean core violations and missing authority checks."
+      },
+      "stats": {
+        "rules": 259,
+        "ruleModules": 26,
+        "examples": 31,
+        "tests": 1995,
+        "lines": 32000
       }
     },
     {
@@ -85,6 +66,83 @@
         "testCaseRules": 26,
         "tests": 734,
         "lines": 7400
+      }
+    },
+    {
+      "id": "field-change",
+      "port": 9001,
+      "title": {
+        "de": "Field-Change-Analyse",
+        "en": "Field-change analysis"
+      },
+      "description": {
+        "de": "Automatisierte Anforderungsanalyse auf Basis von Felddefinitionen und Änderungshistorie.",
+        "en": "Automated requirements analysis based on field definitions and change history."
+      },
+      "stats": {
+        "changeTypes": 13,
+        "impactLayers": 9,
+        "examples": 29,
+        "lines": 34500,
+        "tests": 936
+      }
+    },
+    {
+      "id": "ticket-analysis",
+      "port": 9004,
+      "title": {
+        "de": "Ticket-Bewertung",
+        "en": "Ticket evaluation"
+      },
+      "description": {
+        "de": "Score-basierte Klassifikation von Anforderungstickets nach Aufwand, Risiko und Umsetzbarkeit.",
+        "en": "Score-based classification of requirement tickets by effort, risk, and feasibility."
+      },
+      "stats": {
+        "requestTypes": 10,
+        "requestSubtypes": 28,
+        "solutionTemplates": 78,
+        "examples": 31,
+        "tests": 1774,
+        "lines": 25900
+      }
+    },
+    {
+      "id": "rap-generator",
+      "port": 9003,
+      "title": {
+        "de": "RAP/Fiori-Generator",
+        "en": "RAP/Fiori generator"
+      },
+      "description": {
+        "de": "Skelettgenerierung für RAP Business Objects und Fiori Elements Apps aus Fachspezifikationen.",
+        "en": "Skeleton generation for RAP Business Objects and Fiori Elements apps from functional specs."
+      },
+      "stats": {
+        "floorplans": 6,
+        "templates": 19,
+        "examples": 24,
+        "tests": 1917,
+        "lines": 30400
+      }
+    },
+    {
+      "id": "agent-access-check",
+      "port": 9009,
+      "title": {
+        "de": "Agenten-Zugriffscheck für SAP",
+        "en": "Agent access check for SAP"
+      },
+      "description": {
+        "de": "Liest Code und Konfiguration von KI-Agenten aus einem Upload und zeigt, wo sie SAP-Systeme erreichen, auf welchem Weg und was SAP selbst zu diesem Weg veröffentlicht hat.",
+        "en": "Reads the code and configuration of AI agents from an upload and shows where they reach SAP systems, by which route, and what SAP itself has published about that route."
+      },
+      "stats": {
+        "rules": 23,
+        "sources": 69,
+        "functionModules": 5371,
+        "tests": 6885,
+        "lines": 33600
       }
     },
     {
@@ -126,80 +184,22 @@
       }
     },
     {
-      "id": "field-change",
-      "port": 9001,
+      "id": "mii-dm",
+      "port": 9007,
       "title": {
-        "de": "Field-Change-Analyse",
-        "en": "Field-change analysis"
+        "de": "MII → DM Migrations-Assessment",
+        "en": "MII → DM migration assessment"
       },
       "description": {
-        "de": "Automatisierte Anforderungsanalyse auf Basis von Felddefinitionen und Änderungshistorie.",
-        "en": "Automated requirements analysis based on field definitions and change history."
+        "de": "Bewertet SAP-MII-Projektexporte für den Umstieg auf SAP Digital Manufacturing: Inventar, Abhängigkeiten, Fit/Gap, Red Flags und eine Wellen-Roadmap.",
+        "en": "Assesses SAP MII project exports for the move to SAP Digital Manufacturing: inventory, dependencies, fit/gap, red flags and a wave roadmap."
       },
       "stats": {
-        "changeTypes": 13,
-        "impactLayers": 9,
-        "examples": 29,
-        "lines": 34500,
-        "tests": 936
-      }
-    },
-    {
-      "id": "code-review",
-      "port": 9002,
-      "title": {
-        "de": "Code Review",
-        "en": "Code review"
-      },
-      "description": {
-        "de": "Statische Analyse mit 250+ SAP-spezifischen Prüfregeln für ABAP, CDS und Fiori.",
-        "en": "Static analysis with 250+ SAP-specific validation rules for ABAP, CDS, and Fiori."
-      },
-      "stats": {
-        "rules": 259,
-        "ruleModules": 26,
-        "examples": 31,
-        "tests": 1995,
-        "lines": 32000
-      }
-    },
-    {
-      "id": "ticket-analysis",
-      "port": 9004,
-      "title": {
-        "de": "Ticket-Bewertung",
-        "en": "Ticket evaluation"
-      },
-      "description": {
-        "de": "Score-basierte Klassifikation von Anforderungstickets nach Aufwand, Risiko und Umsetzbarkeit.",
-        "en": "Score-based classification of requirement tickets by effort, risk, and feasibility."
-      },
-      "stats": {
-        "requestTypes": 10,
-        "requestSubtypes": 28,
-        "solutionTemplates": 78,
-        "examples": 31,
-        "tests": 1774,
-        "lines": 25900
-      }
-    },
-    {
-      "id": "rap-generator",
-      "port": 9003,
-      "title": {
-        "de": "RAP/Fiori-Generator",
-        "en": "RAP/Fiori generator"
-      },
-      "description": {
-        "de": "Skelettgenerierung für RAP Business Objects und Fiori Elements Apps aus Fachspezifikationen.",
-        "en": "Skeleton generation for RAP Business Objects and Fiori Elements apps from functional specs."
-      },
-      "stats": {
-        "floorplans": 6,
-        "templates": 19,
-        "examples": 24,
-        "tests": 1917,
-        "lines": 30400
+        "redFlagRules": 19,
+        "mappingRules": 18,
+        "targetConcepts": 15,
+        "tests": 1044,
+        "lines": 11300
       }
     }
   ]
